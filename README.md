@@ -1,0 +1,25 @@
+# claude-work
+
+The user's repo for Claude work. Other projects live on their own branches. `main` holds the iPhone visual novel builds below.
+
+## iPhone builds of Ren'Py visual novels
+
+Personal build scripts that turn free Ren'Py visual novels into iOS apps for sideloading on my own phone:
+
+| id | Game | Developer | Page |
+|---|---|---|---|
+| `echo` | Echo 1.01 | Echo Project | https://echoproject.itch.io/echo |
+| `smoke-room` | The Smoke Room (build 39) | The Goodnight Fellowship | https://thegoodnightfellowship.itch.io/the-smoke-room |
+| `burrows` | Burrows (0.19) | Nikko | https://nikkonator5000.itch.io/burrows |
+
+- No game files are stored here. The workflow downloads each game from itch.io at build time.
+- Builds are delivered in a **draft** release (visible only to the repo owner) or **encrypted**; never publicly.
+- All credit goes to the games' creators. Get the games, and support the developers, on their itch.io pages.
+
+All games and their settings are listed in `games.json`.
+
+- **Add a game:** Actions → "Add a game" → Run workflow → paste the game's itch.io link. It finds the PC download and its version, checks that it is a Ren'Py game, adds it to `games.json` (so the daily check covers it) and starts the first iPhone build. Only free or name-your-own-price Ren'Py games with a PC or Windows `.zip` work.
+- **Build a game again:** Actions → "Build a Ren'Py VN for iOS" → Run workflow → enter the game's id.
+- **Daily check:** "Check for new game builds" runs every day and builds new versions of every game with `"auto_update": true`.
+
+See `PLAN.md` for details.

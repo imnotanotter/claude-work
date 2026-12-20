@@ -1,0 +1,258 @@
+name: Build a Ren'Py VN for iOS (unsigned IPA)
+run-name: "Build ${{ inputs.game }} ${{ inputs.app_version }} for iOS"
+
+# Runs only when started by hand (Actions tab -> Run workflow, or `gh workflow run`).
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Which game to build: its id in games.json (echo, smoke-room, burrows, ...)"
+        type: string
+        default: echo
+      renpy_version:
+        description: "Ren'Py SDK version (empty = the game's default; 'auto' = the version the game ships with)"
+        default: ""
+      upload_id:
+        description: "itch.io upload id of the PC zip (empty = the game's default)"
+        default: ""
+      app_version:
+        description: "Version shown on the phone, e.g. the build number (empty = the game's default)"
+        default: ""
+      runner:
+        description: "macOS runner image"
+        default: "macos-26"
+      bundle_id:
+        description: "Bundle identifier (empty = the game's default; SideStore/AltStore may change it when signing)"
+        default: ""
+      delivery:
+        description: "draft = unencrypted IPA in a DRAFT release (only the repo owner can see it); encrypted = age-encrypted IPA in a public release"
+        type: choice
+        options: [draft, encrypted]
+        default: draft
+      notify:
+        description: "Record the result in status/notifications.log for the owner's Claude alert"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # needed to publish the IPA as a release asset
+
+env:
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    # Automatic builds report problems through Claude only: don't mark the run as failed,
+    # which would make GitHub email the owner too.
+    continue-on-error: ${{ inputs.notify }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select game
+        env:
+          GAME: ${{ inputs.game }}
+          IN_RENPY: ${{ inputs.renpy_version }}
+          IN_BUNDLE: ${{ inputs.bundle_id }}
+          IN_UPLOAD: ${{ inputs.upload_id }}
+          IN_VERSION: ${{ inputs.app_version }}
+        run: |
+          set -euo pipefail
+          # Every game and its defaults are listed in games.json (add one with the "Add a game" workflow).
+          python3 - <<'EOF' >> "$GITHUB_ENV"
+          import json, os, re, sys
+          games = {g["id"]: g for g in json.load(open("games.json", encoding="utf-8"))}
+          g = games.get(os.environ["GAME"])
+          if g is None:
+              sys.exit(f"Unknown game '{os.environ['GAME']}'. Known: {', '.join(games)}")
+          version = os.environ["IN_VERSION"] or g["version"]
+          values = {
+              "GAME_ID": g["id"], "PAGE": g["page"], "NAME": g["name"], "LABEL": g["label"],
+              "UPLOAD": os.environ["IN_UPLOAD"] or g["upload_id"],
+              "APP_VERSION": version,
+              "RENPY_VERSION": os.environ["IN_RENPY"] or g["renpy"],
+              "BUNDLE_ID": os.environ["IN_BUNDLE"] or g["bundle_id"],
+              "IPA": f"{g['name']}-{version}-unsigned.ipa",
+              # Optional home-screen name, for games whose own name clashes with another app's.
+              "DISPLAY_NAME": g.get("display_name") or "-",
+          }
+          for k, v in values.items():
+              if not str(v) or re.search(r"[\r\n]", str(v)):
+                  sys.exit(f"Bad value for {k}: {v!r}")
+              print(f"{k}={v}")
+          EOF
+          cat "$GITHUB_ENV"
+          xcodebuild -version && df -h .
+
+      - name: Download the game (PC build) from itch.io
+        run: |
+          set -euo pipefail
+          mkdir -p dl
+          for i in 1 2 3 4 5; do
+            if URL=$(bash scripts/itch_url.sh "$UPLOAD" "$PAGE") && \
+               curl -fsSL --retry 5 -o dl/game-pc.zip "$URL"; then break; fi
+            echo "itch.io attempt $i failed, waiting..."; sleep $((i * 30))
+          done
+          test -s dl/game-pc.zip
+          ls -la dl/game-pc.zip
+
+      - name: Download Ren'Py SDK and iOS support (renios)
+        run: |
+          set -euo pipefail
+          V="$RENPY_VERSION"
+          if [ "$V" = auto ]; then
+            # Use the Ren'Py version the game was released with (renpy/vc_version.py inside the zip).
+            V=$(unzip -p dl/game-pc.zip '*/renpy/vc_version.py' | grep -oE "^version = '[0-9]+\.[0-9]+\.[0-9]+" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+            # Ren'Py 7 and older keep the version in renpy/__init__.py instead.
+            [ -n "$V" ] || V=$(unzip -p dl/game-pc.zip '*/renpy/__init__.py' | grep -oE '^version_tuple = \([0-9]+, *[0-9]+, *[0-9]+' | grep -oE '[0-9]+' | paste -sd. - || true)
+            [ -n "$V" ] || { echo "Could not detect the game's Ren'Py version"; exit 1; }
+            echo "Detected Ren'Py $V"
+            echo "RENPY_VERSION=$V" >> "$GITHUB_ENV"
+          fi
+          mkdir -p dl && cd dl
+          curl -fsSL --retry 5 -O "https://www.renpy.org/dl/$V/renpy-$V-sdk.tar.bz2"
+          curl -fsSL --retry 5 -O "https://www.renpy.org/dl/$V/renpy-$V-renios.zip"
+          # Verified checksums (from renpy.org/dl/<version>/checksums.txt).
+          case "$V" in
+            8.6.2) SDK_SHA=7a687929dc1db3672c92f2f2d950629ea0651dd72677d2e2fd1b59bfdbec7406
+                   IOS_SHA=e3213e86476bc33cc6766f9ff36e2679272ad210dac3e5cd80e409ef6c2cfe5c ;;
+            8.5.2) SDK_SHA=cf9ed145e5b32521a4b2caddb4cd3073c64259ac51e1f7aab94a8a8ff72b55c4
+                   IOS_SHA=288e6eee2b17257e00a04d595f483f37c6104efd77dc79d45e5aa48b08a1dfba ;;
+            *)     # Other versions: take the SHA-256 lines from renpy.org's checksums.txt.
+                   curl -fsSL --retry 5 -o checksums.txt "https://www.renpy.org/dl/$V/checksums.txt"
+                   SDK_SHA=$(grep -E "^[0-9a-f]{64} renpy-$V-sdk.tar.bz2$" checksums.txt | cut -d' ' -f1)
+                   IOS_SHA=$(grep -E "^[0-9a-f]{64} renpy-$V-renios.zip$" checksums.txt | cut -d' ' -f1)
+                   [ -n "$SDK_SHA" ] && [ -n "$IOS_SHA" ] || { echo "No checksums for Ren'Py $V"; exit 1; } ;;
+          esac
+          if [ -n "$SDK_SHA" ]; then
+            echo "$SDK_SHA  renpy-$V-sdk.tar.bz2" | shasum -a 256 -c -
+            echo "$IOS_SHA  renpy-$V-renios.zip" | shasum -a 256 -c -
+          fi
+          tar xjf "renpy-$V-sdk.tar.bz2"
+          unzip -q "renpy-$V-renios.zip" -d "renpy-$V-sdk/"
+          test -d "renpy-$V-sdk/renios"
+          echo "SDK=$PWD/renpy-$V-sdk" >> "$GITHUB_ENV"
+
+      - name: Prepare Ren'Py project
+        run: |
+          set -euo pipefail
+          mkdir -p "work/$NAME"
+          unzip -q dl/game-pc.zip -d work/src
+          cp -R work/src/*/game "work/$NAME/game"
+          cd "work/$NAME/game"
+          # Drop caches and saves, and compiled scripts that have their source next to them
+          # (Ren'Py recompiles those). Compiled scripts without a source (e.g. inside .rpa archives,
+          # or games shipped without sources) are kept.
+          find . \( -name '*.rpyb' -o -name 'traceback.txt' -o -name 'desktop.ini' \) -delete
+          find . \( -name '*.rpyc' -o -name '*.rpymc' \) -print0 | while IFS= read -r -d '' f; do
+            if [ -e "${f%c}" ]; then rm -f "$f"; fi
+          done
+          rm -rf cache saves
+          if [ "$GAME_ID" = echo ]; then
+            # Ren'Py 8 rejects a keyword with no value (4 lines in extras.rpy); drop the dangling 'yalign'.
+            python3 - <<'EOF'
+          import re
+          p = "extras.rpy"
+          s = open(p, encoding="utf-8-sig").read()
+          s2, n = re.subn(r'(add "ui/gallery/lakebottom_2\.png" xalign 0\.5) yalign[ \t]*$', r'\1', s, flags=re.M)
+          print("patched", n, "lines")
+          open(p, "w", encoding="utf-8").write(s2)
+          EOF
+          fi
+
+      - name: Lint with Ren'Py
+        run: |
+          "$SDK/renpy.sh" "$PWD/work/$NAME" lint | tee lint.txt | head -40
+
+      - name: Create Xcode project (renios)
+        run: |
+          set -euo pipefail
+          X="$PWD/work/xcode/$NAME"
+          "$SDK/renpy.sh" "$SDK/launcher" ios_create "$PWD/work/$NAME" "$X" > ios_create.log 2>&1 || { tail -50 ios_create.log; exit 1; }
+          tail -3 ios_create.log
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$X/Info.plist"
+          if [ "$DISPLAY_NAME" != "-" ]; then
+            /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY_NAME" "$X/Info.plist" \
+              || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $DISPLAY_NAME" "$X/Info.plist"
+          fi
+          echo "XDIR=$X" >> "$GITHUB_ENV"
+          du -sh "$X"
+
+      - name: Build app (unsigned)
+        run: |
+          set -euo pipefail
+          cd "$XDIR"
+          PROJ=$(ls -d *.xcodeproj | head -1)
+          TARGET=$(xcodebuild -list -json -project "$PROJ" | python3 -c "import json,sys;print(json.load(sys.stdin)['project']['targets'][0])")
+          echo "project=$PROJ target=$TARGET"
+          xcodebuild -project "$PROJ" -target "$TARGET" -configuration Release -sdk iphoneos \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee ../xcodebuild.log | grep -E 'error:|BUILD (SUCCEEDED|FAILED)' | tail -40
+          ls -d build/Release-iphoneos/*.app
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          mkdir -p out/Payload
+          cp -R "$XDIR"/build/Release-iphoneos/*.app out/Payload/
+          cd out && zip -qry "$IPA" Payload && rm -rf Payload && ls -la "$IPA"
+
+      # The repo is public, so the game itself must never be publicly downloadable.
+      # draft: a draft release is visible only to people with write access to the repo.
+      - name: Publish IPA in a private draft release
+        if: inputs.delivery == 'draft'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GAME_ID-private-${{ github.run_number }}" "out/$IPA" \
+            --draft \
+            --title "$NAME $APP_VERSION for iPhone - PRIVATE DRAFT, DO NOT PUBLISH" \
+            --notes "Personal unencrypted build (Ren'Py $RENPY_VERSION). Draft releases are only visible to the repo owner. Do not click Publish: that would make the game public."
+
+      # encrypted: encrypt to the public key in ipa-recipient.txt; only the owner's private key can open it.
+      - name: Encrypt IPA
+        if: inputs.delivery == 'encrypted'
+        run: |
+          set -euo pipefail
+          brew install age >/dev/null
+          age -R ipa-recipient.txt -o "out/$IPA.age" "out/$IPA"
+          rm -f "out/$IPA"
+          ls -la out
+
+      - name: Publish encrypted IPA as a release asset
+        if: inputs.delivery == 'encrypted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GAME_ID-${{ github.run_number }}" "out/$IPA.age" \
+            --title "Encrypted $NAME build #${{ github.run_number }}" \
+            --notes "Encrypted personal build (age). Not for distribution."
+
+      # Notifications: a line in status/notifications.log, read by the owner's daily Claude
+      # scheduled task, which sends the push notification through the Claude app.
+      - name: Notify - build ready
+        if: success() && inputs.notify
+        run: |
+          bash scripts/notify.sh ready "New build ready: $LABEL $APP_VERSION for iPhone"
+
+      - name: Notify - build failed
+        if: failure() && inputs.notify
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GAME_IN: ${{ inputs.game }}
+        run: |
+          bash scripts/notify.sh build-failed "Automatic build failed: ${LABEL:-$GAME_IN} ${APP_VERSION:-} (log: $RUN_URL)"
+
+      - name: Keep logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            lint.txt
+            ios_create.log
+            work/xcode/xcodebuild.log
+          if-no-files-found: ignore

@@ -1,0 +1,155 @@
+name: Add a game
+run-name: "Add a game: ${{ inputs.page }}"
+
+# Shortcut for adding a new Ren'Py visual novel from itch.io:
+#   Actions -> Add a game -> Run workflow -> paste the game's itch.io link.
+# It finds the PC download and its version, checks that it is a Ren'Py game, adds it to
+# games.json (so the daily update check covers it), and starts the first iPhone build.
+# The result arrives like any other build: a private draft release plus the Claude alert.
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "The game's itch.io page, e.g. https://someone.itch.io/some-game (free or name-your-own-price games only)"
+        required: true
+      label:
+        description: "Game name to show (empty = the title on the itch.io page)"
+        default: ""
+      id:
+        description: "Short id for the game (empty = from the link, e.g. some-game)"
+        default: ""
+      renpy_version:
+        description: "Ren'Py version to build with (empty = automatic)"
+        default: ""
+      build:
+        description: "Start the first iPhone build right away"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # update games.json
+  actions: write    # start the build workflow
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    # Problems are reported through Claude only (no GitHub failure email); the run page shows the details.
+    continue-on-error: true
+    timeout-minutes: 30
+    env:
+      PAGE: ${{ inputs.page }}
+      LABEL: ${{ inputs.label }}
+      GAME_ID: ${{ inputs.id }}
+      RENPY: ${{ inputs.renpy_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Find the game's PC download on itch.io
+        run: |
+          set -euo pipefail
+          PAGE="${PAGE%/}"; PAGE="${PAGE%%\?*}"
+          [[ "$PAGE" =~ ^https://[a-z0-9-]+\.itch\.io/[a-z0-9_-]+$ ]] || { echo "::error::Not an itch.io game link: $PAGE"; exit 1; }
+          echo "PAGE=$PAGE" >> "$GITHUB_ENV"
+          for i in 1 2 3 4 5; do
+            if curl -fsS --retry 5 -A curl/8 -o page.html "$PAGE" && \
+               bash scripts/itch_uploads.sh "$PAGE" > uploads.txt 2> err.txt && [ -s uploads.txt ]; then break; fi
+            cat err.txt
+            if grep -q "refused the download" err.txt; then echo "::error::$(grep 'refused' err.txt)"; exit 1; fi
+            [ "$i" = 5 ] && { echo "::error::Could not read the game's downloads from itch.io"; exit 1; }
+            echo "itch.io attempt $i failed, waiting..."; sleep $((i * 30))
+          done
+          echo "Downloads on the page:"; cat uploads.txt
+          python3 scripts/add_game.py detect "$PAGE" uploads.txt page.html "$LABEL" "$GAME_ID" "$RENPY" > entry.json
+          cat entry.json
+
+      - name: Check that it is a Ren'Py game
+        run: |
+          set -euo pipefail
+          read -r ID UPLOAD < <(python3 -c "import json;e=json.load(open('entry.json'));print(e['id'],e['upload_id'])")
+          python3 - <<'EOF'
+          import json, sys
+          e = json.load(open("entry.json"))
+          for g in json.load(open("games.json")):
+              if g["id"] == e["id"] or g["page"].rstrip("/") == e["page"].rstrip("/"):
+                  sys.exit(f"::error::This game is already added as '{g['id']}' ({g['label']}). "
+                           "To rebuild it, use 'Build a Ren'Py VN for iOS' or 'Check for new game builds' with force.")
+          EOF
+          mkdir -p dl
+          for i in 1 2 3 4 5; do
+            if URL=$(bash scripts/itch_url.sh "$UPLOAD" "$PAGE") && curl -fsSL --retry 5 -o dl/game.zip "$URL"; then break; fi
+            echo "itch.io attempt $i failed, waiting..."; sleep $((i * 30))
+          done
+          ls -la dl/game.zip
+          unzip -Z1 dl/game.zip > files.txt || { echo "::error::The PC download is not a zip file."; exit 1; }
+          grep -qE '^[^/]+/game/' files.txt || { echo "::error::No game/ folder in the zip: not a standard Ren'Py PC build."; exit 1; }
+          V=$(unzip -p dl/game.zip '*/renpy/vc_version.py' 2>/dev/null | grep -oE "^version = '[0-9]+\.[0-9]+\.[0-9]+" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+          # Ren'Py 7 and older keep the version in renpy/__init__.py: version_tuple = (7, 2, 2, vc_version)
+          [ -n "$V" ] || V=$(unzip -p dl/game.zip '*/renpy/__init__.py' 2>/dev/null | grep -oE '^version_tuple = \([0-9]+, *[0-9]+, *[0-9]+' | grep -oE '[0-9]+' | paste -sd. - || true)
+          [ -n "$V" ] || { echo "::error::No Ren'Py version found in renpy/vc_version.py or renpy/__init__.py: not a Ren'Py game."; exit 1; }
+          echo "Made with Ren'Py $V"
+          if [ -z "$RENPY" ] && [ "${V%%.*}" -lt 8 ]; then
+            # Ren'Py 7 iOS support is too old for current Xcode. Ren'Py 8 can run the game only from
+            # its source scripts (.rpy), so use 8.6.2 when they are included (as for Echo).
+            if grep -qE '^[^/]+/game/.*\.rpy$' files.txt; then
+              echo "::warning::Made with Ren'Py $V; building with Ren'Py 8.6.2 from the included scripts. Some lines may need fixes if the build fails."
+              python3 -c "import json;e=json.load(open('entry.json'));e['renpy']='8.6.2';json.dump(e,open('entry.json','w'),indent=2)"
+            else
+              echo "::warning::Made with Ren'Py $V without source scripts; the iPhone build may fail."
+            fi
+          fi
+          python3 - "$V" <<'EOF'
+          import json, sys
+          e = json.load(open("entry.json"))
+          e["notes"] += f" Made with Ren'Py {sys.argv[1]}."
+          json.dump(e, open("entry.json", "w"), indent=2, ensure_ascii=False)
+          EOF
+          rm -rf dl
+
+      - name: Add it to games.json
+        run: |
+          set -euo pipefail
+          cp entry.json "$RUNNER_TEMP/entry.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ID=$(python3 -c "import json;print(json.load(open('entry.json'))['id'])")
+          LBL=$(python3 -c "import json;print(json.load(open('entry.json'))['label'])")
+          for i in 1 2 3 4 5; do
+            git fetch -q --depth 1 origin main
+            git checkout -q -f -B add-game-tmp FETCH_HEAD
+            python3 scripts/add_game.py apply "$RUNNER_TEMP/entry.json" games.json
+            git add games.json
+            git commit -q -m "Add $LBL ($ID) to games.json"
+            if git push -q origin HEAD:main; then break; fi
+            [ "$i" = 5 ] && { echo "::error::Could not push games.json"; exit 1; }
+            echo "push attempt $i failed, retrying..."; sleep $((i * 5))
+          done
+          echo "ID=$ID" >> "$GITHUB_ENV"; echo "LBL=$LBL" >> "$GITHUB_ENV"
+
+      - name: Start the first iPhone build
+        if: inputs.build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/entry.json'))['version'])")
+          gh workflow run build-ios.yml --ref main -f game="$ID" -f app_version="$VERSION" -f delivery=draft -f notify=true
+          echo "Started the iPhone build of $LBL $VERSION."
+
+      - name: Summary
+        run: |
+          {
+            echo "## Added $LBL"
+            echo '```json'; cat "$RUNNER_TEMP/entry.json"; echo '```'
+            if [ "${{ inputs.build }}" = true ]; then
+              echo "The first iPhone build has started (about 10 minutes). It will appear as a private draft on the Releases page, and Claude's daily alert will mention it."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify - adding failed
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          bash scripts/notify.sh check-failed "Adding a game from $PAGE failed (log: $RUN_URL)"

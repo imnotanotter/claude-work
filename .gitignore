@@ -1,0 +1,8 @@
+# Never commit game files, decrypted builds or private keys.
+*.ipa
+*.zip
+*.tar.bz2
+*key*.txt
+dl/
+work/
+out/

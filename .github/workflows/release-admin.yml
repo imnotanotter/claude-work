@@ -1,0 +1,38 @@
+name: Release admin
+
+# Manual helper: hide (make draft) or delete a release by its tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. echo-ios-1"
+        required: true
+      action:
+        description: "make-draft = hide it from the public; delete = remove the release and its tag"
+        type: choice
+        options: [make-draft, delete]
+        default: make-draft
+
+permissions:
+  contents: write
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          ID=$(gh api "repos/$REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          [ -n "$ID" ] || { echo "No release with tag $TAG"; exit 1; }
+          if [ "${{ inputs.action }}" = make-draft ]; then
+            gh api -X PATCH "repos/$REPO/releases/$ID" -F draft=true --jq '"\(.tag_name) draft=\(.draft)"'
+          else
+            gh api -X DELETE "repos/$REPO/releases/$ID"
+            gh api -X DELETE "repos/$REPO/git/refs/tags/$TAG" || true
+            echo "deleted $TAG"
+          fi

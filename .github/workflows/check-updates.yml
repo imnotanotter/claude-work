@@ -1,0 +1,170 @@
+name: Check for new game builds
+
+# Every day: for each game in games.json with "auto_update": true, look for a newer PC build on itch.io and, if it hasn't been
+# built yet, start "Build a Ren'Py VN for iOS" for it (result: a new private draft release).
+# Results are reported only through status/notifications.log, which the owner's daily Claude
+# scheduled task reads and turns into a push notification.
+on:
+  schedule:
+    - cron: "23 9 * * *"   # daily, 09:23 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Which game to check: 'all', or a game id from games.json (e.g. burrows)"
+        type: string
+        default: all
+      force:
+        description: "Build the latest version even if it was already built"
+        type: boolean
+        default: false
+      simulate_failure:
+        description: "Test only: make the check fail on purpose (to test the failure alert)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # notification log + keep-alive commit
+  actions: write    # start the build workflow
+
+jobs:
+  # Reads games.json and lists the games to check.
+  games:
+    runs-on: ubuntu-latest
+    continue-on-error: true   # reported through Claude only, see below
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: List games to check
+        id: list
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          only = os.environ.get("ONLY") or "all"
+          games = [g for g in json.load(open("games.json", encoding="utf-8"))
+                   if g.get("auto_update") and g.get("pattern") and only in ("all", g["id"])]
+          if not games:
+              sys.exit(f"No game with automatic updates matches '{only}'")
+          include = [{k: g[k] for k in ("id", "label", "name", "page", "pattern")} for g in games]
+          print("matrix=" + json.dumps({"include": include}))
+          print(", ".join(g["label"] for g in games), file=sys.stderr)
+          EOF
+      - name: Notify - check failed
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          bash scripts/notify.sh check-failed "Daily update check failed: games.json could not be read (log: $RUN_URL)"
+
+  check:
+    name: Check ${{ matrix.label }}
+    needs: games
+    runs-on: ubuntu-latest
+    # Problems are reported through Claude only: don't mark the run as failed,
+    # which would make GitHub email the owner too.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      max-parallel: 1     # one at a time: gentler on itch.io's rate limit
+      matrix: ${{ fromJSON(needs.games.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Simulated failure (test)
+        if: inputs.simulate_failure
+        run: |
+          echo "Failing on purpose to test the failure alert."; exit 1
+
+      - name: Find the newest PC build on itch.io
+        id: latest
+        env:
+          PAGE: ${{ matrix.page }}
+          PATTERN: ${{ matrix.pattern }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            bash scripts/itch_uploads.sh "$PAGE" > uploads.txt && [ -s uploads.txt ] && break
+            echo "itch.io attempt $i failed, waiting..."; sleep $((i * 30))
+          done
+          cat uploads.txt
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, re
+          pattern = os.environ["PATTERN"]
+          best = None
+          for line in open("uploads.txt", encoding="utf-8"):
+              uid, name = line.rstrip("\n").split("\t", 1)
+              m = re.fullmatch(pattern, name)
+              if m:
+                  key = tuple(int(x) for x in m.group(1).split("."))
+                  if best is None or key > best[0]:
+                      best = (key, m.group(1), uid, name)
+          if best is None:
+              raise SystemExit("No PC build found: the file naming on itch.io may have changed")
+          print(f"version={best[1]}")
+          print(f"upload_id={best[2]}")
+          print(f"file={best[3]}")
+          EOF
+
+      - name: Start the iOS build if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAME: ${{ matrix.id }}
+          NAME: ${{ matrix.name }}
+          VERSION: ${{ steps.latest.outputs.version }}
+          UPLOAD: ${{ steps.latest.outputs.upload_id }}
+          FILE: ${{ steps.latest.outputs.file }}
+        run: |
+          set -euo pipefail
+          echo "Newest on itch.io: $NAME $VERSION ($FILE, upload $UPLOAD)"
+          # Draft releases are visible to this token; titles look like "Burrows 0.19 for iPhone - ...".
+          DONE=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                   --jq "[.[] | select(.name | startswith(\"$NAME $VERSION for iPhone\"))] | length")
+          if [ "$DONE" != 0 ] && [ "${{ inputs.force }}" != true ]; then
+            echo "$NAME $VERSION is already built. Nothing to do."
+            exit 0
+          fi
+          # Skip if a build of this game is already running or queued (run names: "Build <game> <version> for iOS").
+          RUNNING=$(gh run list --workflow build-ios.yml --json status,displayTitle --limit 30 \
+                      --jq "[.[] | select(.status != \"completed\" and (.displayTitle | startswith(\"Build $GAME \")))] | length")
+          if [ "$RUNNING" != 0 ] && [ "${{ inputs.force }}" != true ]; then
+            echo "A $GAME build is already running; will check again next time."
+            exit 0
+          fi
+          gh workflow run build-ios.yml --ref "$GITHUB_REF_NAME" \
+            -f game="$GAME" -f upload_id="$UPLOAD" -f app_version="$VERSION" \
+            -f renpy_version=auto -f delivery=draft -f notify=true
+          echo "Started the iOS build for $NAME $VERSION."
+
+      - name: Notify - check failed
+        if: failure()
+        env:
+          LABEL: ${{ matrix.label }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          bash scripts/notify.sh check-failed "Daily $LABEL check failed (log: $RUN_URL)"
+
+  # GitHub disables scheduled workflows in public repos after 60 days without activity.
+  keepalive:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the schedule alive
+        run: |
+          set -euo pipefail
+          LAST=$(git log -1 --format=%ct)
+          AGE_DAYS=$(( ( $(date +%s) - LAST ) / 86400 ))
+          echo "Last commit $AGE_DAYS days ago"
+          if [ "$AGE_DAYS" -ge 45 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep scheduled checks active"
+            git push
+          fi

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "echo",
+    "label": "Echo",
+    "name": "Echo",
+    "page": "https://echoproject.itch.io/echo",
+    "upload_id": "5524815",
+    "version": "1.01",
+    "renpy": "8.6.2",
+    "bundle_id": "io.github.echo-ios.echo",
+    "pattern": null,
+    "auto_update": false,
+    "notes": "Echo Project; 'Echo - The Full Visual Novel [PC Build 1.01]'. Made with Ren'Py 7.2.2, built with 8.6.2 plus a 4-line patch in extras.rpy (see build-ios.yml). Finished game: no update checks."
+  },
+  {
+    "id": "smoke-room",
+    "label": "The Smoke Room",
+    "name": "TheSmokeRoom",
+    "page": "https://thegoodnightfellowship.itch.io/the-smoke-room",
+    "upload_id": "20240399",
+    "version": "39",
+    "renpy": "auto",
+    "bundle_id": "io.github.echo-ios.thesmokeroom",
+    "pattern": "TSR-(\\d+)-pc(?: \\(\\d+\\))?\\.zip",
+    "auto_update": true,
+    "notes": "The Goodnight Fellowship (moved from Echo Project). Ren'Py 8.5.2 at build 39. The pattern skips '-pc-legacy', Linux, Mac and Android files."
+  },
+  {
+    "id": "burrows",
+    "label": "Burrows",
+    "name": "Burrows",
+    "page": "https://nikkonator5000.itch.io/burrows",
+    "upload_id": "20286502",
+    "version": "0.19",
+    "renpy": "auto",
+    "bundle_id": "io.github.echo-ios.burrows",
+    "pattern": "Burrows-(\\d+(?:\\.\\d+)*)-pc(?: \\(\\d+\\))?\\.zip",
+    "auto_update": true,
+    "notes": "Nikko. Ren'Py 8.4.1 at 0.19; the whole game is one archive.rpa with compiled scripts only, so it must be built with the same Ren'Py version (auto)."
+  },
+  {
+    "id": "echo-route-65",
+    "label": "Echo: Route 65",
+    "name": "EchoRoute65",
+    "page": "https://echoproject.itch.io/echo-route-65",
+    "upload_id": "4081138",
+    "version": "1.01",
+    "renpy": "8.6.2",
+    "bundle_id": "io.github.echo-ios.echoroute65",
+    "pattern": "EchoRoute65-v?(\\d+(?:\\.\\d+)*)-pc(?: \\(\\d+\\))?\\.zip",
+    "auto_update": true,
+    "notes": "Echo Project; prequel to Echo. Made with Ren'Py 7.2.2 and ships its .rpy sources, so it is built with 8.6.2 (no patches needed at 1.01). Its own name is 'Echo', so display_name 'Route 65' keeps it apart from Echo on the home screen.",
+    "display_name": "Route 65"
+  }
+]

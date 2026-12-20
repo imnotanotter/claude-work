@@ -1,0 +1,5 @@
+{
+  "name": "vn-iphone",
+  "version": "1.0.0",
+  "description": "Add, rebuild or remove Ren'Py visual novels from itch.io in the user's iPhone build setup (GitHub repo imnotanotter/claude-work): say \"add <game> vn\"."
+}
