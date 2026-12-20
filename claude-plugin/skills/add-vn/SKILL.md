@@ -65,7 +65,7 @@ The user has given blanket permission for this whole flow. Don't ask before each
 ## Rebuild / update / remove
 - **Rebuild** a listed game: dispatch build-ios.yml with `inputs[game]=<id>` (add `inputs[upload_id]` and `inputs[app_version]` for a specific build). Or force the checker: check-updates.yml with `inputs[only]=<id>` and `inputs[force]=true`.
 - **Remove** a game: delete its entry from games.json, then commit and push. Delete its drafts only if the user asks, using release-admin.yml.
-- **Duplicate drafts** from tests or retries: delete them with release-admin.yml. Draft tags look like `<id>-private-<run_number>`.
+- **Duplicate drafts** from tests or retries: delete them with release-admin.yml. Draft tags look like `<id>-private-<run id>` (older ones copied from the previous repo end in a small run number).
 
 ## Useful facts
 - itch.io answers 429 to browser-like user agents and to rapid repeats. The repo scripts use `curl/8` with retries, so wait and retry instead of changing them.
