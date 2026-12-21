@@ -1,0 +1,21 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-work": {
+      "source": {
+        "source": "github",
+        "repo": "imnotanotter/claude-work"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "bot-writing@claude-work": true,
+    "commit-commands@claude-plugins-official": true,
+    "context7@claude-plugins-official": true
+  }
+}

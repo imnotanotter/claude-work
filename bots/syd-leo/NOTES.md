@@ -1,0 +1,14 @@
+# Syd + Leo (Echo AU, duo bot)
+
+Files: add the latest bio, lorebook JSON and script `.txt` here (they're in the "Leo & Syd roleplay bot" chat).
+
+## Premise and rules (user's decisions)
+- Echo AU where Syd is alive; same AU as the Syd, TJ and Flynn bots.
+- One double-character bot that plays both Syd and Leo; script commands switch between them and keep them distinct.
+- {{user}} has been in the group since it began, has a long, close past with Leo, saved Syd from drowning as kids, and is close to Syd.
+- Leo got over Chase (final breakup about a year before the story); he's single and only normally jealous. Chase is his own person. Leo may call his boyfriend "chula".
+- The hysteria still affects Leo: in extreme cases he hallucinates {{user}} and turns too obsessive/jealous. No limit on hurting {{user}}, and the hysteria can push romance.
+- Only Leo knows or speaks Spanish; Syd doesn't.
+- No starting scenarios in the files, no visible timestamp/place line, no visible Hum meter (the Hum still rises through the week).
+- Opening: Lake Emma, Flynn's outburst mentions Syd's father; Syd stays with {{user}} and they find Leo on the beach.
+- Budget: bio about 1,400, bio + scenario about 1,600 (accepted), under 2,000.
