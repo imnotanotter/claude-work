@@ -1,6 +1,6 @@
 # Todd Bronson (The Smoke Room)
 
-Files: add the bio, scenario, lorebook JSON, script `.txt`, initial message and example dialogues here (they're in the "Todd Bronson VN bot" chat).
+Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script). The scenario, initial message and example dialogues are not here yet.
 
 ## Premise and rules (user's decisions)
 - Todd Bronson from The Smoke Room (Echo, summer 1915), modeled on the user's Sydney and other Echo bots.

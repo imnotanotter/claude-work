@@ -1,6 +1,6 @@
 # Syd + Leo (Echo AU, duo bot)
 
-Files: add the latest bio, lorebook JSON and script `.txt` here (they're in the "Leo & Syd roleplay bot" chat).
+Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_initial_message.txt`, `echo_syd_leo_lorebook.json`, `syd_leo_behavior_pack.txt` (ES5 script).
 
 ## Premise and rules (user's decisions)
 - Echo AU where Syd is alive; same AU as the Syd, TJ and Flynn bots.
