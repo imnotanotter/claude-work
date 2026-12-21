@@ -1,5 +1,8 @@
 {
   "name": "vn-iphone",
-  "version": "1.0.0",
-  "description": "Add, rebuild or remove Ren'Py visual novels from itch.io in the user's iPhone build setup (GitHub repo imnotanotter/claude-work): say \"add <game> vn\"."
+  "version": "1.1.0",
+  "description": "Add, rebuild, fix or remove Ren'Py visual novels from itch.io in the user's iPhone build setup (GitHub repo imnotanotter/claude-work): say \"add <game> vn\" or \"/fix-build <game>\".",
+  "author": {
+    "name": "imnotanotter"
+  }
 }

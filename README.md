@@ -23,3 +23,14 @@ All games and their settings are listed in `games.json`.
 - **Daily check:** "Check for new game builds" runs every day and builds new versions of every game with `"auto_update": true`.
 
 See `PLAN.md` for details.
+
+## Claude Code setup
+
+- `CLAUDE.md`: the repo's rules for Claude.
+- `.claude/settings.json`: a hook that checks `games.json`, workflows and scripts after each edit, and turns on the plugin below.
+- `.mcp.json`: GitHub MCP server (Actions and repos tools). Set `GITHUB_PERSONAL_ACCESS_TOKEN` in your environment first.
+- Plugin `vn-iphone` (skills `add-vn` and `/fix-build`). To install it anywhere:
+
+  ```
+  /plugin install vn-iphone --marketplace imnotanotter/claude-work
+  ```
