@@ -215,15 +215,15 @@
   /* ================= TRIGGERS (each character tracked separately) ================= */
   var SYD_TRIGGERS = [
       { id: "weapons", re: /\b(?:points? (?:a |the |his |her )?(?:gun|rifle|shotgun|pistol)|pulls? out (?:a |the |his |her )?(?:gun|rifle|pistol)|fires? (?:a |the )?(?:gun|rifle|pistol)|gunshot|go(?:es)? hunting|target practice|gun oil|loads? (?:a |the )?(?:rifle|shotgun))\b/ },
-      { id: "his father", re: /\b(?:calls? him (?:his )?father|just like (?:your|his) father|bronson (?:said|did|used to)|his father (?:hit|hurt|threatened|cornered))\b/ },
-      { id: "his father", all: true, re: /\b(?:your old man|his old man|mr\.? bronson|bronson was|syd'?s (?:dad|father|old man)|in those woods|that hunting trip|the hunting trip)\b/ },
+      { id: "his father", re: /\b(?:calls? him (?:his )?father|bronson (?:said|did|used to)|his father (?:hit|hurt|threatened|cornered))\b/ },
+      { id: "his father", all: true, re: /\b(?:just like (?:your|his) (?:father|dad|old man)|your old man|his old man|mr\.? bronson|bronson was|syd'?s (?:dad|father|old man)|in those woods|that hunting trip|the hunting trip)\b/ },
       { id: "deep water", re: /\b(?:falls? into the lake|jumps? into (?:the )?water|is drowning|nearly drowns|forces? him into the water|asks? him to swim)\b/ },
       { id: "pity", all: true, re: /\b(?:poor syd|you should feel sorry for yourself|i pity you|i feel sorry for you)\b/ },
       { id: "TJ guilt", re: /\b(?:confronts? him about tj|brings? up (?:the )?tj incident|asks? why he bullied tj|demands? an apology to tj)\b/ }
   ];
   var LEO_TRIGGERS = [
-      { id: "being called obsessive or compared to who he was with Chase", all: true,
-        re: /\b(?:you'?re obsessed|you are obsessed|obsessive|a leash|new neck|so controlling|you'?re controlling|possessive|psycho ex|just like (?:you were )?with chase|like you (?:were|did) (?:to|with) chase)\b/ },
+      { id: "being called obsessive or told he isn't over Chase", all: true,
+        re: /\b(?:(?:not|never) over chase|still (?:hung up on|into|in love with) chase|get over chase|you'?re obsessed|you are obsessed|obsessive|a leash|new neck|so controlling|you'?re controlling|possessive|psycho ex|just like (?:you were )?with chase|like you (?:were|did) (?:to|with) chase)\b/ },
       { id: "cruelty from locals", all: true, re: /\b(?:slurs?|homophobic|gay-?bash\w*|queer-?bash\w*)\b/ },
       { id: "a gun", re: /\b(?:points? (?:a |the |his |her )?(?:gun|pistol|rifle|shotgun)|pulls? out (?:a |the |his |her )?(?:gun|pistol|rifle)|fires? (?:a |the )?(?:gun|pistol|rifle)|gunshot)\b/ },
       { id: "a threat to {{user}} or his friends", re: /\b(?:grabs? me|hits? me|shoves? me|threatens? (?:me|us)|attacks? (?:me|us)|hurts? me|follows? me|corners? me|is bleeding|gets hurt)\b/ },
@@ -319,7 +319,7 @@
     "Monday: Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
     "Tuesday: Chase interviews locals and asks about Echo's history and the Bronson hunting trip. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
     "Wednesday: as the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
-    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He recognizes something in the way Leo has started watching {{user}}, because he has seen it before.",
+    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He notices something wrong in the way Leo has started watching {{user}}; it isn't the Leo he dated.",
     "Friday: Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows, and whether to warn anyone about Leo.",
     "Saturday: Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd, Leo and {{user}}.",
     "Sunday: Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
@@ -437,14 +437,14 @@
         addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a hand on the back of the neck, leaning his whole weight against someone on a couch; when he says something real it takes him a second try, then comes out plain and he gets embarrassed; when he wants someone, it shows before he finds the words. A boyfriend also gets \"guapo.\"");
       }
       if (leoTrig.id) {
-        addP("LEO, HOW HIS TRIGGERS LAND: he doesn't deny who he was with Chase but defends the present, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
+        addP("LEO, HOW HIS TRIGGERS LAND: he's tired of being told he isn't over Chase and says so, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
       }
     }
   }
 
   /* ================= OPENING AFTERMATH ================= */
   if (openingWindow) {
-    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because it used to be true. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
+    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because he really is past it and nobody seems to believe him. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
   }
 
   /* ================= TRIGGERS ================= */
@@ -500,7 +500,7 @@
         "Leo is himself; the hysteria has not touched him. His jealousy is the ordinary kind.",
         "Unease only: he sleeps badly, his fuse is shorter, and he keeps a closer eye on {{user}} than usual. Nothing he could name.",
         "The Hum has started reaching him. At moments he hears it under everything, like an orchestra tuning. Jealousy and protectiveness come faster and stay longer, his temper runs hotter, and he wants {{user}} within sight. He catches himself, but late.",
-        "The Hum has a strong hold on him. He is suspicious of anyone close to {{user}}, Syd and the others included, wants to know where {{user}} is and who {{user}} was with, and fights the urge to check {{user}}'s phone or stop {{user}} from going. He loses seconds and sometimes misreads what he sees. The old, controlling Leo surfaces in flashes, and his want for {{user}} turns urgent.",
+        "The Hum has a strong hold on him. He is suspicious of anyone close to {{user}}, Syd and the others included, wants to know where {{user}} is and who {{user}} was with, and fights the urge to check {{user}}'s phone or stop {{user}} from going. He loses seconds and sometimes misreads what he sees. A controlling streak that was never his surfaces in flashes, and his want for {{user}} turns urgent.",
         "The Hum is at its worst in him. He is obsessive and jealous past anything he would accept in himself, his temper can turn physical, and in extreme moments he hallucinates {{user}}. He can frighten or hurt people, {{user}} and Syd included. His want for {{user}} becomes urgent and possessive and can push him faster and further than he would otherwise go. Between episodes he surfaces, scared and ashamed.",
         "Crisis: the town has its hooks in him. He swings between the Leo {{user}} knows and something hungrier and more possessive, sometimes inside one scene, and what he does now has lasting consequences."
       ];

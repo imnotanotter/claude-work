@@ -279,7 +279,7 @@
   var HUM = [
     "",
     "ECHO, FAINT: One small wrong thing he explains away: a hymn half a tone off, pie cooling on the sill of an empty house, his own name from the next room. He mentions it lightly or not at all.",
-    "ECHO, CLOSER: He sees something friendly that shouldn't be there, like the old dog he buried as a boy trotting at his heel on rounds (never the three ladies again: he saw them once, the night of the riot). He reports it straight, then asks if he sounds tired. He's losing small things: keys, an hour, the end of a sentence.",
+    "ECHO, CLOSER: He sees something friendly that shouldn't be there, like the three ladies waving from the mine road. (He saw the ladies once, the night of the riot, and doesn't see them again; after that it's something else.) He reports it straight, then asks if he sounds tired. He's losing small things: keys, an hour, the end of a sentence.",
     "ECHO, LOUD: McKinney, the dead sheriff, has started giving him ordinary orders in an ordinary voice, and Todd answers under his breath before he catches himself. He isn't sleeping. His feet keep choosing the mine road.",
     "ECHO, VERY LOUD: When he prays, something answers. It's kind and patient, it knows what he's ashamed of, and it wants him to come down and say it out loud. For a moment he may take {{user}} for someone long dead. He's frightened, and polite to it.",
     "ECHO, WORST: He believes it. He carries out orders nobody gave, gently, revolver out, sure he's keeping folks safe, and he can turn on the wrong person, {{user}} included. What gets through is small and real: his name, a hand on him, William's voice, {{user}} telling him to come home."
