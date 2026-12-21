@@ -48,7 +48,7 @@
     "renpy": "8.6.2",
     "bundle_id": "io.github.echo-ios.echoroute65",
     "pattern": "EchoRoute65-v?(\\d+(?:\\.\\d+)*)-pc(?: \\(\\d+\\))?\\.zip",
-    "auto_update": true,
+    "auto_update": false,
     "notes": "Echo Project; prequel to Echo. Made with Ren'Py 7.2.2 and ships its .rpy sources, so it is built with 8.6.2 (no patches needed at 1.01). Its own name is 'Echo', so display_name 'Route 65' keeps it apart from Echo on the home screen.",
     "display_name": "Route 65"
   }
