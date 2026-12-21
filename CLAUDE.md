@@ -2,6 +2,8 @@
 
 The user's Janitor AI bots (mostly Echo Project AUs). This branch is separate from `main` (the iPhone builds) and never merges into it. The repository is public.
 
+- Commit and push straight to `bots`. Never open pull requests.
+
 ## Conventions (from the user's earlier bots)
 - Files per bot: bio, scenario, lorebook JSON, script `.txt` (ES5), optional initial message and example dialogues. Keep each bot in `bots/<bot-name>/` and read its `NOTES.md` first: the user's AU rules there override canon.
 - Token budget: bio about 1,400; scenario about 200; bio + scenario about 1,600, never over 2,000 (Janitor counts Personality + Scenario as permanent tokens). Move detail into the lorebook rather than the bio.
