@@ -41,6 +41,6 @@ EOF
       OUT=$(bash -n "$FILE" 2>&1) || fail "$OUT"
     fi ;;
   *.py)
-    OUT=$(python3 -m py_compile "$FILE" 2>&1) || fail "$OUT" ;;
+    OUT=$(python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "$FILE" 2>&1) || fail "$OUT" ;;
 esac
 exit 0
