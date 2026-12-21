@@ -19,7 +19,8 @@ if (!file || !fs.existsSync(file)) process.exit(0);
 const name = path.basename(file).toLowerCase();
 const ext = path.extname(name);
 const dir = path.dirname(file);
-const isBio = (n) => /(bio|personality)/.test(n) && n.endsWith(".txt") && !/(example|dialog|initial|first|greeting)/.test(n);
+const isBio = (n) => /(bio|personality)/.test(n) && n.endsWith(".txt") &&
+  !/(example|dialog|initial|first|greeting|script|behavio|lorebook)/.test(n);
 const isScenario = (n) => /scenario/.test(n) && n.endsWith(".txt");
 const isLorebook = /lorebook/.test(name) && ext === ".json";
 const isScript = /(script|behavio(u)?r)/.test(name) && (ext === ".txt" || ext === ".js");

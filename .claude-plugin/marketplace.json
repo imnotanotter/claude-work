@@ -17,7 +17,7 @@
       "name": "bot-writing",
       "source": "./bot-plugin",
       "description": "Janitor AI bot tools: continuity-reviewer agent, token-budget warning, lorebook JSON and ES5 script checks.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }
