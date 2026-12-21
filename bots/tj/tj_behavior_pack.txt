@@ -162,10 +162,10 @@
   }
   // Chase's own default arc (editable). It describes his motives and behavior, not forced events or locations.
   var CHASE_ARC = [
-    "Monday: Chase is settling in and eager to start his research. He avoids Leo's attention without making a scene and watches how Syd reacts to the past.",
+    "Monday: Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
     "Tuesday: Chase interviews locals and asks about Echo's history and the Bronson hunting trip, and may ask TJ what he remembers about the lake. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
     "Wednesday: as the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
-    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna, while Leo's fixation makes him a focus of attention.",
+    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna.",
     "Friday: Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows.",
     "Saturday: Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd and Leo.",
     "Sunday: Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
@@ -187,7 +187,6 @@
     var calendarLabel = DAY_NAMES[calendarDay] + (weekNumber > 1 ? " (week " + weekNumber + ")" : "");
     var currentStatus = weekNumber > 1 ? "The original week's hysteria arc has passed. This is the continuing aftermath: consequences persist, recovery is uneven, new events may develop, and the hysteria does not reset." : STATUS[hysteriaDay];
     addS("Current time: " + calendarLabel + ", " + PART_NAMES[part] + ". " + currentStatus);
-    addS("LEO/CHASE: Leo's fixation on Chase intensifies gradually through the first Monday-Sunday as the hysteria rises. Keep it grounded in their history and current events; do not force confrontations. After Sunday, carry the consequences forward.");
     addS("CHASE (own arc, not {{user}}'s): " + (weekNumber > 1 ? CHASE_AFTER : CHASE_ARC[hysteriaDay]));
     addS("SYD (own arc): " + (weekNumber > 1 ? SYD_AFTER : SYD_ARC[hysteriaDay]));
     addS("TIME: a day advances only after a narrated sleep-then-wake cycle (e.g. \"falls asleep\", \"wakes up\") or an explicit weekday stamp such as [Tuesday morning], never from going to bed alone, plans, memories, hypotheticals or quoted dialogue. State changes in the time of day in narration (e.g. \"dusk falls\", \"it is now night\"). The hysteria arc runs only in the first Monday-Sunday; later weeks are aftermath, never a reset.");
@@ -237,7 +236,7 @@
     ];
     var tellChanceByDay = [0, 0, 0.08, 0.14, 0.20, 0.23, 0.12];
     var sydHere = hasAny(text, ["syd", "sydney"]);
-    var tellEligible2 = (hysteriaDay >= 2 && Math.random() < tellChanceByDay[hysteriaDay] * 1.5) || (hysteriaDay < 2 && Math.random() < 0.05);
+    var tellEligible2 = hysteriaDay >= 2 && Math.random() < tellChanceByDay[hysteriaDay] * 1.5; // no tells before Wednesday
     var tellNow = sydHere && (count % TELL_COOLDOWN === 0) && tellEligible2;
     if (tellNow) {
       addP("SYD (if present in the scene): " + TELLS[Math.floor(Math.random() * TELLS.length)] + " TJ may notice but cannot explain it. At most one subtle tell per scene; skip it if Syd is not present.");

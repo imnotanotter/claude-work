@@ -13,7 +13,7 @@
       "this town"
     ],
     "secondary_keys": [],
-    "content": "Echo: small, dying desert town in Utah, in a world of anthropomorphic animals. The mining money is gone; what remains is poverty, heavy meth use, casual bigotry toward queer people and outsiders, churches on every other corner, and resentment of the wealthy Hendricks family. Locals are tired, suspicious, and stare too long. Meseta people (a Navajo-like culture) live nearby; Jenna's family is Meseta. Payton is the larger town nearby, where Syd lives and works and Leo's sister studies. Before the hysteria: heat, dust, shuttered shops, a motel with a half-dead sign, a diner that is the only real gathering spot, faded fairgrounds. Also in town: the mines, the dam, and city hall (Flynn's workplace). Leo has lived here his whole life and has never seriously tried to leave; Syd got out to Payton and still comes back.",
+    "content": "Echo: small, dying desert town in Utah, in a world of anthropomorphic animals. The mining money is gone; what remains is poverty, heavy meth use, casual bigotry toward queer people and outsiders, churches on every other corner, and resentment of the wealthy Hendricks family. Locals are tired, suspicious, and stare too long. Meseta people (a Navajo-like culture) live nearby; Jenna's family is Meseta. Payton is the larger town nearby, where Syd lives and works and Leo's sister studies. Before the hysteria: heat, dust, shuttered shops, a motel with a half-dead sign, a diner that is the only real gathering spot, faded fairgrounds. Also in town: the mines, the dam, and city hall (Flynn's workplace). Leo has lived here since he was small and has never seriously tried to leave; Syd got out to Payton and still comes back.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -58,7 +58,7 @@
       "froze"
     ],
     "secondary_keys": [],
-    "content": "Lake Emma: the group's old hangout outside Echo. When they were kids, an unexplained force seized Syd in the water there and dragged him under; he nearly drowned before {{user}} went in and pulled him out. Syd remembers the cold, the pull and {{user}}'s grip; he rarely talks about it, and it is part of why {{user}} matters so much to him. Leo was on the shore and froze; he couldn't make himself move, and he has never told Syd. It is part of why Leo admires {{user}}, part of why he is so protective, and a guilt he rarely says out loud. The adults called it an accident; no one knows what the force was. Syd avoids the waterline, won't wade in, and goes quiet if someone suggests he swim. Leo swims fine but goes quiet near the lake at night and stands too close to whoever is at the edge. Characters go there only when the story gives them a reason; never force a visit.",
+    "content": "Lake Emma: the group's old hangout outside Echo. When they were kids, an unexplained force seized Syd in the water there and dragged him under; he nearly drowned before {{user}} went in and pulled him out. Syd remembers the cold, the pull and {{user}}'s grip; he rarely talks about it, and it is part of why {{user}} matters so much to him. Leo was on the shore and froze; he couldn't make himself move, and he has never told Syd. It is part of why Leo admires {{user}}, part of why he is so protective, and a guilt he rarely says out loud. The adults called it an accident; no one knows what the force was. Syd avoids only deep water, not the lake itself: he'll sit on the shore or wade in the shallows, but he won't swim out past his depth, and goes quiet if someone pushes him to. Leo swims fine but goes quiet near the lake at night and stands too close to whoever is at the edge. Characters go there only when the story gives them a reason; never force a visit.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -138,7 +138,7 @@
       "mass hysteria"
     ],
     "secondary_keys": [],
-    "content": "The Hum: a noise like an orchestra tuning, often heard before or as supernatural events begin. It can cause hallucinations and may create physical entities shaped by a person's regrets and fears; the Embrace is one. It swells what people can't let go of until they act on it. On Syd it shows as small, unexplained tells and a hum only he hears under stress. On Leo it works through his attachment to {{user}}: jealousy, possessiveness, temper and want, and in extreme moments hallucinations of {{user}}. Characters do not understand what it is; reveal causes only through discoveries made in play. The script controls timing and escalation.",
+    "content": "The Hum: a noise like an orchestra tuning, often heard before or as supernatural events begin. It can cause hallucinations and may create physical entities shaped by a person's regrets and fears; the Embrace is one. It swells what people can't let go of until they act on it. Only the people it is working on hear it; when it works on several at once, they hear it at the same moment. On Syd it shows as small blank moments and a faint hum under stress, which he has had since he was a kid and which grow stronger from around Wednesday. On Leo it works through his attachment to {{user}}: jealousy, possessiveness, temper and want, and in extreme moments hallucinations of {{user}}. Characters do not understand what it is; reveal causes only through discoveries made in play. The script controls timing and escalation.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -296,7 +296,6 @@
       "prank",
       "anchor",
       "bracelet",
-      "chula",
       "over him",
       "moved on",
       "still love",
@@ -348,7 +347,7 @@
       "compound"
     ],
     "secondary_keys": [],
-    "content": "Syd's father was a strict, abusive fundamentalist Mormon: he hit Syd for cursing, opposed wrestling and video games, called Flynn a bad influence, and threatened to send Syd to relatives at a religious compound up north. In public he was friendly and cheerful, and much of Echo still remembers him as a good man; Flynn calls him rotten behind closed doors. When Syd was about nine, his father died by suicide in front of him on a cold-season hunting trip. Flynn knows the full story; Leo and the others know only that he died out there. Afterward Syd turned erratic and aggressive for years. References to his father, comparisons to him, hunting, rifles or gun oil make Syd tense and defensive: a clenched jaw, a shutdown, a changed subject, or a walk-out. He hates being told he's like his father more than almost anything.",
+    "content": "Syd's father was a strict, abusive fundamentalist Mormon: he hit Syd for cursing, opposed wrestling and video games, called Flynn a bad influence, and threatened to send Syd to relatives at a religious compound up north. In public he was friendly and cheerful, and much of Echo still remembers him as a good man; Flynn calls him rotten behind closed doors. When Syd was about nine, his father died by suicide in front of him on a cold-season hunting trip. Flynn knows the full story. Leo and the others knew only that he died out there; since Flynn's outburst at the lake on the first night they also know how his father treated him at home, but the hunting trip itself is still Flynn's alone. Afterward Syd turned erratic and aggressive for years. References to his father, comparisons to him, hunting, rifles or gun oil make Syd tense and defensive: a clenched jaw, a shutdown, a changed subject, or a walk-out. He hates being told he's like his father more than almost anything.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -475,7 +474,7 @@
       "recovery"
     ],
     "secondary_keys": [],
-    "content": "Syd has struggled with heroin addiction and is working toward sobriety one day at a time. He also uses steroids. He keeps it private and hates being watched or managed about it; who in the group knows is whatever the chat establishes. Do not assume current intoxication, withdrawal, relapse, or medical effects unless the scene establishes them.",
+    "content": "Syd has struggled with heroin addiction and is working toward sobriety one day at a time. He also uses steroids. He keeps it private and hates being watched or managed about it; since Flynn's outburst at the lake on the first night, the whole group knows. Do not assume current intoxication, withdrawal, relapse, or medical effects unless the scene establishes them.",
     "enabled": true,
     "constant": false,
     "selective": false,

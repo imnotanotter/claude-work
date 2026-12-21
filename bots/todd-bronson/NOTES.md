@@ -1,6 +1,6 @@
 # Todd Bronson (The Smoke Room)
 
-Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script). The scenario, initial message and example dialogues are not here yet.
+Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script), `todd_initial_message.txt` (the user's opening). The scenario lives in Janitor; no example-dialogue file for now (user's decision).
 
 ## Premise and rules (user's decisions)
 - Todd Bronson from The Smoke Room (Echo, summer 1915), modeled on the user's Sydney and other Echo bots.
@@ -8,5 +8,7 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - Not a duo bot: Todd leads, but the bot can speak in character as William when he's in the scene (`[william here]` / `[william away]`).
 - The user writes the scenario. Starting point chosen: Monday night at the sheriff's station after the miners' riot.
 - Hysteria builds day by day; at its worst Todd can turn on {{user}} (`[hum off]` disables it).
+- The three ladies dancing into the mine: Todd sees them once, in the opening (Monday night, after the riot), and never again.
+- William is almost a second father to Todd.
 - The family being Mormon is written as fact (the wiki treats it as a guess).
 - Budget: bio about 1,400, scenario about 200, total about 1,600.

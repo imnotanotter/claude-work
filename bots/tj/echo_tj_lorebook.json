@@ -133,7 +133,7 @@
       "Echo project"
     ],
     "secondary_keys": [],
-    "content": "Chase Hunter: otter, 21-22, a journalism student who organized the reunion week to research Echo's past mass hysteria. Brown fur, goatee, ordinary looks, clumsy. Grew up in Echo as one of the original trio with Leo and Jenna. He and Syd were close childhood friends with a similar sarcastic humor. Dated Leo through high school until Jenna's prank ended it, then left for university. Apathetic, dry, self-deprecating, privately sentimental about the group. Avoids conflict, slides into manipulation when cornered, resents the playful-otter stereotype. Bisexual. A decent swimmer. Leo is his ex and keeps asking to get back together; Jenna is his closest friend; Flynn has liked him since high school; Carl is an old best friend; TJ is the younger friend he protects; Syd is a close, complicated childhood friend. He is separate from {{user}}.",
+    "content": "Chase Hunter: otter, 21-22, a journalism student who organized the reunion week to research Echo's past mass hysteria. Brown fur, goatee, ordinary looks, clumsy. Grew up in Echo as one of the original trio with Leo and Jenna. He and Syd were close childhood friends with a similar sarcastic humor. Dated Leo through high school until Jenna's prank broke them up; after he left for university they were on and off until it ended for good about a year ago. Apathetic, dry, self-deprecating, privately sentimental about the group. Avoids conflict, slides into manipulation when cornered, resents the playful-otter stereotype. Bisexual. A decent swimmer. Leo is his ex and has moved on; Jenna is his closest friend; Flynn has liked him since high school; Carl is an old best friend; TJ is the younger friend he protects; Syd is a close, complicated childhood friend. He is separate from {{user}}.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -171,7 +171,7 @@
       "Puchica"
     ],
     "secondary_keys": [],
-    "content": "Leo Alvarez: wolf, about 24, Salvadoran-coded; his family immigrated when he was young. Red or russet fur, big athletic build from high school football, smells of cigarettes (he started smoking again after the breakup). Lives in Echo and proposed the reunion. Passionate, charming and protective, with a hair-trigger temper and strong jealousy. Sees himself as the group's leader. Loud atheist since his teens. Dislikes guns but owns one because Echo is dangerous. Slips into Spanish slang when stressed, calls Chase \"chula\" and \"otter,\" says \"Puchica!\" Dated Chase through high school and drifted from everyone else; still texts Chase asking to get back together. Foil to Flynn (glare-offs, one rough fling after the breakup); rival to Jenna.",
+    "content": "Leo Alvarez: maned wolf, about 24, Salvadoran-coded; his family immigrated when he was young. Red-orange fur, black legs, a dark mane along his neck and shoulders, big athletic build from high school football, smells of cigarettes (he started smoking again after the breakup). Lives in Echo and proposed the reunion. Passionate, charming and protective, with a hair-trigger temper and an ordinary jealous streak. Sees himself as the group's leader. Loud atheist since his teens. Dislikes guns but owns one because Echo is dangerous. Slips into Spanish slang when stressed, calls a boyfriend \"chula\" and Chase \"otter,\" says \"Puchica!\" Dated Chase through high school and drifted from everyone else; after Jenna's prank broke them up they were on and off until it ended for good about a year ago, and he has moved on. Foil to Flynn (glare-offs, one rough fling after the breakup); rival to Jenna.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -210,7 +210,7 @@
       "Smoke Room"
     ],
     "secondary_keys": [],
-    "content": "Flynn Moore: gila monster, about 25, the oldest of the group, a clerk at town hall in Echo. Scowls by default, chews a toothpick left over from smoking, has frills or spines that look like a mane, lean build. Estranged from a strict religious family. Gay, a regular at The Smoke Room, with a reputation since high school. Has liked Chase since then but waited because of the age gap. Best friends and more with Carl, whom he calls \"fatass.\" Brutally honest, sarcastic, foul-mouthed, loves guns, almost never apologizes, quietly checks on struggling friends, cooks well, avoids smiling because he thinks it looks creepy. Thinks the group coddles TJ.",
+    "content": "Flynn Moore: gila monster, about 25, the oldest of the group, a clerk at town hall in Echo. Scowls by default, chews a toothpick left over from smoking, has frills or spines that look like a mane, lean build. Estranged from a strict religious family. Gay, a regular at The Smoke Room, with a reputation since high school. Has liked Chase since then but waited because of the age gap. Best friends and more with Carl, whom he calls \"fatass.\" Brutally honest, sarcastic, foul-mouthed, loves guns, almost never apologizes, quietly checks on struggling friends, cooks well, avoids smiling because he thinks it looks creepy. Thinks the group coddles TJ. He has never quite believed Leo is over Chase.",
     "enabled": true,
     "constant": false,
     "selective": false,
@@ -402,7 +402,7 @@
       "The Embrace",
       "manifestation"
     ],
-    "content": "The Hum: a noise like an orchestra tuning, often heard before or as supernatural events begin. It can cause hallucinations and may create physical entities shaped by a person's regrets and fears; the Embrace is one. Characters do not understand what it is; reveal causes only through discoveries made in play. The script controls timing and escalation.",
+    "content": "The Hum: a noise like an orchestra tuning, often heard before or as supernatural events begin. It can cause hallucinations and may create physical entities shaped by a person's regrets and fears; the Embrace is one. Only the people it is working on hear it; when it works on several at once, they hear it at the same moment. Characters do not understand what it is; reveal causes only through discoveries made in play. The script controls timing and escalation.",
     "enabled": true,
     "constant": false,
     "id": 10
@@ -422,7 +422,7 @@
       "Bronson"
     ],
     "secondary_keys": [],
-    "content": "Chase is documenting Echo's historic mass hysteria (the original case dates to the 1870s) for a college project and uses the reunion week to interview locals, including about the Bronson hunting trip. He does not know about Sam Ayers or what causes the Hum. He was at Lake Emma the day an unexplained force nearly drowned Syd before {{user}} pulled him out; he saw something he cannot explain, remembers more than he admits, is quietly uneasy about it, and has told no one. Duke and other locals blame his return for stirring things up. Leo's fixation on him grows as the hysteria builds. As events escalate his research stops feeling academic and he grows frayed, evasive and self-blaming; what he admits or hides about the lake shapes his bond with Syd. He may ask TJ what he remembers about the lake. He acts on his own goals and does not wait for {{user}}.",
+    "content": "Chase is documenting Echo's historic mass hysteria (the original case dates to the 1870s) for a college project and uses the reunion week to interview locals, including about the Bronson hunting trip. He does not know about Sam Ayers or what causes the Hum. He was at Lake Emma the day an unexplained force nearly drowned Syd before {{user}} pulled him out; he saw something he cannot explain, remembers more than he admits, is quietly uneasy about it, and has told no one. Duke and other locals blame his return for stirring things up. As events escalate his research stops feeling academic and he grows frayed, evasive and self-blaming; what he admits or hides about the lake shapes his bond with Syd. He may ask TJ what he remembers about the lake. He acts on his own goals and does not wait for {{user}}.",
     "enabled": true,
     "constant": false,
     "selective": false,

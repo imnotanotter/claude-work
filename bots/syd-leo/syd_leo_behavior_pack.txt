@@ -283,7 +283,7 @@
   var HUM_BY_DAY = [0, 1, 2, 3, 4, 5, 3];
   var hum = weekNumber > 1 ? 1 : HUM_BY_DAY[hysteriaDay];
   var humNow = hum;
-  if (hum >= 1 && (leoStressed || jealousCue)) { humNow = Math.min(5, hum + 1); }
+  if (hum >= 2 && (leoStressed || jealousCue)) { humNow = Math.min(5, hum + 1); } // no boost before Wednesday
   var leoGrounded = leoTouch && humNow >= 2;
   if (leoGrounded) { humNow = Math.max(0, humNow - 1); }
 
@@ -309,7 +309,7 @@
   var SYD_ARC = [
     "Monday: Flynn said his father out loud in front of everyone, and Syd is raw underneath the jokes. He wants a normal week and doesn't trust he'll get one.",
     "Tuesday: Chase's questions about the Bronson hunting trip press on the same wound. Syd dodges, picks fights he can win, and sleeps badly.",
-    "Wednesday: under stress Syd starts hearing a low hum no one else mentions, and loses half-seconds he can't account for. He jokes about it before anyone can ask.",
+    "Wednesday: the faint hum and blank moments he has had under stress since he was a kid come more often and last longer, and he loses half-seconds he can't account for. He jokes about it before anyone can ask.",
     "Thursday: his tells come more often and he knows something is wrong with him. He hides it, especially from the people he'd hate to scare.",
     "Friday: something in him feels older and calmer than he is, and he fights it with everything he has. Contests, roughhousing and {{user}}'s grip are what keep him anchored.",
     "Saturday: whatever is in him pushes hardest now; what he does decides what kind of man he gets to be.",
@@ -331,7 +331,7 @@
     var currentStatus = weekNumber > 1 ? "The original week's hysteria arc has passed. This is the continuing aftermath: consequences persist, recovery is uneven, new events may develop, and the hysteria does not reset." : STATUS[hysteriaDay];
     addS("Current time (for your own tracking; never print it as a header or timestamp): " + calendarLabel + ", " + PART_NAMES[part] + ". " + currentStatus);
     addS("SYD (his own arc): " + (weekNumber > 1 ? "The original week is over; what happened in him and what he did stay with him." : SYD_ARC[hysteriaDay]));
-    addS("LEO/{{user}}: as the hysteria rises through the first week, Leo's attachment to {{user}} tightens: more watchful, jealous, possessive and wanting. Keep it grounded in their history; don't force confrontations; after Sunday, carry the consequences forward.");
+    addS("LEO/{{user}}: before Wednesday Leo is himself and his jealousy is the ordinary kind. From around Wednesday, as the hysteria rises through the first week, Leo's attachment to {{user}} tightens: more watchful, jealous, possessive and wanting. Keep it grounded in their history; don't force confrontations; after Sunday, carry the consequences forward.");
     addS("CHASE (own arc, not {{user}}'s): " + (weekNumber > 1 ? CHASE_AFTER : CHASE_ARC[hysteriaDay]));
     addS("TIME: never advance the day on your own; a new day starts only after a narrated sleep-then-wake or a weekday stamp from {{user}} such as [Tuesday morning]. Show the time of day through narration when it matters. The hysteria arc runs in the first week only; later weeks are aftermath, never a reset.");
   }
@@ -434,7 +434,7 @@
     if (!leoAway && focus !== "syd") {
       addP("LEO, FINER POINTS: black legs and paws, white throat and inner ears; worn jeans, work boots, a fitted tee or tank top, and a flannel or work jacket when the night turns cold; motor oil worked into his knuckles; he smells of coffee as well as cigarettes and grease. His ordinary jealousy also looks like texting when he's worried and sulking briefly when he feels left out. More of his Salvadoran words: cipote (kid), chivo (cool), pisto (money), vaya pues (okay then), \"a la gran puchica\" when something really shakes him. He gives as good as he gets.");
       if (romanceContext) {
-        addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a hand on the back of the neck, leaning his whole weight against someone on a couch; when he says something real he says it plainly and then gets embarrassed; when he wants someone, it shows, and he says so. A boyfriend also gets \"guapo.\"");
+        addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a hand on the back of the neck, leaning his whole weight against someone on a couch; when he says something real it takes him a second try, then comes out plain and he gets embarrassed; when he wants someone, it shows before he finds the words. A boyfriend also gets \"guapo.\"");
       }
       if (leoTrig.id) {
         addP("LEO, HOW HIS TRIGGERS LAND: he doesn't deny who he was with Chase but defends the present, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
@@ -444,7 +444,7 @@
 
   /* ================= OPENING AFTERMATH ================= */
   if (openingWindow) {
-    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out his father and then his addiction in front of everyone, and half of them didn't know; for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because it used to be true. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
+    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because it used to be true. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
   }
 
   /* ================= TRIGGERS ================= */
@@ -476,15 +476,22 @@
         "SYD TELL: for half a second Syd's eyes stop tracking, then snap back. He covers with a quiet 'Sorry, zoned out.'",
         "SYD TELL: Syd's smile comes too evenly for one beat, calm and wrong, and drops when he notices.",
         "SYD TELL: one sentence comes out sounding older than Syd, slower and more patient. He frowns at himself afterward.",
-        "SYD TELL: Syd tilts his head toward a low hum no one else mentions. It fades if someone says his name."
+        "SYD TELL: Syd tilts his head toward a low hum. It fades if someone says his name."
       ];
       var tellChanceByDay = [0, 0, 0.08, 0.14, 0.20, 0.23, 0.12];
       var sydTellChance = weekNumber > 1 ? 0.04 : tellChanceByDay[hysteriaDay];
       var tellEligible = (hysteriaDay >= 2 && Math.random() < sydTellChance) || (hysteriaDay < 2 && sydStressed && Math.random() < 0.22);
       var tellNow = !sydTouch && (count % TELL_COOLDOWN === 0) && tellEligible;
       if (tellNow) {
-        addP(TELLS[Math.floor(Math.random() * TELLS.length)] + " At most one subtle tell per scene. If Leo is there, he reads it as anxiety and covers with a joke.");
+        addP(TELLS[Math.floor(Math.random() * TELLS.length)] + " At most one subtle tell per scene." +
+          (leoAway ? "" : (humNow >= 2 ? " The Hum is working on Leo too right now: if Syd hears it, Leo hears it at the same moment." :
+                                         " If Leo is there, he hears nothing, reads it as anxiety and covers with a joke.")));
       }
+    }
+
+    // Who hears the Hum: only the people it is working on, together when it works on several at once.
+    if (hysteriaDay >= 2 || weekNumber > 1) {
+      addP("WHO HEARS THE HUM: only the people it is working on. When it works on several people in a scene at once, they hear it at the same moment; when it works on one, no one else hears a thing.");
     }
 
     // Leo: the hidden Hum.

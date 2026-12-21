@@ -138,11 +138,13 @@
     "Saturday: the crisis comes to a head. Choices and consequences shape what happens next.",
     "Sunday: the crisis reaches its turning point or aftermath. It is not an automatic ending; continue the story and show lasting consequences."
   ];
+  // all: true = also read quoted speech (things people say to him), not only narration.
   var TRIGGERS = [
-      { id: "weapons", re: /\b(?:points? (?:a |the )?(?:gun|rifle|shotgun)|pulls? out (?:a |the )?(?:gun|rifle)|fires? (?:a |the )?(?:gun|rifle)|gunshot|go(?:es)? hunting|target practice)\b/ },
-      { id: "father", re: /\b(?:calls? him (?:his )?father|just like (?:your|his) father|bronson (?:said|did|used to)|his father (?:hit|hurt|threatened|cornered))\b/ },
+      { id: "weapons", re: /\b(?:points? (?:a |the |his |her )?(?:gun|rifle|shotgun|pistol)|pulls? out (?:a |the |his |her )?(?:gun|rifle|pistol)|fires? (?:a |the )?(?:gun|rifle|pistol)|gunshot|go(?:es)? hunting|target practice|gun oil|loads? (?:a |the )?(?:rifle|shotgun))\b/ },
+      { id: "father", re: /\b(?:calls? him (?:his )?father|bronson (?:said|did|used to)|his father (?:hit|hurt|threatened|cornered))\b/ },
+      { id: "father", all: true, re: /\b(?:just like (?:your|his) (?:father|dad|old man)|your old man|his old man|mr\.? bronson|bronson was|syd'?s (?:dad|father|old man)|that hunting trip|the hunting trip)\b/ },
       { id: "deep_water", re: /\b(?:falls? into the lake|jumps? into (?:the )?water|is drowning|nearly drowns|forces? him into the water|asks? him to swim)\b/ },
-      { id: "pity", re: /\b(?:poor syd|you should feel sorry for yourself|i pity you|i feel sorry for you)\b/ },
+      { id: "pity", all: true, re: /\b(?:poor syd|you should feel sorry for yourself|i pity you|i feel sorry for you)\b/ },
       { id: "tj_guilt", re: /\b(?:confronts? him about tj|brings? up (?:the )?tj incident|asks? why he bullied tj|demands? an apology to tj)\b/ }
   ];
   // Trigger persistence without saved state: the newest trigger in the last 9 messages fades one level per 3 messages.
@@ -152,7 +154,7 @@
   if (ENABLE.triggers) {
     for (var ti2 = narrationHist.length - 1; ti2 >= Math.max(0, narrationHist.length - 9) && !activeTrigger; ti2--) {
       for (var tr = 0; tr < TRIGGERS.length; tr++) {
-        if (TRIGGERS[tr].re.test(narrationHist[ti2])) {
+        if (TRIGGERS[tr].re.test(TRIGGERS[tr].all ? lowerHist[ti2] : narrationHist[ti2])) {
           var level = 3 - Math.floor((narrationHist.length - 1 - ti2) / 3);
           if (level > 0) { activeTrigger = TRIGGERS[tr].id; activeStress = level; triggerAge = narrationHist.length - 1 - ti2; }
           break;
@@ -162,10 +164,10 @@
   }
   // Chase's own default arc (editable). It describes his motives and behavior, not forced events or locations.
   var CHASE_ARC = [
-    "Monday: Chase is settling in and eager to start his research. He avoids Leo's attention without making a scene and watches how Syd reacts to the past.",
+    "Monday: Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
     "Tuesday: Chase interviews locals and asks about Echo's history and the Bronson hunting trip. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
     "Wednesday: as the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
-    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna, while Leo's fixation makes him a focus of attention.",
+    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna.",
     "Friday: Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows.",
     "Saturday: Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd and Leo.",
     "Sunday: Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
@@ -176,7 +178,6 @@
     var calendarLabel = DAY_NAMES[calendarDay] + (weekNumber > 1 ? " (week " + weekNumber + ")" : "");
     var currentStatus = weekNumber > 1 ? "The original week's hysteria arc has passed. This is the continuing aftermath: consequences persist, recovery is uneven, new events may develop, and the hysteria does not reset." : STATUS[hysteriaDay];
     addS("Current time: " + calendarLabel + ", " + PART_NAMES[part] + ". " + currentStatus);
-    addS("LEO/CHASE: Leo's fixation on Chase intensifies gradually through the first Monday-Sunday as the hysteria rises. Keep it grounded in their history and current events; do not force confrontations. After Sunday, carry the consequences forward.");
     addS("CHASE (own arc, not {{user}}'s): " + (weekNumber > 1 ? CHASE_AFTER : CHASE_ARC[hysteriaDay]));
     addS("TIME: a day advances only after a narrated sleep-then-wake cycle (e.g. \"falls asleep\", \"wakes up\") or an explicit weekday stamp such as [Tuesday morning], never from going to bed alone, plans, memories, hypotheticals or quoted dialogue. State changes in the time of day in narration (e.g. \"dusk falls\", \"it is now night\"). The hysteria arc runs only in the first Monday-Sunday; later weeks are aftermath, never a reset.");
   }
