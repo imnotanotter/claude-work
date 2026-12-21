@@ -1,4 +1,14 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(gh release edit:*)",
+      "Bash(gh release create:*)",
+      "Bash(git add -f:*)",
+      "Bash(git add --force:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {
@@ -13,16 +23,29 @@
       }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/statusline.sh\""
+  },
   "extraKnownMarketplaces": {
     "claude-work": {
       "source": {
         "source": "github",
         "repo": "imnotanotter/claude-work"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "enabledPlugins": {
-    "vn-iphone@claude-work": true
-  },
-  "enableAllProjectMcpServers": true
+    "vn-iphone@claude-work": true,
+    "bot-writing@claude-work": true,
+    "commit-commands@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "context7@claude-plugins-official": true
+  }
 }

@@ -1,0 +1,79 @@
+name: Claude auto-fix
+run-name: "Auto-fix: ${{ github.event.workflow_run.display_title }}"
+
+# When an iPhone build fails, Claude Code runs the fix-build skill (claude-plugin/skills/fix-build):
+# reads the log, fixes the cause, rebuilds and clears the stale alert line.
+# Needs the repo secret CLAUDE_CODE_OAUTH_TOKEN (run `claude setup-token` on your computer and add it under
+# Settings -> Secrets and variables -> Actions). Without it, this workflow does nothing.
+# Uses your Claude plan's usage each time it runs. At most one attempt per build per 24 hours.
+on:
+  workflow_run:
+    workflows: ["Build a Ren'Py VN for iOS (unsigned IPA)"]
+    types: [completed]
+
+permissions:
+  contents: write   # commit fixes and the notifications log
+  actions: write    # start the rebuild
+  id-token: write   # needed by claude-code-action
+
+concurrency:
+  group: claude-autofix
+  cancel-in-progress: false
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    # Problems are reported through Claude only (no GitHub failure email).
+    continue-on-error: true
+    timeout-minutes: 75
+    steps:
+      - name: Decide whether to run
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_TOKEN" != true ]; then echo "No CLAUDE_CODE_OAUTH_TOKEN secret: skipping."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Automatic builds use continue-on-error, so look at the steps, not the run's conclusion.
+          FAILED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" \
+                     --jq '[.jobs[].steps[] | select(.conclusion == "failure")] | length')
+          if [ "$FAILED" = 0 ]; then echo "Build succeeded: nothing to fix."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # One attempt per build title per 24 hours, so a fix that doesn't work can't loop.
+          SINCE=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          TRIES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/claude-autofix.yml/runs?per_page=50&created=>$SINCE" \
+                    --jq "[.workflow_runs[] | select(.display_title == \"Auto-fix: $TITLE\" and .id != ${{ github.run_id }})] | length")
+          if [ "$TRIES" != 0 ]; then echo "Already tried to fix '$TITLE' in the last 24 hours."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          ref: main
+
+      - name: Fix the build with Claude
+        if: steps.gate.outputs.go == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          allowed_bots: "*"
+          prompt: |
+            The iPhone build run ${{ github.event.workflow_run.id }} ("${{ github.event.workflow_run.display_title }}")
+            in ${{ github.repository }} failed. Read CLAUDE.md, then read and follow
+            claude-plugin/skills/fix-build/SKILL.md for this run (you are already in a checkout of main,
+            and gh is authenticated; skip the add_repo step).
+            Rules for this unattended run:
+            - Commit fixes straight to main and push. Do not open pull requests, issues or comments,
+              and do not @mention anyone.
+            - Never publish a draft release or commit game files, IPAs or keys.
+            - Rebuild with inputs[notify]=true so the owner's daily Claude alert reports the result,
+              and remove the now-stale build-failed line from status/notifications.log.
+            - If the game became paid or the fix needs a decision, don't guess: append a check-failed line
+              explaining it with `bash scripts/notify.sh check-failed "<short reason>"` and stop.
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Bash(gh:*),Bash(git:*),Bash(python3:*),Bash(bash scripts/*),Bash(unzip:*),Bash(curl:*),Bash(sleep:*),Bash(grep:*),Bash(tail:*),Bash(head:*),Bash(ls:*),Bash(rm -f *.ipa),Read,Edit,Write,Glob,Grep"
+            --disallowedTools "Bash(gh release edit:*),Bash(gh release create:*),Bash(git push --force:*),Bash(git add -f:*)"

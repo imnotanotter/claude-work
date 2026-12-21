@@ -1,0 +1,8 @@
+{
+  "name": "bot-writing",
+  "version": "0.1.0",
+  "description": "Tools for the user's Janitor AI bots: a continuity reviewer agent, and checks after each edit for token budgets (bio + scenario), lorebook JSON and ES5 scripts.",
+  "author": {
+    "name": "imnotanotter"
+  }
+}

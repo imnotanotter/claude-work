@@ -13,7 +13,9 @@ The user's repo for Claude work. `main` holds the iPhone builds of Ren'Py visual
 - `games.json`: every game (id, label, name, page, upload_id, version, renpy, bundle_id, pattern, auto_update, optional display_name). Keep it valid JSON; keep the `io.github.echo-ios.` bundle-id prefix.
 - `.github/workflows/`: `add-game.yml` (add from an itch.io link), `build-ios.yml` (build one game → private draft release), `check-updates.yml` (daily 09:23 UTC), `release-admin.yml` (make-draft / delete).
 - `scripts/`: itch.io download helpers, `add_game.py`, `notify.sh`.
-- `claude-plugin/`: the `vn-iphone` plugin (skills `add-vn`, `fix-build`), installable from `.claude-plugin/marketplace.json`.
+- `claude-plugin/`: the `vn-iphone` plugin (skills `add-vn`, `fix-build`); `bot-plugin/`: the `bot-writing` plugin (agent `continuity-reviewer`, bot file checks). Both install from `.claude-plugin/marketplace.json`.
+- `.github/workflows/claude-autofix.yml`: when a build fails, Claude runs fix-build on GitHub (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; one attempt per build per day).
+- Branch `bots`: the user's Janitor AI bots (its own CLAUDE.md). Unrelated to the builds.
 - `PLAN.md`: build details and gotchas.
 
 ## Working here

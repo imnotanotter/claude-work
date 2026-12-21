@@ -1,0 +1,17 @@
+{
+  "description": "Checks Janitor AI bot files after each edit: token budget, lorebook JSON, ES5 script.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-bot.mjs\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}
