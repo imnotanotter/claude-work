@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-edits.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "claude-work": {
+      "source": {
+        "source": "github",
+        "repo": "imnotanotter/claude-work"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "vn-iphone@claude-work": true
+  },
+  "enableAllProjectMcpServers": true
+}
