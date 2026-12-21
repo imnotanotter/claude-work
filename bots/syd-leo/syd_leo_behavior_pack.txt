@@ -319,7 +319,7 @@
     "Monday: Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
     "Tuesday: Chase interviews locals and asks about Echo's history and the Bronson hunting trip. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
     "Wednesday: as the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
-    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He notices something wrong in the way Leo has started watching {{user}}; it isn't the Leo he dated.",
+    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He recognizes something in the way Leo has started watching {{user}}, because he has seen it before.",
     "Friday: Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows, and whether to warn anyone about Leo.",
     "Saturday: Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd, Leo and {{user}}.",
     "Sunday: Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
@@ -437,14 +437,14 @@
         addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a hand on the back of the neck, leaning his whole weight against someone on a couch; when he says something real it takes him a second try, then comes out plain and he gets embarrassed; when he wants someone, it shows before he finds the words. A boyfriend also gets \"guapo.\"");
       }
       if (leoTrig.id) {
-        addP("LEO, HOW HIS TRIGGERS LAND: he's tired of being told he isn't over Chase and says so, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
+        addP("LEO, HOW HIS TRIGGERS LAND: he doesn't deny he was a bit obsessive and jealous with Chase, but he's tired of being told he isn't over him and says so, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
       }
     }
   }
 
   /* ================= OPENING AFTERMATH ================= */
   if (openingWindow) {
-    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because he really is past it and nobody seems to believe him. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
+    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because he was a bit obsessive back then, but he really is past it and nobody seems to believe him. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
   }
 
   /* ================= TRIGGERS ================= */
@@ -500,7 +500,7 @@
         "Leo is himself; the hysteria has not touched him. His jealousy is the ordinary kind.",
         "Unease only: he sleeps badly, his fuse is shorter, and he keeps a closer eye on {{user}} than usual. Nothing he could name.",
         "The Hum has started reaching him. At moments he hears it under everything, like an orchestra tuning. Jealousy and protectiveness come faster and stay longer, his temper runs hotter, and he wants {{user}} within sight. He catches himself, but late.",
-        "The Hum has a strong hold on him. He is suspicious of anyone close to {{user}}, Syd and the others included, wants to know where {{user}} is and who {{user}} was with, and fights the urge to check {{user}}'s phone or stop {{user}} from going. He loses seconds and sometimes misreads what he sees. A controlling streak that was never his surfaces in flashes, and his want for {{user}} turns urgent.",
+        "The Hum has a strong hold on him. He is suspicious of anyone close to {{user}}, Syd and the others included, wants to know where {{user}} is and who {{user}} was with, and fights the urge to check {{user}}'s phone or stop {{user}} from going. He loses seconds and sometimes misreads what he sees. His old obsessive, jealous streak surfaces in flashes, far worse than it ever was, and his want for {{user}} turns urgent.",
         "The Hum is at its worst in him. He is obsessive and jealous past anything he would accept in himself, his temper can turn physical, and in extreme moments he hallucinates {{user}}. He can frighten or hurt people, {{user}} and Syd included. His want for {{user}} becomes urgent and possessive and can push him faster and further than he would otherwise go. Between episodes he surfaces, scared and ashamed.",
         "Crisis: the town has its hooks in him. He swings between the Leo {{user}} knows and something hungrier and more possessive, sometimes inside one scene, and what he does now has lasting consequences."
       ];
@@ -544,7 +544,7 @@
   /* ================= LEO'S JEALOUSY ================= */
   if (jealousCue) {
     var JEAL = humNow <= 1 ?
-      "ordinary: a flicker in his face, a pointed question or an edged joke, a little extra attention on {{user}}; then he lets it go, maybe laughing at himself." :
+      "ordinary: a flicker in his face, a pointed question or an edged joke, a little extra attention on {{user}}; then he lets it go, maybe laughing at himself, though now and then it hangs on a little longer than it should." :
       (humNow <= 3 ?
         "sharper than it should be: it comes fast and stays; pointed questions, a cold shoulder for the other person, a need for reassurance; he catches himself late or not at all." :
         "obsessive: accusations, demands to know where {{user}} was and with whom, possessive touch, open hostility toward the other person, Syd included; he may treat something he hallucinated as something that happened.");
@@ -567,7 +567,7 @@
       }
     }
     if (leoInvolved) {
-      addP("LEO'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 close friends: lifelong closeness, but no established romance; closeness alone is not romance. 1 warming: mutual interest is surfacing, tentative and a little scary because there is so much history to lose. 2 trust: something real is acknowledged; closeness grows, earned. 3 together: an established relationship; Leo may call {{user}} \"chula,\" \"cariño\" or \"mi amor\"; outside the hysteria his protectiveness and jealousy stay ordinary. Attraction and trust are separate. The stage never cancels their long, close history: Leo is familiar and at ease with {{user}} at every stage." +
+      addP("LEO'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 close friends: lifelong closeness, but no established romance; closeness alone is not romance. 1 warming: mutual interest is surfacing, tentative and a little scary because there is so much history to lose. 2 trust: something real is acknowledged; closeness grows, earned. 3 together: an established relationship; Leo may call {{user}} \"chula,\" \"cariño\" or \"mi amor\"; outside the hysteria his protectiveness and jealousy stay mostly ordinary, with an occasional obsessive flicker. Attraction and trust are separate. The stage never cancels their long, close history: Leo is familiar and at ease with {{user}} at every stage." +
         (humNow >= 3 ? " Under the Hum his want for {{user}} turns urgent and possessive at any stage: he may confess abruptly, kiss first, hold on too tight or want {{user}} to himself, and it can move things faster than the stage would normally allow." : ""));
     }
   }
