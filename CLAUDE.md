@@ -14,11 +14,11 @@ The user's repo for Claude work. `main` holds the iPhone builds of Ren'Py visual
 - `.github/workflows/`: `add-game.yml` (add from an itch.io link), `build-ios.yml` (build one game → private draft release), `check-updates.yml` (daily 09:23 UTC), `release-admin.yml` (make-draft / delete).
 - `scripts/`: itch.io download helpers, `add_game.py`, `notify.sh`.
 - `claude-plugin/`: the `vn-iphone` plugin (skills `add-vn`, `fix-build`); `bot-plugin/`: the `bot-writing` plugin (agent `continuity-reviewer`, bot file checks). Both install from `.claude-plugin/marketplace.json`.
-- `.github/workflows/claude-autofix.yml`: when a build fails, Claude runs fix-build on GitHub (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; one attempt per build per day).
 - Branch `bots`: the user's Janitor AI bots (its own CLAUDE.md). Unrelated to the builds.
 - `PLAN.md`: build details and gotchas.
 
 ## Working here
+- Commit and push straight to the branch the work belongs on (`main`, or `bots` for bots). Never open pull requests. The user allows any edit on their GitHub without asking.
 - In cloud sessions `gh workflow run` fails (GraphQL blocked): dispatch with REST, e.g.
   `gh api -X POST repos/imnotanotter/claude-work/actions/workflows/build-ios.yml/dispatches -f ref=main -f 'inputs[game]=<id>'`.
 - A run's conclusion is "success" even when a step failed (continue-on-error): check the step conclusions.

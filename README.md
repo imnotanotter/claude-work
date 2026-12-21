@@ -30,7 +30,6 @@ See `PLAN.md` for details.
 - `.claude/settings.json`: a hook that checks `games.json`, workflows and scripts after each edit, and turns on the plugin below.
 - `.mcp.json`: GitHub MCP server (Actions and repos tools). Set `GITHUB_PERSONAL_ACCESS_TOKEN` in your environment first.
 - `.claude/statusline.sh`: status line with model, branch, context used and cost.
-- `.github/workflows/claude-autofix.yml`: Claude fixes failed builds on its own once the `CLAUDE_CODE_OAUTH_TOKEN` secret is set.
 - Plugins turned on for this repo: `vn-iphone` (skills `add-vn` and `/fix-build`), `bot-writing` (agent `continuity-reviewer`, bot file checks), and the official `commit-commands`, `hookify` and `context7`. To install this repo's plugins anywhere:
 
   ```
