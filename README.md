@@ -24,6 +24,8 @@ All games and their settings are listed in `games.json`.
 
 See `PLAN.md` for details.
 
+`launcher/` is the source of my private launcher page: Play buttons, routes finished, endings found and notes for each game. `shelf.json` contains spoilers. Game art is not stored here.
+
 ## Claude Code setup
 
 - `CLAUDE.md`: the repo's rules for Claude.

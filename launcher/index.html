@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My VNs</title>
+<meta name="claude:search" content="A phone-first launcher and progress tracker for visual novels. Swipe through game covers, tap Play, tick off routes, mark endings as found and keep notes for each game. Undiscovered endings stay hidden to avoid spoilers. Dark, poster-like covers. Also called a visual novel shelf, game library or ending checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gloock&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2c111b;--ac:#ff9a66;--ink:#fdf3e8;--dim:color-mix(in srgb,var(--ink) 74%,var(--bg));--line:color-mix(in srgb,var(--ink) 20%,var(--bg));--pan:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,-apple-system,system-ui,sans-serif;overflow-x:clip;transition:background-color .35s;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0}small{font-size:14px;color:var(--dim)}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:8px 16px;font-weight:600;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.main,.play{background:var(--ac);color:#1c0d10;border-color:transparent}
+.bare{background:none;border-color:transparent;padding-inline:8px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-weight:400}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.play:focus-visible,.main:focus-visible{outline-color:var(--ink)}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+claude-header{display:flex;align-items:center;gap:8px;padding-block:14px 8px;--claude-color:var(--ink);--claude-background:var(--pan)}
+claude-header h1{font-size:32px;flex:1}
+#msg{padding:12px 14px;border-radius:12px;background:var(--pan);border:1px solid var(--line);margin-block:4px 12px}
+#tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:2px 10px}
+#tabs::-webkit-scrollbar,#shelf::-webkit-scrollbar{display:none}
+#tabs button{flex:none;border-color:transparent;background:none;color:var(--dim);padding-inline:12px;border-radius:99px}
+#tabs [aria-current=true]{background:var(--pan);color:var(--ink)}
+#shelf{--w:min(84vw,350px);display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px calc((100% - var(--w))/2) 10px}
+#shelfwrap{padding-inline:0}
+.card{position:relative;flex:none;width:var(--w);aspect-ratio:36/46;border-radius:22px;overflow:hidden;scroll-snap-align:center;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;background:var(--cb)}
+.pic{position:absolute;inset:0;z-index:-1}.pic svg,.pic img{display:block;width:100%;height:100%;object-fit:cover}.pic.img{bottom:36%}
+.pic::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--cb) 86%,transparent) 52%,var(--cb))}.pic.img::after{inset:62% 0 -1px;background:linear-gradient(transparent,var(--cb))}
+.card .pick{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;border-radius:22px;outline-offset:-5px}
+.cap{padding:0 18px 18px;display:grid;gap:4px;pointer-events:none}
+.cap a{pointer-events:auto;position:relative;margin-top:10px;min-height:52px;font-size:18px;background:var(--ca)}
+.cap h2{font-size:36px;text-shadow:0 1px 14px var(--cb)}
+.cap p{font-size:15px;color:color-mix(in srgb,var(--ink) 84%,var(--cb))}
+#detail{display:grid;gap:28px;padding-block:18px 56px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.head h3{font-size:25px}
+ul{list-style:none;margin:0;padding:0}
+.route{border-top:1px solid var(--line);padding-block:10px 14px}
+.rr{display:flex;align-items:center;gap:8px}
+.tick{flex:1;justify-content:flex-start;text-align:start;background:none;border:0;padding:4px 0;gap:14px;min-height:52px}
+.tick b{font-size:18px;display:block;line-height:1.25;overflow-wrap:anywhere}.tick small{display:block;font-weight:400;line-height:1.35}
+.tick i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center}
+.tick svg{width:18px;height:18px;opacity:0}
+.tick[aria-pressed=true] i{background:var(--ac);border-color:var(--ac);color:#1c0d10}.tick[aria-pressed=true] svg{opacity:1}
+.now{flex:none;border-radius:99px;font-size:15px;color:var(--dim);background:none}
+.now[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+.ends{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));grid-auto-flow:dense;gap:8px;margin-top:8px}
+.slot{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:start;min-height:62px;padding:8px 12px;line-height:1.3;border-style:dashed;border-color:color-mix(in srgb,var(--ink) 38%,var(--bg));background:none;font-weight:600;overflow-wrap:anywhere}
+.slot small{font-weight:400}
+.slot.got{background:color-mix(in srgb,var(--ac) 24%,var(--bg));border:1px solid var(--ac)}.slot.got small{color:var(--ink)}
+.slot[aria-expanded=true]{border-style:solid;border-color:var(--ink)}
+.how{grid-column:1/-1;background:var(--pan);border-radius:14px;padding:14px;display:grid;gap:10px}
+.how div,.row{display:flex;flex-wrap:wrap;gap:8px}
+.tip{margin-top:4px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;max-width:65ch}
+textarea,input:not([type=checkbox]):not([type=radio]),select{width:100%;font-size:16px;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
+textarea{display:block;min-height:190px;resize:none;line-height:1.55;field-sizing:content}
+::placeholder{color:var(--dim);opacity:1}
+#foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+dialog{width:100%;max-width:560px;max-height:92%;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;box-shadow:0 0 0 1px var(--line)}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:28px;margin-bottom:14px}
+dialog h3{font-size:21px;margin:22px 0 8px}
+dialog label.f{display:block;margin-bottom:12px;font-weight:600}dialog label.f input{margin-top:4px;font-weight:400}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding-block:8px;border-top:1px solid var(--line)}
+.edit label{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.edit select{grid-column:1/-1}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.arts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.arts label{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;cursor:pointer}
+.arts svg{width:100%;height:100%;display:block}
+.arts input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;border-radius:12px;border:0}
+.arts input:checked{box-shadow:inset 0 0 0 4px var(--ink)}
+#f-pic{display:flex;align-items:center;gap:12px;margin-bottom:12px}#f-pic img{width:84px;height:66px;object-fit:cover;border-radius:10px}#f-pic .btn{position:relative;overflow:hidden}#f-pic input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer;font-size:0}#f-pic .btn:focus-within{outline:3px solid var(--ac);outline-offset:3px}
+.err{color:#ffc2b3;margin-block:10px}
+#save{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:14px;margin-top:18px;border-top:1px solid var(--line)}#save .main{flex:1}
+ol{padding-left:22px;margin:0 0 16px;display:grid;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#26121a;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px #0007;z-index:5}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline;padding-inline:10px}
+@media(min-width:900px){
+ #tabs{display:none}#shelfwrap{padding-inline:16px}claude-header{padding-block:18px 14px}
+ #shelf{--w:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));padding-inline:0;gap:16px;overflow:visible}
+ .card[aria-current=true]{outline:3px solid var(--ac);outline-offset:4px}
+ #detail{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;padding-top:28px}
+ .cap h2{font-size:30px}
+ dialog{margin:auto;border-radius:22px;padding:24px}#save{bottom:-24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="wrap">
+ <claude-header><h1>My VNs</h1><button id="add">Add a VN</button></claude-header>
+ <p id="msg" role="status">Loading your shelf…</p>
+ <nav id="tabs" aria-label="Jump to a game"></nav>
+</div>
+<div class="wrap" id="shelfwrap"><section id="shelf" aria-label="Games" tabindex="-1"></section></div>
+<main class="wrap" id="detail" hidden>
+ <section>
+  <div class="head"><h3>Routes and endings</h3><button id="spoil" class="bare" aria-pressed="false">Show spoilers</button></div>
+  <ul id="routes"></ul>
+  <p class="tip" id="tip"></p>
+ </section>
+ <section>
+  <div class="head"><h3><label for="note">Notes</label></h3><small id="saved" role="status"></small></div>
+  <textarea id="note" placeholder="Choices to try, theories, where you stopped" autocapitalize="sentences"></textarea>
+  <div id="foot"><button id="edit">Edit this VN</button><a class="btn" id="itch" target="_blank" rel="noopener">itch.io page</a><button id="setup" class="bare">Play doesn’t open the game?</button></div>
+ </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form" method="dialog" novalidate>
+ <h2 id="dt"></h2>
+ <label class="f">Title<input id="f-name" autocomplete="off"></label>
+ <label class="f">Name under its Home Screen icon<input id="f-app" autocomplete="off" placeholder="Same as the title"></label>
+ <label class="f">Creator<input id="f-dev" autocomplete="off"></label>
+ <label class="f">Version<input id="f-version" autocomplete="off"></label>
+ <label class="f">itch.io link<input id="f-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"></label>
+ <h3>Routes</h3><div id="f-routes"></div><button type="button" id="f-addr">Add a route</button>
+ <h3>Endings</h3><div id="f-ends"></div><button type="button" id="f-adde">Add an ending</button>
+ <h3>Cover</h3><div id="f-pic"></div><p id="f-artl" style="margin-bottom:8px;color:var(--dim)"></p><div class="arts" id="f-arts"></div>
+ <p><button type="button" id="f-del" class="bare" style="margin-top:14px">Delete this VN</button></p>
+ <div id="save"><p class="err" id="f-err" role="alert" hidden></p><div class="row"><button type="button" id="f-cancel">Cancel</button><button class="main" id="f-save">Save</button></div></div>
+</form></dialog>
+
+<dialog id="help" aria-labelledby="ht"><h2 id="ht"></h2>
+ <p style="margin-bottom:14px">Web pages can’t open these games directly, so Play asks Apple’s Shortcuts app to do it. Each game needs one shortcut, made once.</p>
+ <ol><li>Open Shortcuts and tap the plus button.</li><li>Add the action “Open App” and pick <b class="gname"></b>.</li><li>Name the shortcut exactly <b class="gname"></b>.</li><li>Come back here and tap Play.</li></ol>
+ <div class="row"><button id="copy">Copy the name</button><a class="btn" href="shortcuts://create-shortcut">Open Shortcuts</a></div>
+ <p style="margin-block:16px;color:var(--dim)">If Play still does nothing, this page isn’t allowed to open Shortcuts where you’re viewing it. You can always swipe down on the Home Screen and type <b class="gname"></b>.</p>
+ <button class="main" id="hclose" style="width:100%">Done</button>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const L=(a,b,t)=>a+(b-a)*t,P=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const svg=(id,stops,body)=>`<svg viewBox="0 0 360 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs><path fill="url(#${id})" d="M0 0h360v430H0z"/>${body}</svg>`;
+
+/* Drawn covers, used when a VN has no picture of its own. */
+const mesa=()=>svg('g-mesa',[[0,'#5b1d3c'],[.32,'#d2503f'],[.58,'#ffc67e']],
+ `<circle cx="138" cy="176" r="50" fill="#ffe9b8"/><path fill="#d86a4c" d="M0 226l22-4 14-40 60-3 12 36 40 6 212-4v40H0z"/>
+ <path fill="#93313c" d="M196 246l16-24 9-86 14-9 82-2 14 12 11 82 18 12v30H190z"/><path fill="#c8503f" d="M196 246l16-24 9-86 14-9 10 0-4 60 6 22-12 41z"/><path fill="#742534" d="M290 125l27 0 14 12 11 82 18 12v30h-64l-8-60 8-32z"/>
+ <path fill="#4a1829" d="M0 240q90-10 190 2t170-4v192H0z"/>`+
+ P(11,i=>{const t=(i/10)**2,y=L(243,430,t),w=L(5,150,t),x=L(150,110,t);return`<path fill="#2f0f1c" d="M${x-w} ${y}h${w*2}v${L(1.5,13,t)}h${-w*2}z"/>`})+
+ `<path fill="#e58a63" d="M147 242h1.500L34 430H22zM151.500 242h1.500L206 430h-12z"/>
+ <path fill="#351020" d="M232 222h92v34h-92z"/><path fill="#8d3440" d="M232 222h92v5h-92zM232 227h4v29h-4z"/><path fill="#210912" d="M266 229h22v27h-22zM240 256h16v7h-16zM300 256h16v7h-16z"/>`+
+ [[84,196,58],[54,170,92],[8,122,150]].map(([x,y,h])=>`<path stroke="#2f0f1c" stroke-width="${h/26}" fill="none" d="M${x} ${y}v${h}M${x-h/7} ${y+h/10}h${h/3.5}M${x-h/9} ${y+h/5}h${h/4.5}"/>`).join('')+
+ `<path stroke="#2f0f1c" fill="none" d="M0 136q30 40 54 43 14 16 30 23M20 134q20 32 44 45 10 14 26 23"/>`);
+
+const parlour=()=>svg('g-par',[[0,'#3a1a17'],[.7,'#5a2a1f']],
+ `<defs><radialGradient id="g-lamp"><stop stop-color="#ffdf9a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb458" stop-opacity="0"/></radialGradient><linearGradient id="g-win" x2="0" y2="1"><stop stop-color="#24454f"/><stop offset="1" stop-color="#e2a566"/></linearGradient></defs>`+
+ P(9,i=>`<path fill="#4a221b" d="M${i*42+6} 0h14v300h-14z"/>`)+
+ `<path fill="#1f0e0c" d="M92 262V102q0-72 88-72t88 72v160z"/><path fill="url(#g-win)" d="M102 254V104q0-64 78-64t78 64v150z"/><circle cx="216" cy="86" r="15" fill="#f6e6c0"/>
+ <path fill="#4b3a35" d="M102 212h26v-26h34v14h22v-34l20-14 20 14v26h34v62H102z"/><path fill="#ffd789" d="M136 196h8v12h-8zM148 196h8v12h-8zM198 178h11v15h-11zM232 204h8v12h-8zM110 224h8v11h-8zM196 208h16v46h-16z"/>
+ <path stroke="#1f0e0c" stroke-width="6" fill="none" d="M180 40v214M102 146h156"/>
+ <path fill="#8c2c29" d="M0 0h150q-14 80-66 128T36 262v60H0z"/><path fill="#641c1e" d="M26 0h26q0 90-30 150T10 322H0V170Q28 90 26 0zM86 0h22q-6 74-46 122T34 206q12-70 32-104T86 0z"/><path fill="#b4483a" d="M56 0h12q-2 80-28 128T18 240q0-60 16-108T56 0zM126 0h10q-10 66-42 100Q120 50 126 0z"/>
+ <path fill="#8c2c29" d="M360 0H210q14 80 66 128t48 134v60h36z"/><path fill="#641c1e" d="M334 0h-26q0 90 30 150t12 172h10V170Q332 90 334 0zM274 0h-22q6 74 46 122t28 84q-12-70-32-104T274 0z"/><path fill="#b4483a" d="M304 0h-12q2 80 28 128t22 112q0-60-16-108T304 0zM234 0h-10q10 66 42 100Q240 50 234 0z"/>
+ <circle cx="150" cy="212" r="120" fill="url(#g-lamp)"/><path fill="#2b120d" d="M0 292q180-34 360 0v138H0z"/><path fill="#7c4327" d="M0 290q180-34 360 0v12q-180-34-360 0z"/>
+ <path fill="#f7e3b4" fill-opacity=".85" d="M140 150h20l4 34q12 14 6 32h-40q-6-18 6-32z"/><path fill="#ff9d3f" d="M150 172q12 20 0 36-12-16 0-36z"/><path fill="#c08a3e" d="M128 216h44v8h-10q22 12 12 34l12 10v8h-72v-8l12-10q-10-22 12-34h-10z"/><path fill="#7d5424" d="M156 224h6q22 12 12 34l12 10v8h-28z"/>
+ <path fill="#e9d6b0" fill-opacity=".35" d="M226 238h32l-4 40h-24z"/><path fill="#c06a25" d="M228 256h28l-2 22h-24z"/>
+ <path stroke="#f7e9d2" stroke-opacity=".34" stroke-width="7" stroke-linecap="round" fill="none" d="M290 270c-24-40 26-58 4-100s18-62 0-104"/><path stroke="#f7e9d2" stroke-opacity=".2" stroke-width="13" stroke-linecap="round" fill="none" d="M292 268c30-46-22-70 8-112s-10-60 6-100"/><path fill="#d9c3a0" d="M268 272h46q-4 14-23 14t-23-14z"/>`);
+
+const tree=(x,y,s,f=1)=>`<path transform="translate(${x} ${y}) scale(${s*f} ${s})" stroke="#08191d" stroke-linecap="round" fill="none" stroke-width="7" d="M0 0q4-50-4-92M-3-54q-20-14-30-42M-2-68q18-14 24-44"/><path transform="translate(${x} ${y}) scale(${s*f} ${s})" stroke="#08191d" stroke-linecap="round" fill="none" stroke-width="3" d="M-4-90q-10-20-8-44M-4-90q8-14 18-22M-24-78q-18-6-26-22M-33-96q2-14-4-26M14-90q14-2 26-16M22-112q-2-14 6-26"/>`;
+const storm=()=>svg('g-storm',[[0,'#0b262d'],[.35,'#2d6467'],[.62,'#a9c3a6']],
+ `<path fill="#f1fff4" d="M238 60l-34 62 22-4-30 62 14-3-16 48 48-70-18 5 30-48-22 5 26-57z"/>
+ <path fill="#123840" d="M0 0h360v66q-34 26-70 8-26 26-66 8-36 24-74 0-34 20-66-2-40 24-84 4z"/><path fill="#0b272e" d="M0 0h360v34q-40 20-78 2-34 22-80 4-40 20-82 0-30 18-60 0-30 14-60 6z"/>
+ <path fill="#5d8f88" d="M0 236q70-40 150-20t210-14v90H0z"/><path fill="#143a3f" d="M0 268q90-56 190-42t170 28v176H0z"/>
+ <path fill="#0a2026" d="M84 236v-62l-8 2 34-40 12 14v-22h12v36l8 10h22v-34l-6 2 26-32 26 32-6-2v96z"/><path fill="#1c4a4f" d="M110 136l-34 40 8-2v62h10v-70zM174 110l-26 32 6-2v34h8v-42z"/>
+ <path fill="#ffdc8c" d="M100 186h12v18h-12zM168 148h13v20h-13z"/><path fill="#3a6a68" d="M122 186h12v18h-12zM142 190h11v16h-11zM184 190h11v18h-11z"/><path fill="#04130f" d="M164 206h16v32h-16z"/>
+ <path fill="#4f7f74" d="M166 238h14q-4 34 40 60t30 132H110q50-70 44-120t12-72z"/>`+tree(44,286,1.35)+tree(316,276,1.15,-1)+
+ P(46,i=>{const x=(i*83)%372,y=(i*137)%330;return`<path stroke="#dff3e6" stroke-opacity=".3" stroke-width="1.400" d="M${x} ${y}l-7 26"/>`})+
+ P(60,i=>{const x=i*6.2-4,h=16+(i*29)%26;return`<path fill="#081c20" d="M${x} 316q2-${h} ${(i%5)-2} -${h}q4 ${h/2} 6 ${h}z"/>`})+`<path fill="#081c20" d="M0 314h360v116H0z"/>`);
+
+const highway=()=>svg('g-road',[[0,'#2f86b8'],[.56,'#cdeaea']],
+ `<path fill="#fff" fill-opacity=".9" d="M40 82q4-20 26-16 10-20 32-10 20-6 26 12 20 0 20 14zM222 50q6-14 22-10 10-14 26-6 16-2 18 16z"/>
+ <path fill="#d98f68" d="M0 212l70-6 20-34 74-4 14 32 60 4 22-30 50 2 14 28 36 2v40H0z"/>
+ <path fill="#e07b4c" d="M0 128l58-6 22 16 14 58 30 16 14 24H0z"/><path fill="#b4512f" d="M34 124l24-2 22 16 14 58 30 16 14 24H60l-6-60z"/><path stroke="#8f3c25" stroke-opacity=".6" stroke-width="3" fill="none" d="M0 156l84-4M0 184l92 2"/>
+ <path fill="#e07b4c" d="M360 98l-48 4-20 14-10 74-34 18-14 28h126z"/><path fill="#b4512f" d="M360 98l-24 2-10 60 10 76h24z"/><path stroke="#8f3c25" stroke-opacity=".6" stroke-width="3" fill="none" d="M288 136l72-6M284 170l76 0"/>
+ <path fill="#e6b078" d="M0 234h360v196H0z"/><path fill="#c98d58" d="M0 262q60-18 130-14L0 340zM360 258q-70-18-140-12l140 90z"/>
+ <path fill="#3d4a56" d="M174 234h12l214 196H-40z"/><path fill="#f4ead2" d="M173 234h1.500L-22 430h-12zM185.500 234h1.500L394 430h-12z"/>`+
+ P(6,i=>{const a=(i/6)**2,b=((i+.55)/6)**2,y=t=>L(236,430,t),w=t=>L(.6,7,t);return`<path fill="#ffe08a" d="M${180-w(a)} ${y(a)}h${2*w(a)}L${180+w(b)} ${y(b)}h${-2*w(b)}z"/>`})+
+ `<path fill="#5d6a72" d="M282 196h7v84h-7z"/><path fill="#1b2730" d="M250 120q18 6 35-8 17 14 35 8 14 22 6 42-6 22-41 38-35-16-41-38-8-20 6-42z"/><path fill="#fbf7ea" d="M253 126q17 4 32-7 15 11 32 7 9 18 3 34-6 18-35 32-29-14-35-32-6-16 3-34z"/><text x="285" y="173" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="40" fill="#1b2730">65</text>`);
+
+const hills=()=>svg('g-hill',[[0,'#3a1430'],[.4,'#a53a5c'],[.66,'#ffb59a']],
+ P(22,i=>`<circle cx="${(i*97)%360}" cy="${(i*53)%130}" r="${1+(i%3)*.5}" fill="#ffe7da"/>`)+
+ `<circle cx="248" cy="112" r="42" fill="#ffeeda"/><path fill="#c25a68" d="M0 232q60-60 120-30t110-24 130 40v90H0z"/><path fill="#7d2a4b" d="M0 262q90-50 170-10t190-34v212H0z"/><path fill="#fff0c9" d="M96 236h9v11h-9z"/><path fill="#4b1734" d="M84 252v-22l18-16 18 16v26zM0 300q120-40 210-4t150-20v154H0z"/><path fill="#ffdf9a" d="M97 236h10v12H97z"/>`);
+
+const ART={mesa:{n:'Desert dusk',bg:'#2c111b',ac:'#ff9a66',f:mesa},parlour:{n:'Lamplit parlour',bg:'#24130f',ac:'#ecc17d',f:parlour},storm:{n:'Stormy manor',bg:'#0b2228',ac:'#a5e0c8',f:storm},highway:{n:'Open highway',bg:'#112c42',ac:'#ffc58a',f:highway},hills:{n:'Moonlit hills',bg:'#33122a',ac:'#ffa9b9',f:hills}};
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||''),pict=g=>/^(covers\/[\w.-]+|\/_blob\/[\w-]+)$/.test(g?.cover||'')?g.cover:'';
+const art=g=>{const a=ART[g?.art]||ART.hills,p=pict(g);return{...a,bg:p&&hex(g.bg)?g.bg:a.bg,ac:p&&hex(g.ac)?g.ac:a.ac}};
+function paint(el,g){const p=pict(g),a=art(g);el.className='pic'+(p?' img':'');if(!p){el.innerHTML=a.f();return}const i=new Image;i.alt='';i.onerror=()=>{el.className='pic';el.innerHTML=a.f()};i.src=p;el.replaceChildren(i)}
+
+let G=[],PR={},sel=null,db=null,ready=false,gotG=false,gotP=false,open=null,draft=null,boot={};
+let spoil=false;try{spoil=localStorage.getItem('vn:spoil')==='1'}catch{}
+const game=()=>G.find(g=>g.id===sel),prog=id=>PR[id]||{},KIND={end:'ending',early:'early death',extra:'extra scene'};
+const day=t=>{const d=new Date(t),n=new Date(),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),b=Math.round((k(n)-k(d))/864e5);return b<=0?'today':b===1?'yesterday':'on '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',...(d.getFullYear()!==n.getFullYear()&&{year:'numeric'})})};
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=obj(b[k])&&obj(o[k])?merge(o[k],b[k]):b[k];return o};
+
+/* Saving: one write at a time per game; unsent changes survive closing the page. */
+const Q={};let tries=0;
+const stash=()=>{try{const o={};for(const k in Q){const p=merge(Q[k].sending||{},Q[k].patch||{});if(Object.keys(p).length)o[k]={p,base:Q[k].base??''}}Object.keys(o).length?localStorage.setItem('vn:unsent',JSON.stringify(o)):localStorage.removeItem('vn:unsent')}catch{}};
+const status=t=>$('saved').textContent=t;
+function put(id,patch){const q=Q[id]??={};if('note'in patch&&!('note'in(q.patch||{})))q.base=q.server?.note??'';q.patch=merge(q.patch||{},patch);PR[id]=merge(prog(id),patch);stash();pump(id)}
+async function pump(id){const q=Q[id];if(!q||q.sending||!q.patch)return;if(!db||!ready){status('Waiting to save');return}
+ q.sending=q.patch;q.patch=null;status('Saving…');
+ try{const r=db.doc('progress/'+id);q.server?await r.update(q.sending):await r.set(q.sending);q.server=merge(q.server||{},q.sending);q.sending=null;tries=0;stash();if(q.patch)pump(id);else status('Saved')}
+ catch(e){q.patch=merge(q.sending,q.patch||{});q.sending=null;stash();
+  if(['unavailable','resource_exhausted'].includes(e?.code)&&tries++<6){status('Not saved yet, trying again');setTimeout(()=>pump(id),1500*tries)}else status(e?.code==='quota_exceeded'?'Not saved: storage is full':'Not saved. Kept on this device until you reopen the page')}}
+function replay(){let o={};try{o=JSON.parse(localStorage.getItem('vn:unsent')||'{}')}catch{}
+ for(const id in o){if(Q[id]?.patch||Q[id]?.sending||!G.some(g=>g.id===id))continue;const{p,base}=o[id],there=prog(id).note??'';
+  if('note'in p&&there!==base&&there!==p.note&&there)p.note=there+'\n\n'+p.note;put(id,p)}stash()}
+
+/* Drawing */
+function counts(g){const p=prog(g.id),e=(g.ends||[]).filter(x=>(x.k||'end')==='end');return[(g.routes||[]).filter(r=>p.routes?.[r.id]?.s==='done').length,(g.routes||[]).length,e.filter(x=>p.ends?.[x.id]).length,e.length]}
+const plural=(n,w)=>n===1?w:w+'s';
+function cap(g){const[a,b,c,d]=counts(g),l=prog(g.id).last,by=[g.dev&&'By '+g.dev,g.version&&'version '+g.version].filter(Boolean).join(', ');
+ return`<h2>${esc(g.name)}</h2><p>${esc(by)}</p><p>${b||d?`${a} of ${b} ${plural(b,'route')}, ${c} of ${d} ${plural(d,'ending')}`:'No routes added yet'}</p>${l?`<p>Last played ${day(l)}</p>`:''}<a class="btn play" data-play="${esc(g.id)}" href="shortcuts://run-shortcut?name=${encodeURIComponent(g.app||g.name)}" aria-label="Play ${esc(g.name)}">Play</a>`}
+function shelf(){const s=$('shelf'),have=new Map([...s.children].map(c=>[c.dataset.id,c]));
+ G.forEach((g,i)=>{let c=have.get(g.id);have.delete(g.id);const a=art(g);
+  if(!c){c=document.createElement('article');c.className='card';c.dataset.id=g.id;c.innerHTML='<span class="pic"></span><button class="pick"></button><div class="cap"></div>'}
+  const look=[g.art,g.cover,a.bg,a.ac].join();if(c.dataset.art!==look){c.dataset.art=look;paint(c.querySelector('.pic'),g);c.style.setProperty('--cb',a.bg);c.style.setProperty('--ca',a.ac)}
+  const h=cap(g),k=c.querySelector('.cap');if(k._h!==h){const f=k.contains(document.activeElement);k._h=h;k.innerHTML=h;if(f)k.querySelector('a').focus({preventScroll:true})}
+  c.querySelector('.pick').setAttribute('aria-label','Show routes and notes for '+g.name);c.setAttribute('aria-current',g.id===sel);
+  if(s.children[i]!==c)s.insertBefore(c,s.children[i]||null)});
+ have.forEach(c=>c.remove());
+ $('tabs').innerHTML=G.length>1?G.map(g=>`<button data-tab="${esc(g.id)}" aria-current="${g.id===sel}">${esc(g.app||g.name)}</button>`).join(''):''}
+function slot(g,e){const p=prog(g.id),t=p.ends?.[e.id],k=KIND[e.k]||KIND.end,see=t||spoil||!e.h,o=open===e.id;
+ return`<button class="slot ${t?'got':''}" data-end="${esc(e.id)}" data-key="e${esc(e.id)}" aria-expanded="${o}">${see?esc(e.n):'Hidden '+k}<small>${t?'Found '+day(t):see&&e.k&&e.k!=='end'?k[0].toUpperCase()+k.slice(1):'Not found'}</small></button>`+
+ (o?`<div class="how"><p>${e.h?esc(e.h):'No hint saved for this one.'}</p><div>${t?`<button data-lose="${esc(e.id)}" data-key="b">Mark as not found</button>`:`<button class="main" data-find="${esc(e.id)}" data-key="b">I found this</button>`}<button data-shut data-key="s">Close</button></div></div>`:'')}
+function routes(){const g=game(),ul=$('routes');if(!g)return;const k=ul.contains(document.activeElement)&&document.activeElement.dataset.key,p=prog(g.id),R=g.routes||[],E=g.ends||[];
+ const row=r=>{const s=p.routes?.[r.id],d=s?.s==='done',old=r.wip&&d&&s.v!==(g.version||''),es=E.filter(e=>e.r===r.id);
+  const sub=old?`New build since you caught up at ${s.v||'an older one'}`:d?r.wip?'Caught up with '+(g.version||'this build'):'Finished':[s?.s==='playing'&&'In progress',r.wip&&`Still being written${r.upto?', runs to '+r.upto:''}`].filter(Boolean).join('. ')||'Not started';
+  return`<li class="route"><div class="rr"><button class="tick" data-tick="${esc(r.id)}" data-key="t${esc(r.id)}" aria-pressed="${d&&!old}"><i><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 9.500l4 4 7-9"/></svg></i><span><b>${esc(r.n)}</b><small>${esc(sub)}</small></span></button><button class="now" data-now="${esc(r.id)}" data-key="n${esc(r.id)}" aria-pressed="${s?.s==='playing'}" aria-label="Playing ${esc(r.n)} now">Playing</button></div>${es.length?`<div class="ends">${es.map(e=>slot(g,e)).join('')}</div>`:''}</li>`};
+ const loose=E.filter(e=>!R.some(r=>r.id===e.r));
+ ul.innerHTML=R.map(row).join('')+(loose.length?`<li class="route"><b>Other endings</b><div class="ends">${loose.map(e=>slot(g,e)).join('')}</div></li>`:'')+(!R.length&&!E.length?'<li class="route">No routes yet. Tap “Edit this VN” to add them.</li>':'');
+ if(k)ul.querySelector(`[data-key="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}
+function detail(){const g=game();$('detail').hidden=!g;if(!g)return;const a=art(g),st=document.documentElement.style;st.setProperty('--bg',a.bg);st.setProperty('--ac',a.ac);
+ routes();$('tip').textContent=g.tip||'';$('tip').hidden=!g.tip;$('spoil').setAttribute('aria-pressed',spoil);$('spoil').textContent=spoil?'Hide spoilers':'Show spoilers';$('spoil').hidden=!(g.ends||[]).some(e=>e.h);
+ const n=$('note');if(n.dataset.id!==g.id||document.activeElement!==n&&!timer){n.dataset.id=g.id;const v=prog(g.id).note||'';if(n.value!==v)n.value=v;grow()}
+ const u=/^https:\/\//.test(g.url||'');$('itch').hidden=!u;if(u)$('itch').href=g.url}
+function draw(){shelf();detail()}
+const grow=()=>{const n=$('note');if(!CSS.supports('field-sizing','content')){n.style.height='auto';n.style.height=n.scrollHeight+2+'px'}};
+const phone=()=>getComputedStyle($('shelf')).display==='flex';
+function center(id,smooth){const s=$('shelf'),c=[...s.children].find(c=>c.dataset.id===id);if(c&&phone())s.scrollTo({left:c.offsetLeft-s.offsetLeft-(s.clientWidth-c.offsetWidth)/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
+ const t=[...$('tabs').children].find(b=>b.dataset.tab===id),b=$('tabs');if(t)b.scrollTo({left:t.offsetLeft-b.offsetLeft-(b.clientWidth-t.offsetWidth)/2,behavior:'smooth'})}
+function pick(id,scroll){if(!id)return;if(id!==sel){flush();sel=id;open=null;status('');draw()}if(scroll)center(id,true)}
+
+/* Notes save themselves a moment after typing stops. */
+let timer=0;
+function flush(){if(!timer)return;clearTimeout(timer);timer=0;const n=$('note');if(n.dataset.id&&(prog(n.dataset.id).note||'')!==n.value)put(n.dataset.id,{note:n.value})}
+$('note').addEventListener('input',()=>{grow();clearTimeout(timer);status('Typing…');timer=setTimeout(()=>{flush()},700)});
+$('note').addEventListener('blur',flush);
+for(const e of['pagehide','visibilitychange'])addEventListener(e,()=>{if(e==='pagehide'||document.hidden)flush()});
+
+let tt=0;
+function toast(msg,undo){const t=$('toast');t.firstElementChild.textContent=msg;const b=t.lastElementChild;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.style.paddingRight=undo?'':'16px';t.style.minHeight='48px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+
+/* Shelf */
+let st=0;
+$('shelf').addEventListener('scroll',()=>{if(!phone())return;clearTimeout(st);st=setTimeout(()=>{const s=$('shelf'),m=s.scrollLeft+s.clientWidth/2+s.offsetLeft;let b=null,d=1e9;for(const c of s.children){const x=Math.abs(c.offsetLeft+c.offsetWidth/2-m);if(x<d)d=x,b=c}if(b&&b.dataset.id!==sel&&b.offsetWidth>s.clientWidth*.6)pick(b.dataset.id);},110)},{passive:true});
+$('shelf').addEventListener('click',e=>{const a=e.target.closest('[data-play]'),c=e.target.closest('.card');if(!c)return;
+ if(!a)return pick(c.dataset.id,true);
+ const id=a.dataset.play;pick(id,true);let left=false;const gone=()=>left=true;for(const x of['pagehide','blur'])addEventListener(x,gone,{once:true});document.addEventListener('visibilitychange',gone,{once:true});
+ setTimeout(()=>{for(const x of['pagehide','blur'])removeEventListener(x,gone);document.removeEventListener('visibilitychange',gone);if(left||document.hidden){put(id,{last:Date.now()});draw()}else help(id)},1800)});
+$('shelf').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=G[G.findIndex(g=>g.id===sel)+d];if(n){e.preventDefault();pick(n.id,true);[...$('shelf').children].find(c=>c.dataset.id===n.id)?.querySelector('.pick').focus({preventScroll:true})}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const id=b.dataset.tab;pick(id,true);[...$('tabs').children].find(x=>x.dataset.tab===id)?.focus({preventScroll:true})}});
+
+/* Routes and endings */
+$('routes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=game(),id=g.id,d=b.dataset,p=prog(id),R=x=>g.routes.find(r=>r.id===x);
+ const set=(r,v)=>{const was=p.routes?.[r]||null;put(id,{routes:{[r]:v}});draw();return()=>{put(id,{routes:{[r]:was}});draw()}};
+ if(d.tick){const on=b.getAttribute('aria-pressed')!=='true',u=set(d.tick,on?{s:'done',v:g.version||''}:{s:'',v:''});toast(on?`${R(d.tick).n}: ${R(d.tick).wip?'caught up':'finished'}`:`${R(d.tick).n}: no longer ticked`,u)}
+ else if(d.now)set(d.now,b.getAttribute('aria-pressed')==='true'?{s:'',v:''}:{s:'playing',v:''});
+ else if(d.end){open=open===d.end?null:d.end;routes()}
+ else if('shut'in d){const k=open;open=null;routes();$('routes').querySelector(`[data-end="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}
+ else{const x=d.find||d.lose,was=p.ends?.[x]||null,n=g.ends.find(q=>q.id===x);open=null;put(id,{ends:{[x]:d.find?Date.now():null}});draw();$('routes').querySelector(`[data-end="${CSS.escape(x)}"]`)?.focus({preventScroll:true});toast(d.find?'Found: '+n.n:'Marked as not found',()=>{put(id,{ends:{[x]:was}});draw()})}});
+$('spoil').onclick=()=>{spoil=!spoil;try{localStorage.setItem('vn:spoil',spoil?'1':'0')}catch{}detail()};
+
+/* Play help */
+function help(id){const g=G.find(x=>x.id===id);if(!g||$('help').open||$('dlg').open)return;const n=g.app||g.name;$('ht').textContent=`Set up Play for ${g.name}`;document.querySelectorAll('.gname').forEach(b=>b.textContent=n);$('copy').textContent='Copy the name';$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(n);$('copy').textContent='Copied'}catch{$('copy').textContent='Couldn’t copy: '+n}};$('help').showModal()}
+$('setup').onclick=()=>help(sel);$('hclose').onclick=()=>$('help').close();
+
+/* Add and edit */
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function rows(){const p=draft.isNew?{}:prog(draft.id);
+ $('f-routes').innerHTML=draft.routes.map((r,i)=>`<div class="edit"><input id="r-${i}" data-l="routes" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="Route name" aria-label="Route name"><button type="button" data-rm="routes" data-i="${i}" aria-label="Remove ${esc(r.n||'route')}">Remove</button><label><input type="checkbox" id="w-${i}" data-l="routes" data-i="${i}" data-f="wip" ${r.wip?'checked':''}>Still being written</label></div>`).join('');
+ $('f-ends').innerHTML=draft.ends.map((e,i)=>{const hid=e.h&&!spoil&&!p.ends?.[e.id];return`<div class="edit"><input id="e-${i}" data-l="ends" data-i="${i}" data-f="n" ${hid?'disabled value="Hidden until you find it"':`value="${esc(e.n)}"`} placeholder="Ending name" aria-label="Ending name"><button type="button" data-rm="ends" data-i="${i}" aria-label="Remove ending ${i+1}">Remove</button><select id="s-${i}" data-l="ends" data-i="${i}" data-f="r" aria-label="Route for this ending"><option value="">No route</option>${draft.routes.map(r=>`<option value="${esc(r.id)}" ${r.id===e.r?'selected':''}>${esc(r.n||'Unnamed route')}</option>`).join('')}</select></div>`}).join('');
+ cover();
+ $('f-arts').innerHTML=Object.entries(ART).map(([k,a])=>`<label>${a.f()}<input type="radio" name="art" value="${k}" aria-label="${a.n}" ${k===draft.art?'checked':''}></label>`).join('')}
+let assets=null;
+function cover(){const p=pict(draft),e=$('f-pic');e.innerHTML=(p?`<img src="${esc(p)}" alt="Current cover">`:'')+(assets?`<span class="btn">${p?'Change picture':'Choose a picture'}<input type="file" id="f-file" accept="image/*" aria-label="Choose a cover picture"></span>`:'')+(p?'<button type="button" id="f-nopic">Remove</button>':'');e.hidden=!e.innerHTML;$('f-artl').textContent=p?'Shown if the picture can’t load:':assets?'Or use a drawn one:':'';if(p)$('f-nopic').onclick=()=>{draft.cover='';cover()};if(assets)$('f-file').onchange=load}
+/* Shrinks the chosen picture, stores it, and takes the page colours from it. */
+async function load(e){const f=e.target.files[0],d=draft,s=$('f-save');if(!f)return;s.disabled=true;s.textContent='Adding picture…';$('f-err').hidden=true;
+ try{const b=await createImageBitmap(f),k=Math.min(1,1100/Math.max(b.width,b.height)),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  c.width=c.height=12;x.drawImage(b,0,0,12,12);const q=x.getImageData(0,0,12,12).data;let R=0,B=0,V=0,top=[0,20];
+  const hs=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),D=M-m;return[D?(M===r?((g-b)/D+6)%6:M===g?(b-r)/D+2:(r-g)/D+4)*60:20,M?D/M*100:0,M]};
+  for(let i=0;i<q.length;i+=4){R+=q[i];V+=q[i+1];B+=q[i+2];const h=hs(q[i],q[i+1],q[i+2]);if(h[1]*h[2]>top[0])top=[h[1]*h[2],h[0]]}
+  const a=hs(R,V,B);x.fillStyle=`hsl(${a[0]} ${Math.min(a[1],40)}% 13%)`;const bg=x.fillStyle;x.fillStyle=`hsl(${top[1]} 85% 74%)`;const ac=x.fillStyle;
+  c.width=b.width*k;c.height=b.height*k;x.drawImage(b,0,0,c.width,c.height);const blob=await new Promise(y=>c.toBlob(y,'image/jpeg',.85)),u=await assets.upload(blob);if(draft===d){Object.assign(d,{cover:'/_blob/'+u.id,bg,ac});cover()}}
+ catch(x){if(draft===d){$('f-err').textContent='That picture couldn’t be added. Try a different one.';$('f-err').hidden=false}}
+ s.disabled=false;s.textContent='Save'}
+function form(d){draft=d;$('dt').textContent=d.isNew?'Add a VN':'Edit '+(G.find(g=>g.id===d.id)?.name||d.name);for(const k of['name','app','dev','version','url'])$('f-'+k).value=d[k]||'';$('f-del').hidden=!!d.isNew;$('f-del').textContent='Delete this VN';$('f-err').hidden=true;$('f-save').disabled=false;rows();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+$('add').onclick=()=>form({isNew:true,name:'',app:'',dev:'',version:'',url:'',art:'hills',routes:[],ends:[]});
+$('edit').onclick=()=>{flush();const g=structuredClone(game());form({...g,routes:g.routes||[],ends:g.ends||[],art:g.art||'hills'})};
+$('form').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.l){draft[d.l][d.i][d.f]=t.type==='checkbox'?t.checked:t.value;if(d.l==='routes'&&d.f==='n')document.querySelectorAll('#f-ends option').forEach(o=>{if(o.value===draft.routes[d.i].id)o.textContent=t.value||'Unnamed route'})}else if(t.name==='art')draft.art=t.value;else if(t.type!=='file')draft[t.id.slice(2)]=t.value});
+$('form').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[x]=draft[b.dataset.rm].splice(b.dataset.i,1);if(b.dataset.rm==='routes')draft.ends.forEach(q=>{if(q.r===x.id)q.r=''});rows()});
+$('f-addr').onclick=()=>{draft.routes.push({id:uid('r'),n:'',wip:false});rows();$('r-'+(draft.routes.length-1)).focus()};
+$('f-adde').onclick=()=>{draft.ends.push({id:uid('e'),n:'',r:draft.routes.at(-1)?.id||'',k:'end'});rows();$('e-'+(draft.ends.length-1)).focus()};
+$('f-cancel').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>draft=null);
+const fail=t=>{$('f-err').textContent=t;$('f-err').hidden=false;$('f-save').disabled=false};
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!draft)return;const d=structuredClone(draft),name=(d.name||'').trim();
+ if(!name){fail('Give it a title first.');$('f-name').focus();return}
+ if(d.url&&!/^https:\/\//.test(d.url.trim())){fail('The link needs to start with https://');$('f-url').focus();return}
+ if(!db||!ready){fail('Your shelf hasn’t loaded, so this can’t be saved yet.');return}
+ const isNew=d.isNew;let id=d.id;if(isNew){id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'vn';while(G.some(g=>g.id===id))id+='-2'}
+ delete d.isNew;delete d.id;for(const k of['app','dev','version','url'])d[k]=(d[k]||'').trim();d.name=name;d.app=d.app||name;d.routes=d.routes.filter(r=>r.n.trim());d.ends=d.ends.filter(x=>x.n.trim());d.order=d.order??Math.max(0,...G.map(g=>g.order||0))+1;
+ $('f-save').disabled=true;try{await db.doc('games/'+id).set(d);$('dlg').close();if(isNew){flush();sel=id;open=null}G=[...G.filter(g=>g.id!==id),{...d,id}].sort(by);draw();center(sel,true)}catch(x){fail(x?.code==='quota_exceeded'?'Storage is full, so this wasn’t saved.':'That didn’t save. Check your connection and try again.')}});
+$('f-del').onclick=async()=>{const b=$('f-del');if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}
+ const g=game(),{id,...body}=structuredClone(g),old=structuredClone(prog(id));if(!db||!ready)return fail('Your shelf hasn’t loaded, so nothing was deleted.');
+ try{await db.doc('games/'+id).delete();$('dlg').close();G=G.filter(x=>x.id!==id);sel=G[0]?.id||null;draw();blank();center(sel);toast(g.name+' deleted',async()=>{try{await db.doc('games/'+id).set(body);PR[id]=old;sel=id}catch{toast('Couldn’t bring it back. Your notes are still stored.')}})}catch{fail('That didn’t delete. Try again.')}};
+
+/* Loading */
+const by=(a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(b.name);
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const blank=()=>say(ready&&!G.length?'Your shelf is empty. Tap “Add a VN” to start.':'');
+function first(){if(G.some(g=>g.id===sel))return false;const l=[...G].sort((a,b)=>(prog(b.id).last||0)-(prog(a.id).last||0))[0];sel=G.some(g=>g.id===boot.sel)?boot.sel:l?.id||null;return true}
+async function start(d){boot=d||{};if(boot.open)open=boot.open;
+ db=await window.claude?.use?.('db').catch(()=>null)??null;
+ if(!db){say('Your shelf can’t be loaded here. Open this page in Claude while signed in.');return}
+ window.claude.use('assets').then(a=>{assets=a;if(draft)cover()},()=>{});
+ let slow=setTimeout(()=>say('Still trying to reach your shelf. It may be out of date.'),10000);
+ const err=e=>{clearTimeout(slow);ready=false;say(G.length?'Lost the connection to your shelf. Reopen the page to keep saving.':'Your shelf can’t be loaded right now. Reopen the page to try again.')};
+ const come=()=>{if(gotG&&gotP&&!ready){ready=true;clearTimeout(slow);first();draw();center(sel);blank();replay();draw();if(boot.draft)form(boot.draft)}};
+ db.collection('games').onSnapshot(s=>{G=s.docs.map(x=>({...x.data(),id:x.id})).sort(by);if(!s.metadata.fromCache)gotG=true;const n=first();if(G.length){if(!ready)say('');draw();if(n)center(sel)}else draw();come();if(ready)blank()},err);
+ db.collection('progress').onSnapshot(s=>{const seen=new Set();for(const x of s.docs){seen.add(x.id);const q=Q[x.id]??={},b=x.data();if(!s.metadata.fromCache)q.server=b;PR[x.id]=merge(merge(b,q.sending||{}),q.patch||{})}
+  if(!s.metadata.fromCache){for(const id in Q)if(!seen.has(id)&&!Q[id].sending)Q[id].server=null;gotP=true}draw();come()},err)}
+addEventListener('claude:export',e=>{const r=[];for(const g of G){const p=prog(g.id);for(const x of g.routes||[])r.push({Game:g.name,Route:x.n,Status:p.routes?.[x.id]?.s==='done'?(x.wip?'Caught up':'Finished'):p.routes?.[x.id]?.s==='playing'?'Playing':'Not started','Endings found':(g.ends||[]).filter(q=>q.r===x.id&&p.ends?.[q.id]).map(q=>q.n).join('; '),Notes:p.note||''})}e.detail.setRows('#routes',r)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{flush();return{sel,open,draft}});
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>

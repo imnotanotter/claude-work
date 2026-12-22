@@ -1,0 +1,45 @@
+[
+  {"id": "echo", "order": 1, "name": "Echo", "app": "Echo", "dev": "Echo Project", "version": "1.01", "url": "https://echoproject.itch.io/echo", "art": "mesa", "cover": "covers/echo.jpg", "bg": "#2b1916", "ac": "#ffa670",
+   "tip": "You pick a route on Monday, when the group splits up.",
+   "routes": [{"id": "leo", "n": "Leo"}, {"id": "tj", "n": "TJ"}, {"id": "carl", "n": "Carl"}, {"id": "flynn", "n": "Flynn"}, {"id": "jenna", "n": "Jenna"}],
+   "ends": [
+    {"id": "leo", "r": "leo", "k": "end", "n": "It’s over", "h": "At Leo’s last question, you told him “It’s over.”"},
+    {"id": "leob", "r": "leo", "k": "end", "n": "We’ll work something out", "h": "At Leo’s last question, you told him “We’ll work something out.”"},
+    {"id": "leo-gun", "r": "leo", "k": "early", "n": "Help Kudzu", "h": "When everyone went for the gun, you chose “Help Kudzu.”"},
+    {"id": "tj", "r": "tj", "k": "end", "n": "TJ’s ending", "h": "You reached the credits on TJ’s route. It has one ending."},
+    {"id": "carl", "r": "carl", "k": "end", "n": "Fight it", "h": "In the mansion, you chose “Fight it” and reached the credits."},
+    {"id": "carlb", "r": "carl", "k": "end", "n": "Let it help us", "h": "In the mansion, you chose “Let it help us” and reached the credits."},
+    {"id": "carl-grab", "r": "carl", "k": "early", "n": "Grab Jenna", "h": "After “Fight it”, you chose “Grab Jenna” instead of “Push Jenna.”"},
+    {"id": "flynn", "r": "flynn", "k": "end", "n": "Flynn’s ending", "h": "You reached the credits on Flynn’s route. It has one ending."},
+    {"id": "flynn-stay", "r": "flynn", "k": "extra", "n": "Five years later", "h": "After Flynn’s credits, you chose “Stay a while.”"},
+    {"id": "jenna", "r": "jenna", "k": "end", "n": "The jukebox", "h": "The route ended with Jenna picking a song. You get this one unless you answered both “Agree” and, later, “This town breaks people.”"},
+    {"id": "jennab", "r": "jenna", "k": "end", "n": "The rising lake", "h": "The route ended on the drive out of town. You get this one if you answered “Agree” and, later, “This town breaks people.”"}
+   ]},
+  {"id": "echo-route-65", "order": 2, "name": "Echo: Route 65", "app": "Route 65", "dev": "Echo Project", "version": "1.01", "url": "https://echoproject.itch.io/echo-route-65", "art": "highway", "cover": "covers/route-65.jpg", "bg": "#141829", "ac": "#ff7a68",
+   "tip": "Your route is the friend you confide in. If you try Leo first, he’s busy and you pick someone else, which changes a few scenes.",
+   "routes": [{"id": "flynn", "n": "Flynn"}, {"id": "carl", "n": "Carl"}, {"id": "jasmynn", "n": "Jasmynn"}, {"id": "tj", "n": "TJ"}],
+   "ends": [
+    {"id": "flynn", "r": "flynn", "k": "end", "n": "Flynn’s ending", "h": "You confided in Flynn and reached the end. It has one ending."},
+    {"id": "carl", "r": "carl", "k": "end", "n": "Carl’s ending", "h": "You confided in Carl and reached the end. It has one ending."},
+    {"id": "jasmynn", "r": "jasmynn", "k": "end", "n": "Jasmynn’s ending", "h": "You confided in Jasmynn and reached the end. It has one ending."},
+    {"id": "tj", "r": "tj", "k": "end", "n": "TJ’s ending", "h": "You confided in TJ and reached the end. It has one ending."}
+   ]},
+  {"id": "smoke-room", "order": 3, "name": "The Smoke Room", "app": "The Smoke Room", "dev": "The Goodnight Fellowship", "version": "39", "url": "https://thegoodnightfellowship.itch.io/the-smoke-room", "art": "parlour", "cover": "covers/smoke-room.jpg", "bg": "#182134", "ac": "#f5b99b",
+   "tip": "Nikolai’s and Murdoch’s routes are complete in build 39. William’s and Clifford’s stop at “To be continued.”",
+   "routes": [{"id": "nik", "n": "Nikolai"}, {"id": "murdoch", "n": "Murdoch"}, {"id": "will", "n": "William", "wip": true}, {"id": "cliff", "n": "Clifford", "wip": true}],
+   "ends": [
+    {"id": "nik-b", "r": "nik", "k": "end", "n": "Nik and Sam", "h": "You reached the full credits. You get this one if the name you left standing with Porter wasn’t Yao or Ben."},
+    {"id": "nik-a", "r": "nik", "k": "end", "n": "Amen", "h": "The route closed on the word “Amen.” You get this one if the name you left standing with Porter was Yao or Ben."},
+    {"id": "nik-x", "r": "nik", "k": "extra", "n": "The cemetery, 1974", "h": "A scene after Nik’s full credits. You need to be as close to Yao as possible, and not have named Paul to Porter."},
+    {"id": "mur-b", "r": "murdoch", "k": "end", "n": "Behind the cellar door", "h": "You solved the four-dial lock in the basement and reached the full credits."},
+    {"id": "mur-a", "r": "murdoch", "k": "end", "n": "The locked door", "h": "You never opened the four-dial lock, and the story carried on without it."},
+    {"id": "mur-x", "r": "murdoch", "k": "early", "n": "The furnace", "h": "Past the cellar door, you didn’t manage to finish the medicine."},
+    {"id": "will-x", "r": "will", "k": "early", "n": "The bridge", "h": "In chapter 2, you chose “Trust William and use the bridge quickly.”"}
+   ]},
+  {"id": "burrows", "order": 4, "name": "Burrows", "app": "Burrows", "dev": "Nikko", "version": "0.19", "url": "https://nikkonator5000.itch.io/burrows", "art": "storm", "cover": "covers/burrows.jpg", "bg": "#201723", "ac": "#c3cf72",
+   "tip": "All four routes stop at “To be continued” in 0.19. The game-over screens in Mark’s and Gabe’s routes send you back to your last choice, so they aren’t listed as endings.",
+   "routes": [{"id": "mark", "n": "Mark", "wip": true, "upto": "day 6"}, {"id": "gabe", "n": "Gabe", "wip": true, "upto": "day 4"}, {"id": "ken", "n": "Ken", "wip": true, "upto": "day 4"}, {"id": "hiro", "n": "Hiro", "wip": true, "upto": "day 4"}],
+   "ends": [
+    {"id": "hiro-atri", "r": "hiro", "k": "end", "n": "Atri’s bad ending", "h": "On day 4 of Hiro’s route, on Atri’s path, you chose “I will be the vessel.”"}
+   ]}
+]

@@ -7,3 +7,5 @@ dl/
 work/
 out/
 __pycache__/
+# Game art used by the private launcher page: never commit it.
+launcher/covers/

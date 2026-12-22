@@ -13,6 +13,7 @@ The user's repo for Claude work. `main` holds the iPhone builds of Ren'Py visual
 - `games.json`: every game (id, label, name, page, upload_id, version, renpy, bundle_id, pattern, auto_update, optional display_name). Keep it valid JSON; keep the `io.github.echo-ios.` bundle-id prefix.
 - `.github/workflows/`: `add-game.yml` (add from an itch.io link), `build-ios.yml` (build one game → private draft release), `check-updates.yml` (daily 09:23 UTC), `release-admin.yml` (make-draft / delete).
 - `scripts/`: itch.io download helpers, `add_game.py`, `notify.sh`.
+- `launcher/`: source of the user's private "My VNs" artifact (Play, routes, endings, notes). `shelf.json` is its starting data; the live copy is in the artifact's database: `games/<id>`, and `progress/<id>`, which is the user's own (never overwrite it). After adding or updating a game, update `games/<id>` there too. Covers are the games' title art: upload them to the artifact, never commit them.
 - `claude-plugin/`: the `vn-iphone` plugin (skills `add-vn`, `fix-build`); `bot-plugin/`: the `bot-writing` plugin (agent `continuity-reviewer`, bot file checks). Both install from `.claude-plugin/marketplace.json`.
 - Branch `bots`: the user's Janitor AI bots (its own CLAUDE.md). Unrelated to the builds.
 - `PLAN.md`: build details and gotchas.
