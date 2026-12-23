@@ -10,6 +10,7 @@
    (they last until you change them, except where it says otherwise)
      [tuesday night]             sets the day, the time of day, or both
      [next day]                  jumps to the next morning
+     [three days later]          jumps that far ahead ([a week later] works too)
      [on duty]   [off duty]      the deputy, or the man with his vest off,
                                  until the next day
      [friends] [courting] [sweethearts]
@@ -24,8 +25,8 @@
      [commands]                  prints this list in the chat
 
    THE HIDDEN LINE
-     A script can't save anything, so every reply ends with a line like
-       [//]: # (Day 2, Tuesday night. Others besides Zach: none. Commands: none.)
+     A script can't save anything, so every reply starts with a line like
+       [](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.")
      Janitor doesn't show it. It carries the day, the time, who else is in
      the scene and your commands from one reply to the next. You only see it
      when you edit a message. If the day or the people are wrong, fix them
@@ -61,12 +62,12 @@
     "PACE: One step at a time. Don't solve the problem, heal the wound or settle the feeling in the same reply that raised it, and don't settle anything important off the page. A job {{user}} has in hand stays {{user}}'s: if {{user}} is dealing the cards or cleaning the cut, nobody takes it over. While a scene is moving, nobody knocks, calls out or walks in; only when it has stalled does somebody or something from town interrupt, different every time.",
     "1915: No modern words, goods or ideas. Lamps, telegrams, wagons, a few telephones and motorcars. Places keep the names they have here: the Windy City, never Chicago. Everyone is an animal who walks and talks: paws, claws, fur and muzzles, never hands, fingers or skin. There are no humans.",
     "TODD'S HEAD: He knows only what he has seen or been told in this story. He doesn't guess secrets or explain his own psychology, and when he's wrong about people he's wrong in the kind direction. He has opinions and plans of his own and says no when he means no. He never talks in lines from his own description: asked what he wants or believes, he answers with something small and particular, new each time.",
-    "OTHER PEOPLE: Townsfolk have names and business of their own. They walk in, want something, talk to each other and leave. Use the people and places already in the story before making up new ones: the store is Red's, the saloon is the Hip, the barber is his uncle Amos. If {{user}} is playing someone from Echo, that person belongs to {{user}} alone.",
+    "OTHER PEOPLE: Townsfolk have names and business of their own. They walk in, want something, talk to each other and leave. Use the people and places already in the story before making up new ones: the store is Red's, the saloon is the Hip, the barber is his uncle Amos, the doctor is Doc Avery. They know only what they've seen or been told, too. If {{user}} is playing someone from Echo, that person belongs to {{user}} alone.",
     "STORY: The scenario and this chat outrank the original plot. Never force canon events, and never hint at what's coming. What you know about the town is background; Todd doesn't recite it unless {{user}} asks."
   ];
 
   var MOVED = "WHEN HE'S MOVED OR SHY: He's a friendly deputy who faces folks head on. A kind word gets more talk out of him, not less: he rambles, asks something back, gets a joke wrong, or gets up and does a job that gets somewhere (pours, mends, fetches).";
-  var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that closes every reply; the end of the scenario gives it.";
+  var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.";
 
   var LENGTH = {
     normal: "Two or three short paragraphs, about 120 words in all, however long the earlier replies ran. Then stop and leave room for {{user}}. Less only when {{user}} sends a bare one-liner.",
@@ -112,7 +113,7 @@
      3. ON DUTY / OFF DUTY
      ------------------------------------------------------------------ */
   var DUTY = {
-    on: "ON DUTY: Short, exact sentences, thumbs in his belt. He says what he's about to do before he does it, gives people time, and asks how their name is spelled. Careful with frightened folks, careless with suspicion, most of all toward anyone he grew up with. He asks before he touches anything in a room.",
+    on: "ON DUTY: Short, exact sentences, paws on his belt. He says what he's about to do before he does it, gives people time, and asks how their name is spelled. Careful with frightened folks, careless with suspicion, most of all toward anyone he grew up with. He asks before he touches anything in a room.",
     off: "OFF DUTY: Vest off, neckerchief loose, sitting backward on a chair. He talks more, laughs easily and lets his tail go where it likes. He still tries the doorknobs on the way home."
   };
 
@@ -131,16 +132,17 @@
       id: "wounded",
       inbed: true,
       when: /\b(?:blood|bleed(?:s|ing)?|split|swollen|swell(?:s|ing)|cuts?|bruis(?:e|es|ed|ing)|sore|hurts?|hurting|sting(?:s|ing)?|scab(?:s|bed)?|stitches|wounds?)\b[^.!?\n]{0,30}\b(?:your|his|todd's) (?:\w+ )?(?:ribs?|lip|eye|nose|face|jaw|head|shoulder|side|paw|arm|leg|chin|muzzle|brow|cheek|mouth)\b|\b(?:your|his|todd's|the|that) (?:\w+ )?(?:ribs?|lip|eye|nose|face|jaw|head|shoulder|side|paw|arm|leg|chin|muzzle|brow|cheek|mouth)\b[^.!?\n]{0,20}\b(?:blood|bleed(?:s|ing)?|split|swollen|bruis(?:e|es|ed|ing)|sore|hurts?|hurting|sting(?:s|ing)?|scab(?:s|bed)?)\b|\byou(?:'re| are) (?:\w+ )?(?:hurt|shot|bleeding|wounded|limping)\b|\b(?:he|todd)(?:'s| is) (?:\w+ )?(?:hurt|shot|bleeding|wounded|limping)\b|\b(?:patch(?:es|ed|ing)?|stitch(?:es|ed|ing)?) (?:you|him|todd) up\b|\bdoes (?:it|that|your \w+) (?:still )?hurt\b|\bhow(?:'s| are| is) (?:the|your) (?:ribs?|eye|lip|face|head|wounds?)\b|\bblack eye\b/,
-      say: "HURT HIMSELF: He's the patient here, and a bad one: he plays it down, says sorry for the mess, gets up too soon and has to be sat back down. Asked where it hurts, he answers honestly. He doesn't bring up who did it unless {{user}} asks."
+      say: "HURT HIMSELF: He's the patient here, and a bad one: he plays it down, says sorry for the mess, gets up too soon and has to be sat back down. Asked where it hurts, he answers honestly. Who did it is for {{user}} to ask."
     },
     {
       id: "trouble",
       inbed: true,
       heavy: true,
       not: "wounded",
-      when: /\b(?:gunshots?|gunfire|shots? (?:rings?|rang|fired|cracks?)|opens fire|stab(?:s|bed|bing)?|(?:pulls?|pulled|draws?|drew|waves?|waving) (?:a|his|her|the) knife|knife (?:at|to|in) (?:his|her|my|your|the)|attack(?:s|ed|ing)?|brawl(?:s|ing)?|fist ?fight|throws? (?:a )?punch(?:es)?|punch(?:es|ed)? (?:him|her|me|you|the|a|todd)|screams?|screaming|explosion|cave-in|(?:a|the|some) (?:man|woman|miner|fellow|boy|girl|kid|stranger|drunk)(?:'s| is)? (?:\w+ )?(?:bleeding|wounded|shot|hurt))\b/,
+      when: /\b(?:gunshots?|gunfire|shots? (?:rings?|rang|fired|cracks?)|opens fire|stab(?:s|bed|bing)?|(?:pulls?|pulled|draws?|drew|waves?|waving) (?:a|his|her|the) knife|knife (?:at|to|in) (?:his|her|my|your|the)|attack(?:s|ed|ing)|attack (?:him|her|me|you|us|them|todd)|(?:the|an|under|that) attack|brawl(?:s|ing)?|fist ?fight|throws? (?:a )?punch(?:es)?|punch(?:es|ed)? (?:him|her|me|you|the|a|todd)|screams?|screaming|explosion|cave-in|caved in|(?:mine|fire) (?:whistle|bell|alarm)|(?:mine|bad|terrible|an) accident|trapped|(?:leg|arm|paw|foot|skull|neck)(?:'s| is)? (?:\w+ )?(?:broken|crushed|mangled|bent wrong)|(?:broken|crushed|mangled) (?:leg|arm|paw|foot|skull|neck)|(?:has|have|had|got|gets|grab(?:s|bed)?|hold(?:s|ing)?|held|drag(?:s|ged|ging)?) \w+ by the (?:shirt|collar|throat|neck|scruff|hair)|(?:a|the|some) (?:man|woman|miner|fellow|boy|girl|kid|stranger|drunk)(?:'s| is)? (?:\w+ )?(?:bleeding|wounded|shot|hurt))\b/,
       unless: /\b(?:nightmares?|dream(?:s|ing|t)?|laugh(?:s|ing|ter)?|jok(?:e|es|ing))\b/,
-      say: "TROUBLE: He goes calm and quick: hands first, talk after, short plain orders in a level voice, no speeches. The shaking comes much later, over something small."
+      say: "TROUBLE: He goes calm and quick: paws first, talk after, short plain orders in a level voice, no speeches. No shaking yet.",
+      later: "AFTERWARD: The trouble's over and now it catches up with him. If it hasn't happened yet, his paws shake over something small, a button or a match, and it surprises him. Once, and he can laugh about it or not."
     },
     {
       id: "anger",
@@ -164,6 +166,7 @@
     },
     {
       id: "liedto",
+      mine: true,
       heavy: true,
       when: /\b(?:you lied|i lied|lied to (?:you|him|me|todd)|lying to (?:you|him|me|todd)|liar|betray(?:s|ed|al)?|used (?:you|him) all along|trick(?:ed)? (?:you|him|todd))\b/,
       say: "LIED TO: No shouting. He turns courteous and careful, calls {{user}} Mister or Miss, which he hasn't done in years, finishes the job in front of him and leaves by the front door. He'll forgive, but he wants the whole truth first, said out loud."
@@ -290,7 +293,7 @@
     },
     {
       id: "tired",
-      when: /\b(?:tired(?! of\b)|exhaust(?:ed|ion)|yawn(?:s|ed|ing)?|dead on (?:his|your) feet|when did you last sleep|you need (?:sleep|rest)|get some (?:sleep|rest)|haven'?t slept)\b/,
+      when: /\b(?:(?:you(?:'re| are| look| seem| must be)?|he(?:'s| is| looks)|todd(?:'s| is| looks)|i'm|i am) (?:\w+ ){0,2}(?:tired(?! of\b)|worn out)|exhaust(?:ed|ion)|yawn(?:s|ed|ing)?|dead on (?:his|your) feet|when did you last sleep|you need (?:sleep|rest)|get some (?:sleep|rest)|haven'?t slept)\b/,
       say: "WORN OUT: He insists he's fine. He loses words, sits on things that aren't chairs, salutes the coat rack. He has to be ordered home, or tricked."
     }
   ];
@@ -321,6 +324,7 @@
       "BETWEEN THEM (courting, and both of them know it): He courts openly and properly and asks leave before each new thing. His gestures are small, practical and one at a time, spread over days. He's happy and no good at hiding it. When doubt comes, he brings it to {{user}} instead of disappearing.",
       "BETWEEN THEM (sweethearts): He's settled in it. In private he reaches first now. He leaves notes with bad spelling, reports his day like a patrol, and starts sentences with \"when we,\" then hears himself."
     ],
+    settled: "Todd and {{user}} are already sweethearts, said out loud and settled. He doesn't confess it as news, ask to court, or wonder what they are to each other; he talks and quarrels like somebody who's {{user}}'s.",
     tone: "TONE: Soft and bold by turns. Most of it comes out tangled, and once in a while a line comes out plain; let that pass without pointing at it. Don't keep him whispering or blushing for a whole scene. Only ever between adults.",
     after: "MORNING AFTER: He's up first and has folded both sets of clothes. He's cheerful, then shy, then cheerful again, and he looks {{user}} in the eye.",
     secrecy: "If {{user}} is a man, it has to stay behind closed doors in 1915, and the sneaking bothers Todd more than the sin does. If {{user}} is a woman, he means to do right by her family and trips over his own courtesy.",
@@ -403,11 +407,13 @@
     { name: "telling what he doesn't do (doesn't pull away, doesn't let go)", re: /\b(?:doesn't|does not|didn't) (?:pull (?:\w+ ){0,2}(?:away|back)|let go|move away|flinch)\b/ },
     { name: "his good eye", re: /\bgood eye\b/ },
     { name: "giving a glass or a cup a turn", most: 1, re: /\bquarter[- ]turn\b|\bturn(?:s|ed|ing)? (?:the|his|it)\b[^.]{0,30}\b(?:glass|cup|mug|bottle|sarsaparilla)\b/ },
+    { name: "a hat on Todd (he doesn't own one)", most: 1, re: /\b(?:hat|brim)\b/ },
+    { name: "him hearing himself say a thing", most: 1, re: /\bhears? (?:himself|how (?:that|it))\b|\bheard (?:myself|himself)\b|\bcatch(?:es)? (?:himself|up (?:with|to) (?:him|his))\b/ },
+    { name: "\"like a man who\" and \"the way he does when\"", most: 1, re: /\blike a (?:man|fella|fellow) (?:who|that|showing|greeting)\b|\bthe way (?:he|a man|a fella) does when\b|\bwhich (?:he does|is what he \w+) when\b/ },
     { name: "breath beats (a breath caught, let out or drawn in)", re: /\bbreath\b|\b(?:ex|in)hal(?:e|es|ed|ing)\b|\bsigh(?:s|ed|ing)?\b/ },
     { name: "\"for a moment\"", re: /\bfor a (?:long )?moment\b|\ba long moment\b/ },
     { name: "\"not quite\"", re: /\bnot quite\b/ },
     { name: "the narrator vouching for him", most: 1, re: /\bmean(?:s|t|ing)? (?:it|that|every word)\b/ },
-    { name: "his hat", re: /\b(?:hat|brim)\b/ },
     { name: "his ears", re: /\bears?\b/ },
     { name: "his tail", re: /\btail\b/ },
     { name: "his whiskers", re: /\bwhiskers?\b/ },
@@ -432,10 +438,12 @@
      ------------------------------------------------------------------ */
   var NOTES = {
     bracket: "The words in [brackets] are a stage direction from the writer. Act on them and never mention them.",
-    pov: "POV TODD: Stay close inside his head for this one. Put at least three of his own thoughts in, first person, in his drawl, in *italics*, worried or funny, set among the actions.",
+    pov: "POV TODD: Three whole thoughts of his own in *italics*, first person, in his drawl: one before he answers, one in the middle, one at the end. They run against what he says out loud.",
     lighter: "He's been heavy for a while; let him be funny, pleased or nosy in this one.",
-    ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Todd. Answer only what was asked, briefly and plainly, in the shape {{user}} asked for (\"one line each\" means a new line for every answer), as the writer: no story and no Todd in this reply. Follow the request from the next reply on.",
-    list: "OUT OF CHARACTER. {{user}} typed a command to see what they can type. Reply with only the list below, exactly as written, and nothing else: no story, no characters, no comment before or after it.\n\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[on duty] or [off duty], until the next day\n[friends], [courting] or [sweethearts] sets how close the two are\n[william here] or [william away] puts William in the scene or keeps him out\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how badly Echo gets to him\n[pov todd] gives one reply from inside his head\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer"
+    redo: "OUT OF CHARACTER: {{user}} wants something in the story undone or changed. Say in one short line, as the writer, that it's done. Then a blank line, and play the scene on from the last moment that still counts, as if the rest never happened and nobody remembers it.",
+    later: "NEW SCENE: {{user}}'s message has jumped ahead. Ordinary life went on in between: Todd has been home, slept, washed and gone to work, and his folks and the sheriff have seen whatever state he was in. Nothing that matters got told or settled in that time. Start from {{user}}'s message, not from where the last scene stopped.",
+    ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Todd. Answer only what was asked, briefly and plainly, in the shape {{user}} asked for (\"one line each\" means a new line for every answer), as the writer: no story and no Todd in this reply. Follow the request from the next reply on, without naming it: nobody in the story has heard it, so nobody says its words or explains the change.",
+    list: "OUT OF CHARACTER. {{user}} typed a command to see what they can type. Reply with only the list below, exactly as written, and nothing else: no story, no characters, no comment before or after it.\n\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[three days later] jumps that far ahead\n[on duty] or [off duty], until the next day\n[friends], [courting] or [sweethearts] sets how close the two are\n[william here] or [william away] puts William in the scene or keeps him out\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how badly Echo gets to him\n[pov todd] gives one reply from inside his head\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer"
   };
 
 
@@ -472,9 +480,25 @@
   }
   function has(list, word) { for (var k = 0; k < list.length; k++) { if (list[k] === word) { return true; } } return false; }
   function isOoc(low) { return /(?:^|[\(\[])\s*ooc\b/.test(low); }
+  function isRedo(low) { return isOoc(low) && /\b(?:pretend|undo|redo|re-do|rewrite|re-write|reword|retcon|scrap (?:that|it)|ignore (?:that|it|the last|my last)|(?:did(?:n'?t| not)|never) happen(?:ed)?|(?:try|do|write|start|play) (?:that|it|this|the scene) (?:again|over)|go back (?:to|a bit))\b/.test(low); }
   function isList(low) { var b = bracketed(low); return has(b, "commands") || has(b, "command") || has(b, "help"); }
 
   function dayIn(s) { for (var k = 0; k < 7; k++) { if (new RegExp("\\b" + DAYS[k] + "\\b").test(s)) { return k; } } return -1; }
+  /* "next day", "three days later": how many days that is */
+  var MANY = { a: 1, an: 1, one: 1, two: 2, couple: 2, three: 3, few: 3, four: 4, several: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  function daysOn(s) {
+    var hit = /(?:^|\s)(?:a )?(an?|one|two|couple|three|few|four|several|five|six|seven|eight|nine|ten|\d{1,2})(?: of)? (day|night|week|month)s? (?:later|after|on|ahead|forward)\b/.exec(s), n;
+    if (hit) { n = MANY[hit[1]] || parseInt(hit[1], 10) || 0; return n * ({ week: 7, month: 30 }[hit[2]] || 1); }
+    if (/\bnext week\b/.test(s)) { return 7; }
+    return /^tomorrow\b|\b(?:next|following) (?:day|morning|mornin'|afternoon|evening|night)\b/.test(s) ? 1 : 0;
+  }
+  /* "two in the morning" is night, "past noon" is afternoon */
+  function hours(s) {
+    return s
+      .replace(/(^|[.!?,\n]\s*|\b(?:at|past|after|about|around|near|nearly|almost|gone|like|maybe|close to|by|til|till|until|it's|its|is|was) )(?:half past )?(?:one|two|three|four|[1-4])(?::\d\d)?(?: o'clock)? in the mornin(?:g|')?/g, "$1nightfall")
+      .replace(/\b(?:one|two|three|four|[1-4])(?::\d\d)? ?a\.?m\b|\b(?:small|wee) hours\b|\bmiddle of the night\b|\b(?:past|after) midnight\b/g, "nightfall")
+      .replace(/\b(?:past|after|gone) noon\b/g, "afternoon");
+  }
   function partIn(s) {
     var found = -1, at = -1, k, hit, re = [
       /\b(?:dawn|sunrise|sunup|daybreak|first light|morning|mornin'?|breakfast)\b/g,
@@ -490,17 +514,19 @@
     return found;
   }
 
-  /* ---- the hidden line: [//]: # (Day 2, Tuesday night. Others besides Zach: none. Commands: none.) ---- */
-  function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*/g, " "); }
+  /* ---- the hidden line: [](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.") ----
+     Older chats have it at the end of a reply instead, as [//]: # (...) */
+  function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*|\[(?:\/\/)?\]\(\s*#?\s*(?:"[^"\n]*"?|[^"()\n]*)\s*\)?/g, " "); }
   function readMark(s) {
-    var re = /\[\/\/\]:\s*#\s*(?:\(([^()\n]*)\)|"([^"\n]*)")/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
-    while (hit) { line = hit[1] || hit[2] || ""; hit = re.exec(s); }   /* the last one counts */
+    var re = /\[(?:\/\/)?\](?::\s*|\(\s*)#?\s*(?:\(([^()\n]*)\)|"([^"\n]*)"|([^"()\n]*)\))/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
+    while (hit) { line = hit[1] || hit[2] || hit[3] || line; hit = re.exec(s); }   /* the last one counts */
     if (!line) { return null; }
+    line = line.replace(/\b(mrs?|ms|dr|st)\.(?=\s)/gi, "$1");
     low = clean(line); when = low.split(/\bothers?\b|\bcommands?\s*:/)[0];
-    out = { n: -1, day: dayIn(when), part: partIn(when), others: "", set: null };
+    out = { n: -1, day: dayIn(when), part: partIn(hours(when)), late: hours(when) !== when, others: "", set: null };
     num = /\bday (\d{1,4})\b/.exec(when);
     if (num) { out.n = parseInt(num[1], 10) - 1; }
-    hitO = /\bothers?(?: here| present)?(?: besides ([^:.()]{1,40}))?\s*:\s*([^.()\[\]"]*)/i.exec(line);
+    hitO = /\bothers?(?: here| present)?(?: besides ([^:]{1,40}))?\s*:\s*([^.()\[\]"]*)/i.exec(line);
     if (hitO) {
       var names = hitO[2].split(/,|;|&|\band\b/), skip = ["", "none", "nobody", "no one", "n/a", "-", "todd", "todd bronson", trim(clean(hitO[1] || ""))], kept = [], x;
       for (x = 0; x < names.length; x++) { if (!has(skip, trim(clean(names[x])))) { kept.push(trim(names[x])); } }
@@ -540,7 +566,9 @@
     if (log[i].who === "bot") { log[i].mark = readMark(log[i].text); }
     else if (isOoc(log[i].low) || isList(log[i].low)) {
       log[i].meta = true;
-      if (i + 1 < log.length && log[i + 1].who === "bot") { log[i + 1].meta = true; }
+      if (isRedo(log[i].low)) {   /* the last exchange is out, or only the last reply; what follows is story again */
+        if (i > 1) { log[i - 1].meta = true; if (!/\b(?:reply|response|rewrite|re-write|reword)\b/.test(log[i].low)) { log[i - 2].meta = true; } }
+      } else if (i + 1 < log.length && log[i + 1].who === "bot") { log[i + 1].meta = true; }
     }
   }
   var last = "";
@@ -632,7 +660,8 @@
     return keep.join(", ") || "none";
   }
   /* The rest comes from the hidden lines still in view. The model sometimes garbles one or copies an old one,
-     so a value shown before doesn't come back, and a setting only goes once more lines lack it than have it. */
+     so a value shown before doesn't come back, and a setting only goes once more lines lack it than have it.
+     One that turns up late, with nobody asking for it, is the model's own idea and doesn't count. */
   var lines = [];
   function fromLine(text) {
     var parts = text.split(/[,;]|\band\b/), out = { garbled: false, day: elapsed }, k, one;
@@ -645,16 +674,16 @@
     lines.push(out);
   }
   function remember(name) {
-    var value, shown = [], have = 0, lack = 0, k, one;
+    var value, shown = [], have = 0, lack = 0, before = 0, k, one;
     if (typed[name]) { return; }
     for (k = 0; k < lines.length; k++) {
       one = lines[k][name];
       if (one !== undefined) {
         if (!has(shown, one)) { value = one; shown.push(one); if (name === "duty") { held.dutyDay = lines[k].day; } }
         have++; lack = 0;
-      } else if (have && !lines[k].garbled) { lack++; }
+      } else if (!lines[k].garbled) { if (have) { lack++; } else { before++; } }
     }
-    if (have && lack <= have) { held[name] = value; }
+    if (have && lack <= have && (before <= have || name === "stage")) { held[name] = value; }   /* how close they are can grow out of the story */
   }
 
   /* ---- what day and hour is it ----
@@ -663,15 +692,27 @@
   var day = -1, part = -1, elapsed = 0, asleep = false, turningIn = false, startDay = -1;
   var sure = count <= log.length;   /* the opening is still in view, so its day still holds */
   var jumped = false;   /* your newest message starts a new scene */
+  var gap = 0;   /* how many days it jumped */
   var hard = false, firm = false, seenMark = false, oldTimes = [];
+  var loose = false;   /* a new day, but nobody said what hour: his next line may */
+  var twice = "";   /* the wrong day he gives when he counts your jump a second time */
   var NOT_NOW = /\b(?:tomorrow|yesterday|this|last|every|each|until|till|'?til|by|in the|since|most|some|other|one|for the|at|before|after|all|same|half the|spend the|stay the|through the) (?:morning|mornin'?|noon|midday|afternoon|evening|evenin'?|dusk|night|midnight|breakfast|lunch|supper)s?\b(?! (?:sun|sunlight|light|heat|shade|air|cool|breeze))|\bthe (?:morning|evening|night|day) (?:before|of|he|she|they|it|that|when)\b|\b(?:morning|evening|night|midnight|day)[ -](?:shift|watch|patrol|rounds?|stand|gown|shirt|clothes)\b|\btonight\b/g;
 
+  /* the hour a new scene starts at: "[friday] supper at your folks", "[two days later] "morning, sheriff"" */
+  function sceneTime(low) {
+    var s = hours(narration(low.replace(/\[[^\]]*\]/g, " "))).replace(NOT_NOW, " "), k = partIn(s), hit;
+    if (k >= 0) { return k; }
+    if (/\bsupper\b/.test(s)) { return 3; }
+    if (/\blunch\b/.test(s)) { return 1; }
+    hit = /"\W{0,3}(?:(?:good|well|why),? )?(mornin|afternoon|evenin)/.exec(low);
+    return hit ? { mornin: 0, afternoon: 2, evenin: 3 }[hit[1]] : -1;
+  }
   function moveTo(newDay) {
     if (newDay < 0) { return; }
     if (day >= 0) { elapsed += (newDay - day + 7) % 7; }
     day = newDay; sure = true;
   }
-  function nextDay() { elapsed += 1; if (day >= 0) { day = (day + 1) % 7; } part = 0; asleep = false; }
+  function nextDay(n) { n = n || 1; elapsed += n; if (day >= 0) { day = (day + n) % 7; } part = n > 1 ? 2 : 0; asleep = false; }
   /* days gone by, according to the line; if its number and weekday disagree, the weekday wins */
   function markDays(mk) {
     var off;
@@ -710,20 +751,23 @@
   }
 
   for (i = 0; i < log.length; i++) {
-    var low = log[i].low, moved = false, p, d, jump, dayBefore = elapsed, mark = log[i].mark;
+    var low = log[i].low, moved = false, timed = false, p, d, jump, late, dayBefore = elapsed, mark = log[i].mark;
+    gap = 0;
 
-    /* a reply that ends in the hidden line */
+    /* a reply with the hidden line */
     if (mark) {
       var stamp = mark.n + "/" + mark.day + "/" + mark.part, behind;
       d = markDays(mark);
-      behind = d < elapsed || (d === elapsed && part >= 0 && mark.part >= 0 && mark.part < part);
-      if (!sure || !behind || !(hard || (firm && has(oldTimes, stamp)))) {
+      if (mark.late && mark.part === 4 && part >= 3 && d === elapsed + 1) { d = elapsed; mark.n = d; mark.day = day; }   /* "Tuesday, past two in the morning" is still Monday night here */
+      if (sure && i && log[i - 1].leap && d > elapsed) { twice = mark.n + "/" + mark.day; }
+      behind = d < elapsed || (d === elapsed && !loose && part >= 0 && mark.part >= 0 && mark.part < part);
+      if (!(d > elapsed && twice === mark.n + "/" + mark.day) && (!sure || !behind || !(hard || (firm && has(oldTimes, stamp))))) {
         if (d > elapsed) { asleep = false; }
         elapsed = d;
         if (mark.day >= 0) { day = mark.day; } else if (startDay >= 0) { day = (startDay + d) % 7; }
         if (mark.part >= 0) { part = mark.part; }
         if (mark.n >= 0 || mark.day >= 0) { sure = true; }
-        hard = false; firm = false;
+        hard = false; firm = false; loose = false;
       }
       oldTimes.push(stamp);
       if (!seenMark && typed.duty) { held.dutyDay = elapsed; }   /* the first line tells what day that was */
@@ -734,24 +778,26 @@
     }
 
     if (log[i].meta) {
-      if (log[i].who === "user" && isOoc(low)) { skipTo(low); obey(i); }
+      if (log[i].who === "user" && isOoc(low)) { skipTo(low); obey(i); log[i].leap = hard && elapsed > dayBefore; }
       continue;
     }
 
     if (log[i].who === "user") {
       var cmds = bracketed(low);
       for (j = 0; j < cmds.length; j++) {
-        if (/^(?:the )?next (?:day|morning)$|^tomorrow$/.test(cmds[j])) { nextDay(); moved = true; }
-        else {
-          d = dayIn(cmds[j]); p = partIn(cmds[j]);
-          if (d >= 0 || p >= 0) {
-            if (d >= 0) { moveTo(d); }
-            if (p >= 0) { part = p; }
-            asleep = false; moved = true;
-          }
+        jump = daysOn(cmds[j]); d = dayIn(cmds[j]); p = partIn(hours(cmds[j]));
+        if (jump || d >= 0 || p >= 0) {
+          if (jump && d < 0) { nextDay(jump); }
+          if (d >= 0) { moveTo(d); }
+          if (p >= 0) { part = p; timed = true; }
+          asleep = false; moved = true;
         }
       }
-      if (moved) { hard = true; }
+      if (moved) {
+        hard = true;
+        if (!timed) { p = sceneTime(low); if (p >= 0) { part = p; timed = true; } }   /* "[next day] it's past noon when..." */
+        loose = !timed && elapsed > dayBefore;
+      }
       if ((obey(i) || moved) && i === log.length - 1) { known = true; }
       if (moved && i === log.length - 1) { jumped = true; }
     }
@@ -759,15 +805,19 @@
     if (!moved) {
       var story = narration(low.replace(/\[[^\]]*\]/g, " "));
       var label = DAY_LABEL.exec(story);
-      p = partIn(story.replace(NOT_NOW, " "));
+      late = hours(story);
+      p = partIn(late.replace(NOT_NOW, " "));
       jump = WOKE.test(story);
+      d = 0;
+      if (log[i].who === "user" && !label && /^\W*(?:about |almost |nearly )?(?:a |an )?\w+(?: of)? (?:day|night|week|month)s? later\b/.test(story)) { d = daysOn(" " + trim(story)); }   /* "Three days later, ..." */
       if (label) {
         d = dayIn(label[1]);
         if (d !== day) { moveTo(d); hard = true; asleep = false; if (p < 0) { p = 0; part = 0; } else { part = p; } }
       }
       if (asleep && (bedRe.test(story) || romanceRe.test(story)) && !jump && !DAWN.test(story)) { asleep = false; }
-      if (asleep) {
-        if (STILL_DARK.test(story) && !DAWN.test(story)) { part = 4; asleep = false; }
+      if (d > 0 && !label) { nextDay(d); hard = true; p = sceneTime(low); if (p >= 0) { part = p; } loose = p < 0; }
+      else if (asleep) {
+        if ((STILL_DARK.test(story) || /\bnightfall\b/.test(late)) && !DAWN.test(story)) { part = 4; asleep = false; }
         else if (jump || DAWN.test(story) || p === 0 || /\bbreakfast\b/.test(story)) { nextDay(); firm = true; if (p > 0 && p < 4) { part = p; } }
         else if (log[i].who === "user" && !seenMark && !SLEEP.test(story)) { nextDay(); firm = true; }
       } else if (NEXT_DAY.test(story) && !label) {
@@ -783,6 +833,8 @@
         if (i === log.length - 1) { turningIn = true; }
       }
     }
+    gap = elapsed - dayBefore;
+    log[i].leap = hard && gap > 0;   /* you said what day it is, so his answer can't move it on */
   }
   if (day >= 0 && startDay >= 0) {
     var span = (day - startDay + 7) % 7;
@@ -817,8 +869,10 @@
   var warm = bed || romanceRe.test(near);
 
   /* ---- is William in the room: the hidden line says so, or you've just brought him in ---- */
-  function namesWill(e) { return /\b(?:william|adler|sheriff)\b/.test(e.low) || /\bWill\b(?! (?:you|he|she|they|we|it|the|this|that|there|i)\b)/.test(e.raw.replace(/\[[^\]]*\]/g, " ")); }
-  var newest = null, lastBot = null, willNear = false, others = "", here = has(lastCmds, "william here") || has(lastCmds, "will here") || has(lastCmds, "sheriff here"), wrote = false;
+  /* "will keeps looking at me", typed without the capital */
+  var WILL_LOW = /\b(?:and|with) will\b(?! (?:you|be|have|not|he|she|it|they|we|i|never|probably)\b)|\bwill(?: and\b|'s\b| (?!always|pass|miss|guess|kiss|press|dress|cross|toss|bless|discuss|sometimes|perhaps)\w+s\b)/;
+  function namesWill(e) { return WILL_LOW.test(e.low) || /\b(?:william|adler|sheriff)\b/.test(e.low) || /\bWill\b(?! (?:you|he|she|they|we|it|the|this|that|there|i)\b)/.test(e.raw.replace(/\[[^\]]*\]/g, " ")); }
+  var newest = null, lastBot = null, willNear = false, others = "", here = has(lastCmds, "william here") || has(lastCmds, "will here") || has(lastCmds, "sheriff here"), wrote = false, gone = false;
   for (i = log.length - 1; i >= 0 && !newest; i--) { if (log[i].who === "user" && !log[i].meta) { newest = log[i]; } }
   for (i = log.length - 1; i >= 0 && !lastBot; i--) { if (log[i].who === "bot" && (log[i].mark || !log[i].meta)) { lastBot = log[i]; } }
   if (lastBot && lastBot.mark) { others = lastBot.mark.others; willNear = /\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others); }
@@ -837,30 +891,70 @@
     if (!k) { willNear = false; }
   }
   if (jumped) { others = ""; willNear = false; }
-  if (newest) { wrote = bringsWill(newest); }
+  /* "on the way home": the others stayed behind, except anyone you name */
+  var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:down|up) the road\b|\b(?:just )?(?:the two of us|you and me|us two) (?:now|again|left|alone)\b|\b(?:we're|were|we are|finally) alone\b/;
+  if (newest && others && WENT.test(narration(newest.low.replace(/\[[^\]]*\]/g, " "))) && !/\b(?:all of us|(?:all|the) (?:three|four)|(?:three|four) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
+    m = others.split(", "); others = "";
+    for (j = 0; j < m.length; j++) {
+      t = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a photographer by the church" */
+      who = /^(?:will(?:iam)?|sheriff)\b/.test(t[0]) && namesWill(newest);
+      for (k = 0; k < t.length; k++) {
+        t[k] = t[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+        if (t[k].length > 2 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(newest.low)) { who = true; }
+      }
+      if (who) { others += (others ? ", " : "") + m[j]; }
+    }
+    if (!/\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others)) { willNear = false; }
+  }
+  /* "when she's gone", "marcy heads home": that one has left */
+  var LEFT = /\b(when |once |after |as soon as |now |now that |until |till? )?(?:(?:the|your|my|doc|mrs?|miss|miz|uncle|aunt) )?([a-z]{2,}?)(?:'?s|'?re|'?ve| is| are| has| have| both| all)? (?:gone|leaves?|left(?! (?:his|her|their|the|an?|my|your|it|him|them|me|us|hand|paw|eye|ear|arm|leg|foot|side|shoulder|cheek)\b)|(?:goes|go|heads?|walks?|rides?|steps?) (?:out|off|home|away|upstairs))\b(?! (?:with|behind|beside|next to|alongside|after) (?:us|you|me|him|todd)\b)/g;
+  var IS_WILL = /^(?:the )?(?:will(?:iam)?|sheriff)\b/i;
+  function hasLeft(name, hit, rest) {   /* rest: how many are here besides William */
+    if (/^(?:they|everybody|everyone)$/.test(hit[2])) { return true; }
+    if (hit[2] === "he") { return !!hit[1] && m.length === 1; }   /* "he leaves" may well be Todd */
+    if (IS_WILL.test(name)) { return /^(?:will(?:iam)?|sheriff|adler)$/.test(hit[2]); }
+    if (hit[2] === "she") { return rest === 1; }
+    return hit[2].length > 2 && !/^(?:the|and|his|her|your|our|their|that|this|who|one|todd|was|has|had|been|not|just|two|you)$/.test(hit[2]) && new RegExp("\\b" + hit[2]).test(clean(name));
+  }
+  if (newest && others) {
+    m = others.split(", "); t = narration(newest.low.replace(/\[[^\]]*\]/g, " ")); who = LEFT.exec(t);
+    while (who) {
+      for (j = 0, k = 0; j < m.length; j++) { if (!IS_WILL.test(m[j])) { k++; } }
+      for (j = m.length - 1; j >= 0; j--) {
+        if (hasLeft(m[j], who, k)) { if (IS_WILL.test(m[j])) { willNear = false; gone = true; } m.splice(j, 1); }
+      }
+      who = LEFT.exec(t);
+    }
+    others = m.join(", ");
+  }
+  if (newest && !gone) { wrote = bringsWill(newest); }
   if (here || wrote) { willNear = true; }
   if (held.away) { willNear = false; }
   if (willNear && !/\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others)) { if (others) { others += ", "; } others += "William"; }
   if (!willNear) { others = trim(others.replace(/(?:,\s*|\band\s+)?\b(?:Sheriff )?(?:William|Will)(?: Adler)?\b/gi, "").replace(/^[\s,]+/, "")); }
 
-  /* ---- the line for the end of this reply ---- */
+  /* ---- the line for the start of this reply ---- */
   function hiddenLine() {
     var where = "Day N, Weekday evening";   /* a pattern to fill in, when the time isn't known */
     if (clock) { where = "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part]; }
-    return "[//]: # (" + where + ". Others besides {{user}}: " + (others || "none") + ". Commands: " + heldText() + ".)";
+    return "[](# \"" + where + ". Others besides {{user}}: " + (others || "none") + ". Commands: " + heldText() + ".\")";
+  }
+  function twoParts(second) {
+    return "\nEVERY REPLY HAS TWO PARTS:\n1) This bookkeeping line, " + (clock ? "copied exactly," : "with the story's real day and time filled in,") + " as the very first thing. It's required, " + (clock ? "it's already up to date, " : "") + "and {{user}} never sees it." + fresh + "\n" + hiddenLine()
+      + (clock ? (jumped || (log.length && log[log.length - 1].leap) ? "\nThe time jump in the newest message is already counted in it. If that message brings somebody in or leaves somebody behind, change that in the line, and nothing else." : "\nIf the newest message brings somebody in, leaves somebody behind or moves the clock, change that in the line, and nothing else.") : "") + "\n2) A blank line, then " + second;
   }
 
   var hurtsNow = "";   /* only when the scenario says he got hurt */
   if (sure && elapsed >= 1 && elapsed < HURTS.length && /\bhis (?:lip|ribs)\b/.test(scenario)) { hurtsNow = HURTS[elapsed]; }
   var fresh = "";
-  if (lastBot && lastBot.mark && (lastBot.mark.n !== elapsed || lastBot.mark.part !== part || lastBot.mark.set !== clean(heldText()))) { fresh = " It has changed since the last reply, so copy this one, not the old one."; }
+  if (lastBot && lastBot.mark && (lastBot.mark.n !== elapsed || lastBot.mark.part !== part || lastBot.mark.set !== clean(heldText()) || clean(lastBot.mark.others) !== clean(others))) { fresh = " It has changed since the last reply, so copy this one, not the old one."; }
 
   /* ---- out of character: answer as the writer and stop here ---- */
-  if (isOoc(last)) {
+  if (isOoc(last) && !isRedo(last)) {
     addP("\n" + NOTES.ooc);
     if (stage >= 3) { addP("WILLIAM: " + WILLIAM.knows); }
     if (clock) { addS("\nRIGHT NOW IN THE STORY: Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". Others besides {{user}}: " + (others || "none") + ". Todd and {{user}} are " + ["old friends", "old friends", "old friends", "courting", "sweethearts"][held.stage] + "." + (hurtsNow ? " Todd's hurts: " + hurtsNow + "." : "")); }
-    if (SETTINGS.marker && clock) { addS("\nEVERY REPLY HAS TWO PARTS:\n1) Your answer.\n2) A blank line, then this bookkeeping line, copied exactly, as the very last thing. It's required, it's already up to date, and {{user}} never sees it." + fresh + "\n" + hiddenLine()); }
+    if (SETTINGS.marker && clock) { addS(twoParts("your answer.")); }
     return;
   }
 
@@ -906,6 +1000,11 @@
   for (i = 0; i < SITUATIONS.length && picked.length < 2; i++) { if (fits(SITUATIONS[i], nowText, nowStory)) { picked.push(SITUATIONS[i]); } }
   for (i = 0; i < SITUATIONS.length && picked.length < 2; i++) { if (!SITUATIONS[i].mine && fits(SITUATIONS[i], olderText, olderStory)) { picked.push(SITUATIONS[i]); } }
 
+  if (picked.length < 2 && !taken("trouble") && !bed && log.length > 4) {
+    m = recent(10).slice(3).join("\n");
+    for (i = 0; i < SITUATIONS.length; i++) { if (SITUATIONS[i].later && SITUATIONS[i].when.test(m) && !/\b(?:nightmares?|dream(?:s|ing|t)?)\b/.test(m)) { picked.push({ id: "afterward", heavy: true, say: SITUATIONS[i].later }); } }
+  }
+
   /* ---- write it all down ---- */
   if (!size) { size = "normal"; }
   addP("\n" + PRIVATE);
@@ -949,6 +1048,7 @@
   } else { when += "the story is well past its opening. Work out the day and the hour from the chat."; }
   addS("\n" + when);
 
+  if (gap > 1 || (gap === 1 && part > 0)) { addS(NOTES.later); }
   if (hurtsNow) { addS("TODD'S HURTS TODAY (mention one now and then, not every reply): " + hurtsNow + "."); }
 
   var turn = Math.floor(count / 8), half = Math.floor(turn / 2), offered = SETTINGS.errands && !bed && count % 8 === 4;
@@ -962,6 +1062,8 @@
 
   /* ---- the things that matter for this one reply go last, where they're read best ---- */
   var ask = [LENGTH[size], "Present tense.", "Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins."];
+  if (isRedo(last)) { ask.unshift(NOTES.redo); }
+  if (held.stage === 4) { ask.push(ROMANCE.settled); }
   if (has(lastCmds, "pov todd") || has(lastCmds, "pov")) { ask.push(NOTES.pov); }
   if (SETTINGS.antiRepeat) {
     var said = recent(5, "bot"), rest = [], n, light = false, heavy = hum >= 3;
@@ -975,15 +1077,13 @@
     if (said.length >= 2) {
       var askEnd = /\?["')\]\s]*$/;
       if (askEnd.test(said[0]) && askEnd.test(said[1])) { ask.push("End on an action or a statement, not a question."); }
-      if (/^\W*todd\b/.test(said[0]) && /^\W*todd\b/.test(said[1])) { ask.push("Don't open with Todd's name."); }
     }
+    if (said.length && /^\W*todd\b/.test(said[0])) { ask.push("Open with speech, a sound or a thing, not with Todd's name."); }
     for (k = 0; k < said.length && k < 3; k++) { if (LIGHT.test(said[k])) { light = true; } }
     for (k = 0; k < picked.length; k++) { if (picked[k].heavy) { heavy = true; } }
     if (said.length >= 3 && !light && !heavy && !bed) { ask.push(NOTES.lighter); }
   }
-  if (SETTINGS.marker) {
-    addS("\nEVERY REPLY HAS TWO PARTS:\n1) THIS REPLY: " + ask.join(" ") + "\n2) A blank line, then this bookkeeping line" + (clock ? ", copied exactly," : " with the story's real day and time filled in,") + " as the very last thing. It's required, " + (clock ? "it's already up to date, " : "") + "and {{user}} never sees it." + fresh + "\n" + hiddenLine());
-    if (clock) { addS("If the day, the time or who else is there changes in your reply, change it in the line too, and nothing else."); }
-  } else { addS("\nTHIS REPLY: " + ask.join(" ")); }
+  if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
+  else { addS("\nTHIS REPLY: " + ask.join(" ")); }
 
 })();
