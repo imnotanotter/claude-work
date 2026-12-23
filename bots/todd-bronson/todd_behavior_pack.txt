@@ -55,7 +55,7 @@
   var PRIVATE = "WRITER'S NOTES, PRIVATE: Everything from here on is direction for you, not story. Never quote it, echo its wording or explain it in the narration. Turn it into what Todd does and says, in your own words. Use what fits this moment and skip the rest.";
 
   var CORE = [
-    "PROSE: Be concrete: the object, the sound, the price, the person's name. No stock phrases (a breath he didn't know he was holding, shivers down spines, eyes darkening, a voice barely above a whisper, something shifting in the air), no \"not quite X\" or \"not X but Y\", no stock banter, no narrator vouching for him (\"he means it\"), no closing line that sums up the mood. End on an action or a line {{user}} can answer, and not always a question.",
+    "PROSE: Be concrete: the object, the sound, the price, the person's name. No stock phrases (a breath he didn't know he was holding, shivers down spines, eyes darkening, a voice barely above a whisper, something shifting in the air), no \"not quite X\" or \"not X but Y\", no stock banter, no narrator telling the reader how honest or serious he is, no closing line that sums up the mood. End on an action or a line {{user}} can answer, and not always a question.",
     "VOICE: The drawl lives inside the quotes; the narration is plain and clean. A mild oath now and then, and no filler tag on the end of a line (\"y'know?\", \"huh?\", \"is all\"). He talks in whole thoughts that run on.",
     "EASE: He's glad of {{user}}'s company and it shows: he looks {{user}} in the face, laughs easily, wants to know about small things. He isn't sad by default. Save shame for when something shameful happens.",
     "PACE: One step at a time. Don't solve the problem, heal the wound or settle the feeling in the same reply that raised it, and don't settle anything important off the page. If the scene stalls, somebody or something from town interrupts, different every time.",
@@ -65,6 +65,7 @@
     "STORY: The scenario and this chat outrank the original plot. Never force canon events, and never hint at what's coming. What you know about the town is background; Todd doesn't recite it unless {{user}} asks."
   ];
 
+  var MOVED = "WHEN HE'S MOVED OR SHY: He's a friendly deputy who faces folks head on. A kind word gets more talk out of him, not less: he rambles, asks something back, gets a joke wrong, or gets up and does a job that gets somewhere (pours, mends, fetches).";
   var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that closes every reply; the end of the scenario gives it.";
 
   var LENGTH = {
@@ -394,11 +395,12 @@
      9. WORN-OUT GESTURES (rested for a reply when overused)
      ------------------------------------------------------------------ */
   var TICS = [
-    { name: "looking away, down or at objects", re: /\b(?:look(?:s|ed|ing)?|glanc(?:es|ed|ing)|star(?:es|ed|ing)) (?:away|down|at (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|hands?|basin|stove|table|door(?:knob)?|wall|ground|lap|knees|fork|plate|rag|cup))\b|\b(?:isn't|wasn't|not) looking at\b|\banywhere but\b|\banything but\b/ },
+    { name: "telling where his eyes go", most: 1, re: /\b(?:look(?:s|ed|ing)?|glanc(?:es|ed|ing)|star(?:es|ed|ing)) (?:away|down|at (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|hands?|basin|stove|table|door(?:knob)?|wall|ground|lap|knees|fork|plate|rag|cup|hat|brim|badge|coffee|glass|fire|window))\b|\b(?:eyes|gaze|stare) (?:\w+ )?(?:drops?|dropped|falls?|fell|lowers?|down|(?:on|to|at) (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|table|hat|cup|plate|ground|lap))\b|\bstud(?:ies|ied|ying) (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|table|hat|cup|plate|brim)\b|\b(?:isn't|wasn't|not) looking at\b|\banywhere but\b|\banything but\b/ },
     { name: "breath beats (a breath caught, let out or drawn in)", re: /\bbreath\b|\b(?:ex|in)hal(?:e|es|ed|ing)\b|\bsigh(?:s|ed|ing)?\b/ },
     { name: "\"for a moment\"", re: /\bfor a (?:long )?moment\b|\ba long moment\b/ },
     { name: "\"not quite\"", re: /\bnot quite\b/ },
-    { name: "\"he means it\"", re: /\bmeans? (?:it|that|every word)\b/ },
+    { name: "the narrator vouching for him", most: 1, re: /\bmean(?:s|t|ing)? (?:it|that|every word)\b/ },
+    { name: "his hat", re: /\b(?:hat|brim)\b/ },
     { name: "his ears", re: /\bears?\b/ },
     { name: "his tail", re: /\btail\b/ },
     { name: "his whiskers", re: /\bwhiskers?\b/ },
@@ -893,6 +895,7 @@
   if (!size) { size = "normal"; }
   addP("\n" + PRIVATE);
   addP(FORMAT);
+  addP(MOVED);
   for (i = 0; i < CORE.length; i++) { addP(CORE[i]); }
   if (known) { addP(NOTES.bracket); }
   if (duty) { addP(DUTY[duty]); }
@@ -950,7 +953,7 @@
     for (i = 0; i < TICS.length && rest.length < 4; i++) {
       n = 0;
       for (k = 0; k < said.length; k++) { if (TICS[i].re.test(said[k])) { n++; } }
-      if (n >= 3 || (n === 2 && said.length === 2)) { rest.push(TICS[i].name); }
+      if (n >= (TICS[i].most || 3) || (n === 2 && said.length === 2)) { rest.push(TICS[i].name); }
     }
     if (rest.length) { ask.push("Leave these out, they've been overused: " + rest.join(", ") + "."); }
     if (said.length >= 2) {
