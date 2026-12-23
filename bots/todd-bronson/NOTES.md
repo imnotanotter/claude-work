@@ -11,11 +11,17 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - The three ladies dancing into the mine: not in the opening for now. He sees them once at most (the night of the riot) and never again.
 - William is almost a second father to Todd.
 - The family being Mormon is written as fact (the wiki treats it as a guess).
+- Todd lives with just his parents and has no brothers or sisters (assumption: the wiki names none). The house keeps no coffee or liquor, and he drinks neither.
+- Hattie and Andy are in the Windy City and Todd has never met them, unless the chat brings them to Echo. `PEOPLE: William's family, once they're in Echo` loads only then.
+- Todd wears no hat (none in canon).
 - Budget: bio about 1,400, scenario about 200, total about 1,600.
 
-## How it runs on Janitor (tested on DeepSeek V3.2)
+## How it runs on Janitor
+- Best model for the price, December 2026: `deepseek/deepseek-v4.1-flash-1017` with thinking on Low. Second: `z-ai/glm-5.3-flash` on Low. On `deepseek/deepseek-v3.2:floor` leave thinking off, or Janitor stops sending the temperature.
 - The script's Message Depth must be 10. At 2 it forgets the day, the commands and who's in the scene.
-- The script can't save anything, so every reply ends in a hidden line, `[//]: # (Day 2, Tuesday night. Others besides Zach: none. Commands: none.)`. Janitor doesn't show it. It isn't a status line, so keep it. A garbled or old copy of it can't wipe out settings.
+- The script can't save anything, so every reply ends in a hidden line, `[//]: # (Day 2, Tuesday night. Others besides Zach: none. Commands: none.)`. Janitor doesn't show it. It isn't a status line, so keep it. A garbled or old copy of it can't wipe out settings, and if a reply leaves it out the script goes by the last one it can see.
 - Commands last until changed, except `[on duty]` / `[off duty]` (until the next day) and `[pov todd]` (one reply).
 - The last five lorebook entries aren't lore: `LENGTH: short`, `LENGTH: long`, `POV`, `COMMANDS` and `REPLY` (always on). Lorebook text sits next to the newest message, so the model obeys it better than the script. Keep the list in `COMMANDS` the same as the one in the script.
+- A secret Todd doesn't know goes in its own entry with secondary keys, not in one that loads all the time, or the model leaks it. `PEOPLE: Jack Abner, the truth` loads only when Sam comes up along with Jack.
+- A fact the model keeps getting wrong usually means its entry didn't load. Check the keys first, including how people really ask ("your ear", "your boy", "mom").
 - `{{user}}` isn't filled in inside lorebook text.

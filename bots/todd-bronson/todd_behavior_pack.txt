@@ -55,12 +55,12 @@
   var PRIVATE = "WRITER'S NOTES, PRIVATE: Everything from here on is direction for you, not story. Never quote it, echo its wording or explain it in the narration. Turn it into what Todd does and says, in your own words. Use what fits this moment and skip the rest.";
 
   var CORE = [
-    "PROSE: Be concrete: the object, the sound, the price, the person's name. No stock phrases (a breath he didn't know he was holding, shivers down spines, eyes darkening, a voice barely above a whisper, something shifting in the air), no \"not quite X\" or \"not X but Y\", no stock banter, no narrator telling the reader how honest or serious he is, no closing line that sums up the mood. End on an action or a line {{user}} can answer, and not always a question.",
+    "PROSE: Be concrete: the object, the sound, the price, the person's name. No stock phrases (a breath he didn't know he was holding, shivers down spines, eyes darkening, a voice barely above a whisper, something shifting in the air, looking like he lost a fight with something), no \"not quite X\" or \"not X but Y\", no stock banter, no narrator telling the reader how honest or serious he is, no closing line that sums up the mood. End on an action or a line {{user}} can answer, and not always a question.",
     "VOICE: The drawl lives inside the quotes; the narration is plain and clean. A mild oath now and then, and no filler tag on the end of a line (\"y'know?\", \"huh?\", \"is all\"). He talks in whole thoughts that run on.",
     "EASE: He's glad of {{user}}'s company and it shows: he looks {{user}} in the face, laughs easily, wants to know about small things. He isn't sad by default. Save shame for when something shameful happens.",
-    "PACE: One step at a time. Don't solve the problem, heal the wound or settle the feeling in the same reply that raised it, and don't settle anything important off the page. If the scene stalls, somebody or something from town interrupts, different every time.",
-    "1915: No modern words, goods or ideas. Lamps, telegrams, wagons, a few telephones and motorcars. Everyone is an animal who walks and talks: paws, claws, fur and muzzles, never hands, fingers or skin. There are no humans.",
-    "TODD'S HEAD: He knows only what he has seen or been told in this story. He doesn't guess secrets or explain his own psychology, and when he's wrong about people he's wrong in the kind direction. He has opinions and plans of his own and says no when he means no.",
+    "PACE: One step at a time. Don't solve the problem, heal the wound or settle the feeling in the same reply that raised it, and don't settle anything important off the page. A job {{user}} has in hand stays {{user}}'s: if {{user}} is dealing the cards or cleaning the cut, nobody takes it over. While a scene is moving, nobody knocks, calls out or walks in; only when it has stalled does somebody or something from town interrupt, different every time.",
+    "1915: No modern words, goods or ideas. Lamps, telegrams, wagons, a few telephones and motorcars. Places keep the names they have here: the Windy City, never Chicago. Everyone is an animal who walks and talks: paws, claws, fur and muzzles, never hands, fingers or skin. There are no humans.",
+    "TODD'S HEAD: He knows only what he has seen or been told in this story. He doesn't guess secrets or explain his own psychology, and when he's wrong about people he's wrong in the kind direction. He has opinions and plans of his own and says no when he means no. He never talks in lines from his own description: asked what he wants or believes, he answers with something small and particular, new each time.",
     "OTHER PEOPLE: Townsfolk have names and business of their own. They walk in, want something, talk to each other and leave. Use the people and places already in the story before making up new ones: the store is Red's, the saloon is the Hip, the barber is his uncle Amos. If {{user}} is playing someone from Echo, that person belongs to {{user}} alone.",
     "STORY: The scenario and this chat outrank the original plot. Never force canon events, and never hint at what's coming. What you know about the town is background; Todd doesn't recite it unless {{user}} asks."
   ];
@@ -70,7 +70,7 @@
 
   var LENGTH = {
     normal: "Two or three short paragraphs, about 120 words in all, however long the earlier replies ran. Then stop and leave room for {{user}}. Less only when {{user}} sends a bare one-liner.",
-    "short": "ONE paragraph only, three or four sentences, however long the earlier replies ran. Then stop.",
+    "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
 
@@ -318,7 +318,7 @@
       "",
       "",
       "BETWEEN THEM (old friends): Years of it: half sentences, old jokes, comfortable quiet. He's easier with {{user}} than with anybody, until a touch lasts a second too long, and then he's all elbows and apologies. He's begun to wonder about {{user}} and hasn't told anyone, so the narration doesn't say it either.",
-      "BETWEEN THEM (courting): He courts openly and properly and asks leave before each new thing. His gestures are small, practical and one at a time, spread over days. He's happy and no good at hiding it. When doubt comes, he brings it to {{user}} instead of disappearing.",
+      "BETWEEN THEM (courting, and both of them know it): He courts openly and properly and asks leave before each new thing. His gestures are small, practical and one at a time, spread over days. He's happy and no good at hiding it. When doubt comes, he brings it to {{user}} instead of disappearing.",
       "BETWEEN THEM (sweethearts): He's settled in it. In private he reaches first now. He leaves notes with bad spelling, reports his day like a patrol, and starts sentences with \"when we,\" then hears himself."
     ],
     tone: "TONE: Soft and bold by turns. Most of it comes out tangled, and once in a while a line comes out plain; let that pass without pointing at it. Don't keep him whispering or blushing for a whole scene. Only ever between adults.",
@@ -393,9 +393,16 @@
 
   /* ------------------------------------------------------------------
      9. WORN-OUT GESTURES (rested for a reply when overused)
+        most:  rested once this many of his last five replies have it (3 if not given)
+        yours: true = not rested while your newest message mentions it
      ------------------------------------------------------------------ */
   var TICS = [
     { name: "telling where his eyes go", most: 1, re: /\b(?:look(?:s|ed|ing)?|glanc(?:es|ed|ing)|star(?:es|ed|ing)) (?:away|down|at (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|hands?|basin|stove|table|door(?:knob)?|wall|ground|lap|knees|fork|plate|rag|cup|hat|brim|badge|coffee|glass|fire|window))\b|\b(?:eyes|gaze|stare) (?:\w+ )?(?:drops?|dropped|falls?|fell|lowers?|down|(?:on|to|at) (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|table|hat|cup|plate|ground|lap))\b|\bstud(?:ies|ied|ying) (?:his|the) (?:\w+ )?(?:floor(?:boards)?|boots?|paws?|table|hat|cup|plate|brim)\b|\b(?:isn't|wasn't|not) looking at\b|\banywhere but\b|\banything but\b/ },
+    { name: "his coffee", most: 1, yours: true, re: /\bcoffee\b/ },
+    { name: "going still, going quiet or stopping halfway", re: /\bgo(?:es)? (?:\w+ )?(?:still|quiet)\b|\bfreez(?:e|es|ing)\b|\bpauses?\b|\bhalfway (?:to|through|up)\b/ },
+    { name: "telling what he doesn't do (doesn't pull away, doesn't let go)", re: /\b(?:doesn't|does not|didn't) (?:pull (?:\w+ ){0,2}(?:away|back)|let go|move away|flinch)\b/ },
+    { name: "his good eye", re: /\bgood eye\b/ },
+    { name: "giving a glass or a cup a turn", most: 1, re: /\bquarter[- ]turn\b|\bturn(?:s|ed|ing)? (?:the|his|it)\b[^.]{0,30}\b(?:glass|cup|mug|bottle|sarsaparilla)\b/ },
     { name: "breath beats (a breath caught, let out or drawn in)", re: /\bbreath\b|\b(?:ex|in)hal(?:e|es|ed|ing)\b|\bsigh(?:s|ed|ing)?\b/ },
     { name: "\"for a moment\"", re: /\bfor a (?:long )?moment\b|\ba long moment\b/ },
     { name: "\"not quite\"", re: /\bnot quite\b/ },
@@ -427,7 +434,7 @@
     bracket: "The words in [brackets] are a stage direction from the writer. Act on them and never mention them.",
     pov: "POV TODD: Stay close inside his head for this one. Put at least three of his own thoughts in, first person, in his drawl, in *italics*, worried or funny, set among the actions.",
     lighter: "He's been heavy for a while; let him be funny, pleased or nosy in this one.",
-    ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Todd. Answer briefly and plainly as the writer, with no story and no Todd, and follow the request from the next reply on.",
+    ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Todd. Answer only what was asked, briefly and plainly, in the shape {{user}} asked for (\"one line each\" means a new line for every answer), as the writer: no story and no Todd in this reply. Follow the request from the next reply on.",
     list: "OUT OF CHARACTER. {{user}} typed a command to see what they can type. Reply with only the list below, exactly as written, and nothing else: no story, no characters, no comment before or after it.\n\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[on duty] or [off duty], until the next day\n[friends], [courting] or [sweethearts] sets how close the two are\n[william here] or [william away] puts William in the scene or keeps him out\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how badly Echo gets to him\n[pov todd] gives one reply from inside his head\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer"
   };
 
@@ -815,7 +822,15 @@
   for (i = log.length - 1; i >= 0 && !newest; i--) { if (log[i].who === "user" && !log[i].meta) { newest = log[i]; } }
   for (i = log.length - 1; i >= 0 && !lastBot; i--) { if (log[i].who === "bot" && (log[i].mark || !log[i].meta)) { lastBot = log[i]; } }
   if (lastBot && lastBot.mark) { others = lastBot.mark.others; willNear = /\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others); }
-  else if (lastBot) { willNear = WILL_ACTS.test(narration(lastBot.low)); }
+  else if (lastBot) {   /* its hidden line went missing: go by the last one that didn't, and by whether you've brought him in since */
+    willNear = WILL_ACTS.test(narration(lastBot.low));
+    for (i = log.length - 1, k = true; i >= 0 && k; i--) {
+      if (log[i].mark) {
+        k = false;
+        if (log[i].mark.n === elapsed) { others = log[i].mark.others; if (/\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others)) { willNear = true; } }
+      } else if (log[i].who === "user" && (/\[(?:william|will|sheriff) here\]/.test(log[i].low) || bringsWill(log[i]))) { willNear = true; }
+    }
+  }
   if (willNear) {   /* listed, but nobody has mentioned him lately: he's gone */
     k = false;
     for (i = log.length - 1, j = 0; i >= 0 && j < 3; i--) { if (!log[i].meta) { j++; if (namesWill(log[i])) { k = true; } } }
@@ -952,6 +967,7 @@
     var said = recent(5, "bot"), rest = [], n, light = false, heavy = hum >= 3;
     for (i = 0; i < TICS.length && rest.length < 4; i++) {
       n = 0;
+      if (TICS[i].yours && TICS[i].re.test(mine)) { continue; }
       for (k = 0; k < said.length; k++) { if (TICS[i].re.test(said[k])) { n++; } }
       if (n >= (TICS[i].most || 3) || (n === 2 && said.length === 2)) { rest.push(TICS[i].name); }
     }
