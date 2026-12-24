@@ -30,6 +30,7 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - After a jump, "morning, sheriff" or "supper" in the user's message sets the hour.
 - Whoever is on the line stays in the scene. "On the walk home", "when she's gone" or "marcy heads home" takes them off; "marcy walks home with us" keeps her on. When only one of them leaves ("nik says hes beat n heads home"), the others stay; until December 24, 2026 that emptied the scene. Questions and wishes ("nik wants to go home") don't count, and "she heads home" means the only woman there.
 - The script reads the short forms the user types: "n", "w", "w/o", "r", "sittin".
+- "nik n cynthia go up to get another round so its just us" clears them even though they're named; only a name after "just us" stays ("its just us n nik"). "later that night" counts as now, not as an old story.
 - An (ooc) request is followed without anybody in the story mentioning it. `(ooc: undo that)` plays the scene again without it.
 - Commands last until changed, except `[on duty]` / `[off duty]` (until the next day) and `[pov todd]` (one reply).
 - The last five lorebook entries aren't lore: `LENGTH: short`, `LENGTH: long`, `POV`, `COMMANDS` and `REPLY` (always on). Lorebook text sits next to the newest message, so the model obeys it better than the script. Keep the list in `COMMANDS` the same as the one in the script.

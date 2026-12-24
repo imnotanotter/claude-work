@@ -29,6 +29,7 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 - Syd's script reads people the same way since December 25, 2026:
   - It reads the short forms the user types: "n", "w", "w/o", "r", "sittin".
   - It knows more ways to come and go: "jenna drags carl home", "we sneak out w/o tellin jenna", "the 2 of us go outside", "we're at carls place, him n jenna r arguin".
+  - "jenna n carl go lookin for firewood, its just us" clears them even though they're named; only a name after "just us" stays ("its just us n jenna"). "later that night i text u" and "im home, i call u" clear the others too.
   - When a message goes somewhere ("i drive us back to the motel"), the reply opens there instead of on the way.
   - Now and then the model copies its last line instead of the new one. When the names on it are the old ones to the letter, the script reads the message in between again and corrects them.
 - Later in the chat (another day, more than ten messages, or a move to another place) the script labels the scenario "HOW THE STORY OPENED". Without that TJ was back on the shore in the middle of another scene.

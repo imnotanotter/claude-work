@@ -951,12 +951,12 @@
   }
   /* what you've written as happening: no quoted speech, no questions, wishes or old stories */
   var ASKS = "(?:did|should|could|can|wheres?|where's|why|what(?:'?s)?|how(?:'?s)?|maybe|let'?s|(?:i|we|you|u) (?:wanna|want to|gotta|need to|have to|ought to|should|might|think|guess|hope|could|can|will|would)|i'd|i'll|i'?m gonna)\\b";
-  function said(low) {
-    return narration(low.replace(/\[[^\]]*\]|\*/g, ". ")).replace(new RegExp("(?:^|[.!?,\\n]\\s*)(?:(?:so|and|but|ok|okay|hey|then) )?(?:(?:does|do|would|is|are|was|were|has|have|who)\\b|" + ASKS + ")[^.!?,\\n]*"
+  function said(low, asIs) {   /* asIs: with "me and marcy" left as it stands. "later that night" is now, not an old story. */
+    var t = narration(low.replace(/\blater that (?:day|night|evening|afternoon|morning)\b/g, "later").replace(/(^|[.!?\n]\s*)that (?:night|evening|afternoon|morning),? (?=(?:i|we|you|u|it'?s)\b)/g, "$1later ").replace(/\[[^\]]*\]|\*/g, ". ")).replace(new RegExp("(?:^|[.!?,\\n]\\s*)(?:(?:so|and|but|ok|okay|hey|then) )?(?:(?:does|do|would|is|are|was|were|has|have|who)\\b|" + ASKS + ")[^.!?,\\n]*"
       + "|\\b(?:so|and|but|ok|okay|hey|then) " + ASKS + "[^.!?,\\n]*|\\b" + HERE + " (?:just |already )?(?:left|gone|went home)(?: already)?\\?"
       + "|\\b(?:wants?|wanted|needs?|needed|has|have|had|ought|ready|supposed|tries|trying|asks?|asked|tells?|told|begs?|time) (?:[a-z]+ ){0,2}to (?:go|leave|head|get|walk|ride)\\b[^.!?,\\n]*"
-      + "|\\b(?:about (?:how|when|that|the (?:time|day|night)|" + HERE + ")|remember(?:s|ed)?|if|whether|how|that (?:time|day|night)|wish|imagine|dream(?:s|t|ed)?)\\b[^.!?,\\n]*", "g"), " ")
-      .replace(new RegExp("\\b(?:me|i|we|us),? and (?:" + TITLE + HERE + "(?:,? and |, | ))+", "g"), "we ");   /* "me and marcy head home": she's coming along */
+      + "|\\b(?:about (?:how|when|that|the (?:time|day|night)|" + HERE + ")|remember(?:s|ed)?|if|whether|how|that (?:time|day|night)|wish|imagine|dream(?:s|t|ed)?)\\b[^.!?,\\n]*", "g"), " ");
+    return asIs ? t : t.replace(new RegExp("\\b(?:me|i|we|us),? and (?:" + TITLE + HERE + "(?:,? and |, | ))+", "g"), "we ");   /* "me and marcy head home": she's coming along */
   }
   if (newest && others) {
     m = others.split(", "); k = [];
@@ -981,16 +981,21 @@
   }
   /* "on the way home": the others stayed behind, except anyone you name. "she heads home" is only her. */
   wentText = wentText.replace(/\b(?!(?:we|i|you|he|todd|us|me|and|then|both|all|just|finally|already|[a-z]+ly)\b)[a-z']+ (?:(?:walk|head|ride)s|goes|gets|walked|headed|rode|went|got) home\b/g, " ");
-  var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:walk(?:s|ed|ing)?|tak(?:e|es|ing)|took|rid(?:e|es|ing)|rode|see|sees) (?:you|u|him|us|me|todd) (?:back |right )?(?:home|back)\b|\b(?:down|up) the road\b|\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) and (?:me|i)|me and (?:you|u|todd)|todd and (?:me|i))\b(?! (?:guys|fellas|all|three|four|five|[3-9]|being|and)\b)|\b(?:we're|were|we are|finally) alone\b/;
-  if (newest && others && WENT.test(wentText) && !/\b(?:all of us|(?:all|the) (?:three|four)|(?:three|four) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
+  var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:walk(?:s|ed|ing)?|tak(?:e|es|ing)|took|rid(?:e|es|ing)|rode|see|sees) (?:you|u|him|us|me|todd) (?:back |right )?(?:home|back)\b|\b(?:down|up) the road\b/;
+  var ALONE = /\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\bthe (?:two|2) of us (?:just |then |both |finally )?(?:go|walk|sit|head|drive|end up|sneak|slip|step|stand|lie|lay|stay|wander|climb|curl up|share|split|leave|ride|run)\b|\b(?:me and (?:you|u)|(?:you|u) and (?:me|i)) (?:just |then |both |finally )?(?:go|walk|head|drive|end up|sneak|slip|step|wander|split|leave|ride|run)\b(?! (?:in|over|up|back|with|to (?:the|their|our) (?:table|booth|others)))|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) (?:and|n|&) (?:me|i)|me (?:and|n|&) (?:you|u|todd)|todd (?:and|n|&) (?:me|i))\b(?! (?:guys|fellas|all|three|four|five|[3-9]|being|idiots))|\b(?:we're|were|we are|finally) alone\b/;   /* "marcy goes to bed so its just us": nobody else is left either */
+  var just = newest ? said(newest.low, true) : "", rest = newest ? newest.low : "", alone = ALONE.test(just);
+  if (alone) { rest = just.slice(just.search(ALONE)).replace(/\b(?:hears?|heard|miss|text(?:s|ed)?|call(?:s|ed)?)\b[^.!?\n]*/g, " "); }   /* only a name after "just us" counts: "just us n jenna", "its just us. then carl walks up" */
+  if (newest && others && (alone || WENT.test(wentText)) && !/\b(?:all of us|(?:all|the) (?:three|four)|(?:three|four) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
     m = others.split(", "); others = "";
     for (j = 0; j < m.length; j++) {
       t = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a photographer by the church" */
-      who = /^(?:will(?:iam)?|sheriff)\b/.test(t[0]) && namesWill(newest);
+      who = /^(?:will(?:iam)?|sheriff)\b/.test(t[0]) && namesWill(alone ? { low: rest, raw: newest.raw.slice(Math.max(0, newest.raw.search(/\b(?:just|only|us two|two of us|you and me|u and me|alone)\b/i))) } : newest);
       for (k = 0; k < t.length; k++) {
         t[k] = t[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
-        if (t[k].length > 2 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(newest.low)) { who = true; }
+        if (t[k].length > 2 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(rest)) { who = true; }
       }
+      if (!who && calls(m[j]) && !IS_WILL.test(m[j]) && new RegExp("\\b" + calls(m[j]) + "(?:'?s)?\\b").test(rest)) { who = true; }   /* "nik" is Nikolai */
+      if (who && alone && calls(m[j]) && new RegExp("\\b" + calls(m[j]) + "(?:,? and (?!(?:i|me|you|u|we|us)\\b)[a-z]+)*(?:'?s| is| are)? (?:just |both |already |all )?(?:went|gone|going|go|goes|left|out|away|off|somewhere|busy|home|inside|upstairs|stays?|stayed|remains?|(?:back |still )?at)\\b").test(rest)) { who = false; }
       if (who) { others += (others ? ", " : "") + m[j]; }
     }
     if (!/\b(?:will(?:iam)?|adler|sheriff)\b/i.test(others)) { willNear = false; }

@@ -606,7 +606,8 @@
   var GOING = "(?:'?s|'?re| is| are) (?:just |already |finally )?(?:leaving|(?:heading|driving|walking|storming|going|taking) " + OUT + ")\\b(?! (?:tomorrow|soon|later|in|on|next|at|about|early|tonight|when|if|once|after)\\b)";
   var TAKES = "(?:drives?|drove|takes?|took|walks?|walked|gives?|gave|brings?|brought|drags?|dragged|hauls?|hauled|carries|carried|sends?|sent)", HOMEWARD = "(?: a (?:ride|lift))?(?: back)? (?:home|" + THEIRS + ")\\b";
   var TAKEN = new RegExp("\\b(?:i|we) (?:just |then )?" + TAKES + " " + LIST + "(?:" + NAMES + ")" + HOMEWARD);   /* "i drive jenna home": the rest stay behind */
-  function said(low) { return narration(low.replace(/\[[^\]]*\]|\*/g, ". ")).replace(HEARSAY, " ").replace(WITH_ME, "we "); }
+  /* asIs: with "me and jenna" left as it stands. "later that night" is now, not an old story. */
+  function said(low, asIs) { var t = narration(low.replace(/\blater that (?:day|night|evening|afternoon|morning)\b/g, "later").replace(/(^|[.!?\n]\s*)that (?:night|evening|afternoon|morning),? (?=(?:i|we|you|u|it'?s)\b)/g, "$1later ").replace(/\[[^\]]*\]|\*/g, ". ")).replace(HEARSAY, " "); return asIs ? t : t.replace(WITH_ME, "we "); }
   function goesOff(name, low) {
     var t = said(low || newest.low), n = name.toLowerCase(), START = "(?:^|[.!?,;\"\\n]\\s*|\\b(?:and|then|when|while|as|until|after|once|but|so) )";
     var ALSO = "(?:(?:,? and|,) (?:" + NAMES + "))*", US = "(?![^.!?,\"]{0,20} (?:with|behind|beside) (?:me|us|you|u|tj)\\b)", c;
@@ -732,18 +733,24 @@
     var ALONE = /\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\bthe (?:two|2) of us (?:just |then |both |finally )?(?:go|walk|sit|head|drive|end up|sneak|slip|step|stand|lie|lay|stay|wander|climb|curl up|share|split|leave|ride|run)\b|\b(?:me and (?:you|u)|(?:you|u) and (?:me|i)) (?:just |then |both |finally )?(?:go|walk|head|drive|end up|sneak|slip|step|wander|split|leave|ride|run)\b(?! (?:in|over|up|back|with|to (?:the|their|our) (?:table|booth|others)))|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) (?:and|n|&) (?:me|i)|me (?:and|n|&) (?:you|u|tj)|tj (?:and|n|&) (?:me|i))\b(?! (?:guys|all|three|four|five|[3-9]|being|idiots))|\b(?:we're|were|we are|finally) alone\b/;   /* "jenna goes to bed so its just us": nobody else is left either */
     t = newest ? said(newest.low) : "";
     var HOME = t.replace(/\b(?!(?:we|i|you|u|he|syd|leo|tj|us|me|and|then|both|all|just|finally|already|[a-z]+ly)\b)[a-z']+ (?:(?:walk|head|drive|ride)s|goes|gets|walked|headed|drove|rode|went|got) home\b/g, " ");   /* "some girl goes home" is only her */
-    if (newest && others && (ALONE.test(t) || ((!byName || /\bwe (?:[a-z]+ ){0,2}(?:walk|head|drive|go|ride|get|went|drove|rode|got) (?:back )?home\b/.test(t)) && (WENT.test(HOME) || TAKEN.test(t)))) && !/\b(?:all of us|(?:all|the) (?:three|four|five)|(?:three|four|five) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
+    var just = newest ? said(newest.low, true) : "", rest = newest ? newest.low : "", alone = ALONE.test(just);
+    if (alone) { rest = just.slice(just.search(ALONE)).replace(/\b(?:hears?|heard|miss|text(?:s|ed)?|call(?:s|ed)?)\b[^.!?\n]*/g, " "); }   /* only a name after "just us" counts: "just us n jenna", "its just us. then carl walks up" */
+    if (newest && others && (alone || ((!byName || /\bwe (?:[a-z]+ ){0,2}(?:walk|head|drive|go|ride|get|went|drove|rode|got) (?:back )?home\b/.test(t)) && (WENT.test(HOME) || TAKEN.test(t)))) && !/\b(?:all of us|(?:all|the) (?:three|four|five)|(?:three|four|five) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
       m = others.split(", "); others = "";
       for (j = 0; j < m.length; j++) {
         t = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a waitress by the counter" */
         who = false;
         for (k = 0; k < t.length; k++) {
           t[k] = t[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
-          if (t[k].length > 1 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some|of)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(newest.low)) { who = true; }
+          if (t[k].length > 1 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some|of)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(rest)) { who = true; }
         }
+        if (who && alone && new RegExp("\\b" + clean(m[j]) + "(?:,? and (?!(?:i|me|you|u|we|us)\\b)[a-z]+)*(?:'?s| is| are)? (?:just |both |already |all )?(?:went|gone|going|go|goes|left|out|away|off|somewhere|busy|home|inside|upstairs|stays?|stayed|remains?|(?:back |still )?at)\\b").test(rest)) { who = false; }
         if (who) { others += (others ? ", " : "") + m[j]; }
       }
     }
+    /* "later that night i text u", "im home, i call u": by then the others have gone their own way */
+    if (newest && others && /\b(?:i|we|you|u|tj) (?:\w+ ){0,3}(?:text|txt|message|msg|call|ring|facetime|phone)(?:s|ed)? (?:you|u|me|tj)\b/.test(just)
+        && /\b(?:later|(?:that|at) night|midnight|can'?t sleep|(?:in|from|to) (?:my )?bed|(?:from|in|at|to) my (?:room|place|house|apartment)|(?:from|at|back|get|got|i'?m) home)\b/.test(just)) { others = present(newest.low, false).join(", "); }
   }
   /* The model now and then copies its last line instead of the new one. If the names on it are the old ones to the letter, your message
      in between is read again: who it sent off is gone and who it brought in is there, unless the reply has them doing something else. */
