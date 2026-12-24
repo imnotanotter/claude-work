@@ -33,6 +33,7 @@ Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_
 - Commands can be written loosely: `[shorter]`, `[long replies]`, `[hysteria 4]`, `[no hum]`, `[we're dating]`, `[short, hum 2]`.
 - When they text or call, the script notes that they aren't in the same place, until somebody turns up.
 - The last four lorebook entries aren't lore: `LENGTH: short`, `LENGTH: long`, `COMMANDS: the list` and `REPLY: where the orders are` (always on, keep it last). Lorebook text sits next to the newest message, so the model obeys it better than the script. Keep the list in `COMMANDS` the same as the one in the script.
+- `REPLY` also makes the replies take turns: one opens with speech, the next with an action or a sound. Without that he opened up to 12 replies in a row the same way.
 - `Sam Ayers` and `Sam Ayers, the truth` are two entries on purpose. The truth loads only when the name comes up along with a real discovery; in one entry the model leaked it.
 - `{{user}}` isn't filled in inside lorebook text.
 - Whatever is stated as a fact in the always-on notes gets recited ("thirty miles" turned up all the time), so keep numbers and colorful details out of them.
