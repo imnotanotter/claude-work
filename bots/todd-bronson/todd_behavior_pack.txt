@@ -26,7 +26,7 @@
 
    THE HIDDEN LINE
      A script can't save anything, so every reply starts with a line like
-       [](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.")
+       [ ](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.")
      Janitor doesn't show it. It carries the day, the time, who else is in
      the scene and your commands from one reply to the next. You only see it
      when you edit a message. If the day or the people are wrong, fix them
@@ -514,11 +514,11 @@
     return found;
   }
 
-  /* ---- the hidden line: [](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.") ----
+  /* ---- the hidden line: [ ](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.") ----
      Older chats have it at the end of a reply instead, as [//]: # (...) */
-  function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*|\[(?:\/\/)?\]\(\s*#?\s*(?:"[^"\n]*"?|[^"()\n]*)\s*\)?/g, " "); }
+  function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*|\[ *(?:\/\/)? *\]\(\s*#?\s*(?:"[^"\n]*"?|[^"()\n]*)\s*\)?/g, " "); }
   function readMark(s) {
-    var re = /\[(?:\/\/)?\](?::\s*|\(\s*)#?\s*(?:\(([^()\n]*)\)|"([^"\n]*)"|([^"()\n]*)\))/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
+    var re = /\[ *(?:\/\/)? *\](?::\s*|\(\s*)#?\s*(?:\(([^()\n]*)\)|"([^"\n]*)"|([^"()\n]*)\))/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
     while (hit) { line = hit[1] || hit[2] || hit[3] || line; hit = re.exec(s); }   /* the last one counts */
     if (!line) { return null; }
     line = line.replace(/\b(mrs?|ms|dr|st)\.(?=\s)/gi, "$1");
@@ -937,7 +937,7 @@
   function hiddenLine() {
     var where = "Day N, Weekday evening";   /* a pattern to fill in, when the time isn't known */
     if (clock) { where = "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part]; }
-    return "[](# \"" + where + ". Others besides {{user}}: " + (others || "none") + ". Commands: " + heldText() + ".\")";
+    return "[ ](# \"" + where + ". Others besides {{user}}: " + (others || "none") + ". Commands: " + heldText() + ".\")";
   }
   function twoParts(second) {
     return "\nEVERY REPLY HAS TWO PARTS:\n1) This bookkeeping line, " + (clock ? "copied exactly," : "with the story's real day and time filled in,") + " as the very first thing. It's required, " + (clock ? "it's already up to date, " : "") + "and {{user}} never sees it." + fresh + "\n" + hiddenLine()
