@@ -1,6 +1,6 @@
 /* =====================================================================
    SYD BRONSON: BEHAVIOR PACK
-   Echo AU, the reunion week, summer 2015
+   Echo AU, the reunion week, spring break 2015
 
    One Janitor AI script (type: Advanced). Paste the whole file into it,
    then set Configure > Behavior > Message Depth to 10.
@@ -79,8 +79,8 @@
     "Morning light and heat build across Echo; businesses and residents begin their day.",
     "Midday glare and flat shadows settle over Echo; the town moves more slowly in the heat.",
     "Afternoon heat presses down; dust, long shadows and watchful silences shape the town.",
-    "Evening light turns orange and the heat lets go a little (it's summer, still warm); residents make their own plans.",
-    "Night settles over Echo; the desert cools (it's summer: mild, T-shirt weather, never cold), lights stand out, and people become more guarded."
+    "Evening light turns orange and the air begins to cool; residents make their own plans.",
+    "Night settles over Echo; the desert cools, lights stand out, and people become more guarded."
   ];
 
   /* ------------------------------------------------------------------
@@ -311,7 +311,7 @@
   var LIGHT = /\b(?:laugh(?:s|ed|ing)?|cackl(?:e|es|ing)|grin(?:s|ned|ning)?|snort(?:s|ed|ing)?|smirk(?:s|ing)?|jok(?:e|es|ing)|bet you|race you)\b/;
 
   /* the regulars: when you write one of them into a scene, the hidden line picks them up */
-  var CAST = ["Flynn", "Leo", "Chase", "Carl", "Jenna", "TJ", "Janice", "Duke", "Kudzu"];
+  var CAST = ["Flynn", "Leo", "Chase", "Carl", "Jenna", "TJ", "Janice", "Duke", "Kudzu", "Julian", "Heather"];
 
   /* ------------------------------------------------------------------
      7. NOTES FOR COMMANDS
@@ -349,7 +349,13 @@
       .replace(/[\u201C\u201D]/g, "\"")
       .replace(/\u2026/g, "...")
       .replace(/[*_]+/g, " ")
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/\bsydney\b/g, "syd").replace(/\btoby\b/g, "tj");
+  }
+  /* "jenna n leo r sittin w me": the short forms written out */
+  function plain(low) {
+    return low.replace(/(^|\s)(?:n|&|nd)(?=\s)/g, "$1and").replace(/(^|\s)w\/o(?=\s)/g, "$1without").replace(/(^|\s)w\/?(?=\s)/g, "$1with").replace(/(^|\s)r(?=\s)/g, "$1are")
+      .replace(/\b(sitt|stand|wait|com|leav|go|head|lean|sleep|walk|driv|drink|smok|watch|talk|lay|ly|hang|play|runn|eat|laugh|hold|stay|cook|hid|knock|tak|argu|fight|yell|wak|tell|say)in'?(?![\w'])/g, "$1ing");
   }
   /* what the narrator says, with quoted speech taken out */
   function narration(low) { return low.replace(/"[^"]{0,800}"/g, " "); }
@@ -383,7 +389,7 @@
   }
   /* "skip to thursday", "timeskip, friday night": as good as in brackets */
   function skips(low) {
-    var hit = /(?:^|[.!?,\n]\s*|\b(?:ok|okay|so|then|and|now) )(?:(?:time ?skip|fast[ -]?forward)(?:s|ed|ing)?(?: ahead)?(?: (?:to|until|till))?|(?:skip|jump|cut|flash)(?:s|ping|ing|ting)?(?: (?:ahead|forward))? (?:to|until|till))[\s:,-]+([^.!?\n"]{2,40})/.exec(narration(low).replace(/\[[^\]]*\]/g, " ")), s;
+    var hit = /(?:^|[.!?,\n]\s*|\b(?:ok|okay|so|then|and|now|just|let'?s|can we|could we|pls|please) )(?:(?:time ?skip|fast[ -]?forward)(?:s|ed|ing)?(?: ahead)?(?: (?:to|until|till))?|(?:skip|jump|cut|flash)(?:s|ping|ing|ting)?(?: (?:ahead|forward))? (?:to|until|till))[\s:,-]+([^.!?\n"]{2,40})/.exec(narration(low).replace(/\[[^\]]*\]/g, " ")), s;
     if (!hit) { return []; }
     s = fullDays(trim(hit[1]));
     return dayIn(s) >= 0 || daysOn(s) || partIn(hours(s)) >= 0 ? [s] : [];
@@ -422,7 +428,7 @@
     var re = /\[ *(?:\/\/)? *\](?::\s*|\(\s*)#?\s*(?:\(([^()\n]*)\)|"([^"\n]*)"|([^"()\n]*)\))/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
     while (hit) { line = hit[1] || hit[2] || hit[3] || line; hit = re.exec(s); }   /* the last one counts */
     if (!line) { return null; }
-    line = line.replace(/\b(mrs?|ms|dr|st)\.(?=\s)/gi, "$1");
+    line = line.replace(/\b(mrs?|ms|dr|st)\.(?=\s)/gi, "$1").replace(/\bsydney\b/gi, "Syd");
     low = clean(line); when = low.split(/\bothers?\b|\bcommands?\s*:/)[0];
     out = { n: -1, day: dayIn(when), part: partIn(hours(when)), late: hours(when) !== when, others: "", set: null };
     num = /\bday (\d{1,4})\b/.exec(when);
@@ -447,7 +453,7 @@
 
   /* ---- read the chat ---- */
   var log = [], raw = chat.last_messages || chat.lastMessages || [], i, j, k, m, t, who;
-  function entry(text, who) { return { low: clean(noMark(text)), raw: noMark(text), text: text, who: who, mark: null, meta: false }; }
+  function entry(text, who) { return { low: plain(clean(noMark(text))), raw: noMark(text), text: text, who: who, mark: null, meta: false }; }
   for (i = 0; i < raw.length; i++) {
     m = raw[i]; t = ""; who = "";
     if (typeof m === "string") { t = m; }
@@ -460,7 +466,7 @@
   }
   var lastText = str(chat.last_message) || str(chat.lastMessage);
   if (lastText) {
-    var lastLow = clean(noMark(lastText));
+    var lastLow = plain(clean(noMark(lastText)));
     if (log.length > 1 && log[0].low === lastLow) { log.reverse(); }   /* Janitor lists the newest first */
     if (!log.length || log[log.length - 1].low !== lastLow) { log.push(entry(lastText, "user")); }
   }
@@ -770,22 +776,33 @@
   remember("size"); remember("hum"); rememberClose();
   var size = held.size, humSet = held.hum;
 
-  /* ---- how close are they ---- */
-  var all = "", mineAll = "", hits;
-  for (i = stageAt; i < log.length; i++) { if (!log[i].meta) { all += "\n" + log[i].low; if (log[i].who === "user") { mineAll += "\n" + log[i].low; } } }
-  function tally(text, re) { hits = text.match(re); if (hits) { return hits.length; } return 0; }
-  var stage = held.stage;
-  if (stage !== 2) {   /* [friends] means friends, whatever the prose says */
-    var loves = tally(all, /\bi love (?:you|u)\b(?! ?,? (?:man|dude|bro|buddy)\b)|\blove (?:you|u) too\b(?! ?,? (?:man|dude|bro|buddy)\b)/g);
-    var kisses = tally(all, /\bkiss(?:es|ed|ing)?\b/g);
-    var lovemaking = /\b(?:make|made|making) love\b/.test(all);
-    var found = 2;   /* close friends from the first message */
-    if (couple === 4 || loves >= 2) { found = 4; }
-    else if (couple === 3 || loves === 1 || lovemaking || kisses >= 3) { found = 3; }
-    if (found > stage) { stage = found; }
-    /* what they've plainly become stays that way once it scrolls out of view */
-    if (loves >= 2 && /\blove (?:you|u)\b/.test(mineAll)) { held.stage = 4; }
-    else if (held.stage < 3 && (lovemaking || /\bkiss(?:es|ed|ing)? (?:you|u|him|syd|his|your|ur)\b/.test(narration(mineAll)))) { held.stage = 3; }
+  /* ---- how close are they ----
+     Your commands say so. Without one, what the hidden line keeps moves on by itself: a real kiss that the other
+     one doesn't pull away from makes it "dating", and "i love you" from each of you after that "together".
+     The reply to the kiss can feel it already. */
+  var LOVE = /\blove (?:you|u)\b(?! ?,? (?:man|dude|bro|buddy|guys|all|both)\b)/;
+  var PULLS_AWAY = /\b(?:pulls?|leans?|steps?|scoots?|jerks?|draws?|ducks?|turns?|pushes|push|shoves?|backs?) (?:(?:you|u|him|me|his (?:face|head|muzzle)|my (?:face|head)|[a-z]+) )?away\b|\b(?:jerks?|scoots?|shoves?|pushes) (?:(?:you|u|him|me|[a-z]+) )?back\b|\b(?:i|we) (?:can'?t|shouldn'?t)(?=[.,!?"]| (?:do|be|not|just|go|let)\b| zach\b)|\b(?:we'?re|i'?m) not (?:doing|like|ready|into)\b|\bnot (?:happening|yet|ready)\b|"(?:no|nope|stop|don'?t)(?: it)?[.!]|"(?:stop|don'?t)(?: it)?,/;
+  var ONLY_WISH = /\b(?:wann?a|want(?:s|ed)? to|could|would|should|might|gonna|going to|almost|about to|try(?:ing)? to|tries to|can i|let me|lemme|dare (?:you|u) to|i'd|i'll|think(?:ing)? (?:about|of)|never|don'?t|didn'?t|(?:do|does|did|if) (?:i|you|u|he|we)) (?:\w+ )?kiss(?:es|ed|ing)? (?:him|you|u|me|syd)\b/g;
+  var PECK = /\bkiss(?:es|ed|ing)?(?: (?:him|you|u|his|your|ur|the|on|to|against|top|back|side|tip|corner|of|both|syd))* (?:cheek|forehead|nose|hand|paw|head|ear|temple|knuckle|brow|snout|hair|fur|shoulder|wrist)s?\b/g;   /* a peck on the cheek isn't dating */
+  var YOU_KISS = /\bkiss(?:es|ed|ing)? (?:him|you|u|his|your|ur|back|(?:syd)(?:'?s)?)\b|\bwe(?:'?re| are)? (?:\w+ )?kiss(?:ing)?\b/;
+  var KISSES_BACK = /\bkiss(?:es|ed|ing) (?:[a-z']+ )?back\b|\b(?:returns?|returned|deepens?|deepened|answers?|answered|meets?|met|(?:melt|lean|sink|press)(?:s|es|ed)? into) (?:the|your|his|that) kiss\b|(?:^|[.!?,;\n]\s*|\b(?:and|then|he|syd) )(?:just |[a-z]+ly )?kiss(?:es|ed) (?!the\b|his teeth\b)[a-z]+\b/;   /* "the spot where you kissed him" isn't him kissing back */
+  var stage = 2;
+  if (held.stage !== 2) {   /* [friends] means friends, whatever the prose says */
+    var kissed = false, welcome = false, whose = "", youLove = false, heLoves = false, declared = false, lovemaking = false;
+    for (i = stageAt; i < log.length; i++) {
+      t = log[i].meta ? "" : narration(log[i].low);
+      if (!t) { continue; }
+      if (/\b(?:make|makes|made|making) love\b/.test(t)) { lovemaking = true; }
+      if (/\b(?:i love (?:you|u)|love (?:you|u) too)\b(?! ?,? (?:man|dude|bro|buddy|guys|all|both)\b)/.test(log[i].low)) { declared = true; }
+      if (LOVE.test(log[i].low)) { if (log[i].who === "user") { youLove = true; } else { heLoves = true; } }
+      k = (log[i].who === "user" ? YOU_KISS : KISSES_BACK).test(t.replace(PECK, " ").replace(ONLY_WISH, " "));
+      if (whose && whose !== log[i].who && (k || !PULLS_AWAY.test(log[i].low))) { welcome = true; }   /* "Do it again," he says */
+      whose = k ? log[i].who : "";
+      if (k) { kissed = true; }
+    }
+    if (Math.max(held.stage, couple) < 3 && (welcome || lovemaking)) { held.stage = 3; }
+    if (Math.max(held.stage, couple) === 3 && youLove && heLoves) { held.stage = 4; }
+    stage = Math.max(held.stage, couple, kissed || declared ? 3 : 2);
   }
 
   var near = recent(4).join("\n");
@@ -807,22 +824,65 @@
   for (i = log.length - 1; i >= 0 && !lastBot; i--) { if (log[i].who === "bot" && (log[i].mark || !log[i].meta)) { lastBot = log[i]; } }
   /* "leo grabs his keys and leaves", "jenna hugs tj and heads out" (that's jenna, not tj), "jenna leaves w tj" (both) */
   var NAMES = CAST.join("|").toLowerCase(), LIST = "(?:(?:" + NAMES + ")(?:,? (?:and|n|&) |, ))*";
+  var MEN = /^(?:flynn|chase|carl|tj|syd|leo|duke|kudzu|micha|clint|brian|jeremy|julian|daxton)$/i;
+  /* questions, wishes and old stories: "should we go home", "jenna wants to leave", "about how leo left once" */
+  var ASKS = "(?:did|should|could|can|wheres?|where's|why|what(?:'?s)?|how(?:'?s)?|maybe|let'?s|(?:i|we|you|u) (?:wanna|want to|gotta|need to|have to|should|might|think|guess|hope|could|can|will|would)|i'd|i'll|i'?m gonna)\\b";
+  var HEARSAY = new RegExp("(?:^|[.!?,\\n]\\s*)(?:(?:so|and|but|ok|okay|hey|yo|then) )?(?:(?:does|do|will|would|is|are|was|were|has|have|who)\\b|" + ASKS + ")[^.!?,\\n]*"
+    + "|\\b(?:so|and|but|ok|okay|hey|yo|then) " + ASKS + "[^.!?,\\n]*"
+    + "|\\b(?:" + NAMES + ") (?:just |already )?(?:left|gone|took off|went home)(?: already)?\\?"
+    + "|\\b(?:wants?|wanted|needs?|needed|has|have|had|ready|supposed|tries|trying|asks?|asked|tells?|told|begs?|time) (?:[a-z]+ ){0,2}to (?:go|leave|head|get|walk|drive)\\b[^.!?,\\n]*"
+    + "|\\b(?:about (?:how|when|that|the (?:time|day|night)|(?:" + NAMES + "))|remember(?:s|ed)?|if|whether|how|that (?:time|day|night)|wish|imagine|dream(?:s|t|ed)?)\\b[^.!?,\\n]*", "g");
+  var WITH_ME = new RegExp("\\b(?:me|i|we|us),? (?:and|n|&) (?:(?:" + NAMES + ")(?:,? (?:and|n|&) |, | ))+", "g");   /* "me and jenna leave": she's coming along */
+  var NOT_IT = "(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\\b))";   /* "leaves his jacket" isn't leaving */
+  var THEIRS = "to (?:bed|sleep|(?:his|her|their) (?:own )?(?:rooms?|places?|houses?|apartment|parents|folks))";
+  var OUT = "(?:out(?! of (?:[a-z]+ ){0,2}(?:shower|truck|car|cab|van|bathroom|bath|kitchen|bedroom|back|trees|woods|bushes|water|lake|bed)\\b)|outside|off(?! (?:on|at|about)\\b)|home|away|inside|upstairs|" + THEIRS + ")";   /* "steps out of his truck" is turning up */
+  var GOES = "(?:leaves?" + NOT_IT + "|left" + NOT_IT + "|(?:takes?|took) off(?! (?:his|her|their|the|an?|my|your|ur|it|one|some|both)\\b)"
+    + "|(?:bails?|bailed|dips?|dipped|splits?)(?= *(?:$|[.,!?;\\n]|(?:and|early|on us|too|for)\\b))|(?:peels?|peeled|speeds?|sped) (?:out|off|away)"
+    + "|(?:heads?|goes|go|walks?|storms?|stomps?|runs?|slips?|steps?|drives?|went|headed|walked|stepped|drove)(?: (?:back|up|on|over|right|straight))? " + OUT
+    + "|(?:heads?|headed|goes|went)(?: back)? in(?= *(?:$|[.,!?;\\n]|(?:and|for the night|to sleep)\\b))"   /* jenna heads in */
+    + "|(?:is|are) gone(?! (?:all |so |very |really |dead |completely )?(?:quiet|pale|still|white|silent|red|stiff|soft|cold|blank|weird|crazy|nuts)\\b))\\b";
+  var GOING = "(?:'?s|'?re| is| are) (?:just |already |finally )?(?:leaving|(?:heading|driving|walking|storming|going|taking) " + OUT + ")\\b(?! (?:tomorrow|soon|later|in|on|next|at|about|early|tonight|when|if|once|after)\\b)";
+  var TAKES = "(?:drives?|drove|takes?|took|walks?|walked|gives?|gave|brings?|brought|drags?|dragged|hauls?|hauled|carries|carried|sends?|sent)", HOMEWARD = "(?: a (?:ride|lift))?(?: back)? (?:home|" + THEIRS + ")\\b";
+  var TAKEN = new RegExp("\\b(?:i|we) (?:just |then )?" + TAKES + " " + LIST + "(?:" + NAMES + ")" + HOMEWARD);   /* "i drive jenna home": the rest stay behind */
+  function storyOf(low, asIs) { var t = narration(low.replace(/\blater that (?:day|night|evening|afternoon|morning)\b/g, "later").replace(/(^|[.!?\n]\s*)that (?:night|evening|afternoon|morning),? (?=(?:i|we|you|u|it'?s)\b)/g, "$1later ").replace(/\[[^\]]*\]|\*/g, ". ")).replace(HEARSAY, " "); return asIs ? t : t.replace(WITH_ME, "we "); }
   function goesOff(name, low) {
-    var t = narration((low || newest.low).replace(/\[[^\]]*\]/g, " "));
-    if (new RegExp("\\b(?!" + name.toLowerCase() + "\\b)(?:" + NAMES + ") (?:[^.!?\"]{0,40} )?(?:leaves?(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\\b))|left|takes? off|(?:heads?|goes|walks?|storms?|runs?|drives?) (?:out|outside|off|home|away))(?: [a-z]+){0,4} (?:with|w\\/?) " + LIST + name.toLowerCase() + "\\b(?!'s)").test(t)) { return true; }
-    return new RegExp("(?:^|[.!?,;\"\\n]\\s*|\\b(?:and|then|when|while|as|until|after|once|but|so) )" + name.toLowerCase() + "\\b(?:(?:,? (?:and|n|&)|,) (?:" + NAMES + "))*(?:[^.!?\"]{0,60}(?:,| and| then))? (?:just |finally |already )?(?:leaves?(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\\b))|left(?! (?:his|her|their|the|an?|my|your|it|him|them|me|us)\\b)|takes? off|(?:heads?|goes|go|walks?|storms?|runs?|drives?) (?:out|outside|off|home|away|inside|upstairs|to (?:bed|sleep))|(?:is|are) gone)\\b").test(t);
+    var t = storyOf(low || newest.low), n = name.toLowerCase(), START = "(?:^|[.!?,;\"\\n]\\s*|\\b(?:and|then|when|while|as|until|after|once|but|so) )";
+    var ALSO = "(?:(?:,? and|,) (?:" + NAMES + "))*", US = "(?![^.!?,\"]{0,20} (?:with|behind|beside) (?:me|us|you|u|syd)\\b)", c;
+    var ways = [
+      START + n + "\\b" + ALSO + "(?:[^.!?\"]{0,60}(?:,| and| then))? (?:just |finally |already |both )?" + GOES + US,   /* carl says he's tired and heads home */
+      START + n + GOING + US,   /* carl's heading home */
+      "\\b" + n + "(?:'?s| is)? (?:not|isn'?t|ain'?t) (?:here|there|around|with us|coming)\\b",   /* carl's not here */
+      "\\b(?!" + n + "\\b)(?:" + NAMES + ") (?:[^.!?\"]{0,40} )?" + GOES + "(?: [a-z]+){0,4} with " + LIST + n + "\\b(?!'s)",   /* jenna leaves with carl */
+      "\\b(?:" + NAMES + ") " + TAKES + " " + LIST + n + HOMEWARD,   /* jenna drives carl home */
+      START + n + " " + TAKES + " (?:" + LIST + "(?:" + NAMES + ")|him|her|them)" + HOMEWARD,   /* and she's gone too */
+      "\\b(?:" + NAMES + ") follows? " + n + " " + OUT, START + n + " follows? (?:" + NAMES + "|him|her|them) " + OUT,   /* jenna follows carl out */
+      "\\b" + n + "\\b(?:(?!\\b(?:" + NAMES + ")\\b)[^.!?\"]){0,50}(?:,| and| then) " + (MEN.test(name) ? "he" : "she") + " (?:just |finally |already )?" + GOES + US,   /* i tell carl goodnight and he leaves */
+      "\\b(?:i|we|you|u)\\b(?:[^.!?\"]{0,60} )?(?:leave|left|drive|drove|(?:go|went|head|headed|walk|walked|sneak|snuck|slip|slipped|run|ran|ride|rode|take|took)(?: back)? " + OUT + ")\\b[^.!?\"]{0,40} without (?:even )?(?:(?:waking|telling|waiting for|asking|bothering)(?: up)? )?" + LIST + n + "\\b(?!'s)",   /* we drive off without waking leo */
+      "\\b(?:i|we|you|u) (?:just )?(?:leave|left|ditch) " + LIST + n + ALSO + "(?: (?:there|behind|to it|at|with|alone|sleeping|in|on|by|outside|inside)\\b| ?(?:[.,!?;\\n]|$))"];   /* we leave carl at the table */
+    for (c = 0; c < ways.length; c++) { if (new RegExp(ways[c]).test(t)) { return true; } }
+    return false;
   }
+  /* "i drive us back to the motel", "we r at the diner now": the scene goes somewhere. "jenna goes up to her room" doesn't move it. */
+  var DEST = "(?:(?:to|at|into|in|inside|onto|on|outside|by|up) (?:(?:the|my|your|ur|his|her|their|our|a|an|this|that|[a-z]+'?s) )?(?:[a-z]+ )?(?:motel|rooms?|diner|lake|shore|beach|dock|pier|truck|car|van|garage|shop|station|store|market|bar|gym|house|place|apartment|trailer|town|payton|church|mines?|tunnels?|desert|trail|cliffs?|roof|porch|lot|street|road|highway|park|playground|school|library|hall|cemetery|river|creek|tracks|field|woods|trees|camp|campsite|table|booth|pool|bathroom|kitchen|hospital|clinic|office)|(?:back )?home)\\b";
+  var TRAVELS = new RegExp("(?:\\b(?:i|we)|(?:^|[.!?,;:\\n]\\s*|\\b(?:and|then|when|so|but|ok|okay|after|once|while|as) )(?:you|u|(?:me|you|u) and (?:me|i|you|u|" + NAMES + ")))\\b(?:(?!\\b(?:" + NAMES + "|he|she|they|her|watch|see|hear|tell|ask)\\b)[^.!?\\n]){0,60}? "
+      + "(?:drive|drove|walk|walked|take|took|bring|brought|lead|led|drag|dragged|carry|carried|head|headed|go|went|ride|rode|get|got|pull|pulled|roll|rolled|sneak|snuck|hike|hiked|make|made|arrive|arrived|park|parked|swing|swung|follow|followed|come|came|run|ran|end|ended|show|showed|stop|stopped|step|stepped|slip|slipped|climb|climbed)\\b(?: [a-z']+){0,6}? " + DEST
+    + "|\\b(?:" + NAMES + "|he|she) (?:drives?|drove|takes?|took|walks?|walked|brings?|brought|leads?|led|drags?|dragged|carries|carried|pulls?|pulled) (?:us|me|you|u|all of us|every(?:body|one))\\b(?: [a-z']+){0,5}? " + DEST   /* leo drives us home */
+    + "|\\b(?:we|i)(?: am| are|'re|'m|re|m) (?:[a-z]+ ){0,3}?" + DEST);   /* we're squeezed in a booth */
+  function travels(low) { return TRAVELS.test(storyOf(low)) && !/\b(?:alone|by myself|on my own|without (?:you|u|him|syd))\b/.test(low); }
   /* "carl and jenna slide into our booth", "tj asks": you've put them in the scene */
-  var ACTS = "(?:walks?|comes?|slides?|sits?|steps?|runs?|leans?|stands?|drops?|barges?|bursts?|storms?|climbs?|crawls?|wanders?|pulls?) (?:in|into|up|over|out|down|back|by|next|across|beside|between|on|onto|against|there|through|closer|with|to)\\b|shows? up|joins? |knocks?\\b|opens? the|(?:nods?|laughs?|grins?|shrugs?|sighs?|snorts?|groans?|waves?|stares?|glares?|looks? (?:at|up|over|down|away|like)|turns? (?:around|to)|hands? (?:me|you|u|us)|grabs?|throws?|drops?|puts?|brings?|sets?|pours?|slaps?|smacks?|kicks?|pokes?|nudges?|pats?|offers?|smiles?|winks?|rolls? (?:his|her) eyes|gives? (?:me|you|u|us)|elbows?|hugs?|shoves?|punches?)\\b|(?:'s |s | is | are | r )(?:sitting|standing|leaning|waiting|here\\b|already|at the (?:door|table|counter|window)|in the (?:doorway|kitchen|room))";
+  var ACTS = "(?:walks?|comes?|slides?|sits?|steps?|runs?|leans?|stands?|drops?|barges?|bursts?|storms?|climbs?|crawls?|wanders?|pulls?|gets?|hops?|jumps?|piles?|squeezes?|heads? (?:over|back)|walks? (?:right|back)|scoots?) (?:in|into|up|over|out|down|back|by|next|across|beside|between|on|onto|against|there|through|closer|with|to)\\b|shows? up|joins? |knocks?\\b|opens? the|(?:nods?|laughs?|grins?|shrugs?|sighs?|snorts?|groans?|waves?|stares?|glares?|looks? (?:at|up|over|down|away|like)|turns? (?:around|to)|hands? (?:me|you|u|us)|grabs?|throws?|drops?|puts?|brings?|sets?|pours?|slaps?|smacks?|kicks?|pokes?|nudges?|pats?|offers?|smiles?|winks?|rolls? (?:his|her) eyes|gives? (?:me|you|u|us)|elbows?|hugs?|shoves?|punches?)\\b|(?:'s |s | is | are | r )(?:sitting|standing|leaning|waiting|here\\b|already|back(?: (?:with|from|again|now)\\b| ?(?:[.,!?\\n]|$))|at the (?:door|table|counter|window)|in the (?:doorway|kitchen|room))";
   var SPEAKS = "(?:says|asks|goes|yells|mutters|whispers|shouts)";
   function present(low, fresh) {   /* fresh: the first line of a new scene, where "chase has papers everywhere" means he's there too */
     var s = low.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]{0,800}"/g, " \"\" ").replace(/ {2,}/g, " "), out = [], c, w;
+    s = s.replace(new RegExp("\\b(" + NAMES + ")('?s (?:place|house|room|garage|trailer|shop|truck|car|porch|kitchen|basement|couch|apartment|yard)[,.]? (?:and |where |with )?)(him|he|her|she)(?= (?:and|is|has)\\b|'?s\\b)", "g"),
+      function (all, n, mid, one) { return MEN.test(n) === /^h(?:im|e)$/.test(one) ? n + mid + n : all; });   /* "carls place, him and jenna are arguing": him is carl */
     var seen = s.replace(/\b(?:says?|said|hears?|heard|thinks?|thought|tells|told|texts?|texted|dreams?|dreamt|dreamed|remember|imagine|that|if|whether|about|like)\b[^.!?,\n]*/g, " ");   /* "jenna says flynn and leo are fighting" doesn't put those two here */
     for (c = 0; c < CAST.length; c++) {
       w = "\\b" + CAST[c].toLowerCase();
-      if (new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?: ?(?:" + ACTS + ")| " + SPEAKS + "(?: (?:to )?(?:nobody|me|you|u|us|him|syd|everybody))?,? \"\"| (?:asks|says) if\\b" + (fresh ? "| (?:has|is|are|r|keeps?)\\b(?! (?:gone|out|home|away|not|missing|coming|at (?:home|work)))" : "") + ")").test(s) ||
+      if (new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?: ?(?:" + ACTS + ")| " + SPEAKS + "(?: (?:to )?(?:nobody|me|you|u|us|him|syd|everybody))?,? \"\"| (?:asks|says) if\\b|(?:'?s| is| are)? (?:right |already |still )?(?:across from|next to|beside|behind|between|opposite) (?:us|me|you|u|him|them)\\b" + (fresh ? "| (?:at|in|on|by|outside) (?:the|my|your|ur|a|his|her)\\b| (?:has|is|are|r|keeps?)\\b(?! (?:gone|out|home|away|not|missing|coming|at (?:home|work)))" : "") + ")").test(s) ||
           new RegExp("\"\",? " + CAST[c].toLowerCase() + " " + SPEAKS + "\\b").test(s) ||
-          new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?:'s|s| is| are| r) (?:still |already |both |all |just )?(?:arguing|fighting|bickering|laughing|yelling|crying|singing|dancing|talking|whispering|playing|watching|eating|drinking|smoking|cooking|sleeping|asleep|passed out|lying|laying|crouched|perched|hunched|staring|glaring|grinning|holding|fixing|helping|pacing)\\b").test(seen)) { out.push(CAST[c]); }
+          new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?:'s|s| is| are| r) (?:still |already |both |all |just )?(?:arguing|fighting|bickering|laughing|yelling|crying|singing|dancing|talking|whispering|playing|watching|eating|drinking|smoking|cooking|sleeping|asleep|passed out|sitting|standing|leaning|waiting|hanging|lying|laying|crouched|perched|hunched|staring|glaring|grinning|holding|fixing|helping|pacing)\\b").test(seen) ||
+          new RegExp("\\b(?:i|we) (?:just |finally |then |both )?(?:(?:find|found|meet|met|pick up|picked up|run into|ran into|bump into|catch|join|joined) " + LIST + CAST[c].toLowerCase() + "\\b(?!'s)(?! (?:tomorrow|later|tonight|at \\d))|(?:see|saw|spot|spotted|notice) " + LIST + CAST[c].toLowerCase() + " (?:at|in|outside|on|by|sitting|standing|waiting|leaning|through|across|over|there)\\b|(?:wave|waved|flag|call|yell|drag|motion) " + LIST + CAST[c].toLowerCase() + " (?:for |to come )?(?:over|in|inside|up)\\b)").test(seen)) { out.push(CAST[c]); }
     }
     if (/\b(?:every(?:body|one)|the (?:whole |entire )?(?:group|gang|crew))(?:'?s| is| are)? (?:all )?(?:here|there|already|shows? up|showed up|came|comes)\b/.test(s)) {
       for (c = 0; c < 6; c++) { if (!has(out, CAST[c]) && !new RegExp("\\b(?:except|but|minus|without|besides|no|not)(?: for)? " + CAST[c].toLowerCase() + "\\b").test(s)) { out.push(CAST[c]); } }   /* the first six are the group */
@@ -841,7 +901,7 @@
         hit = new RegExp("\\b(?:" + NAMES + ") (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) " + n + " (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
               new RegExp("\\b" + n + " (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) (?:" + NAMES + ") (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
               new RegExp("\\b(?:i|we)(?:'?m|'?re| am| are| r)? (?:just |finally |then |both )?(?:walk|come|show up|roll up|pull up|turn up|sit|slide|stand|wait|step|climb|hop|barge|burst|stumble|stop by|swing by|ride)(?:s|ing|ting)?\\b[^,\"]{0,30} (?:with|w\\/?) " + LIST + n + "\\b(?!'s)").test(p) ||
-              new RegExp("\\bme (?:and|n|&) " + LIST + n + " (?:are|r|walk|come|show|roll|pull|sit|slide|stand|wait|step|climb|barge|knock|drive)\\b").test(p) ||
+              new RegExp("\\bme (?:and|n|&) " + LIST + n + " (?:are|r|walk|come|show|roll|pull|sit|slide|stand|wait|step|climb|barge|knock|drive|pick|swing|stop|get|go|head|meet|find)\\b").test(p) ||
               new RegExp("\\bi (?:bring|brought|drag|dragged|got|have) " + LIST + n + " (?:with me|w\\/? me|along|in|over|inside)\\b").test(p);
         if (!hit && out.length) {
           hit = new RegExp("\\b" + n + "(?:'?s| is)? (?:right |just |close )?(?:behind|after|with|beside|next to) (?:him|her|them)\\b").test(p);
@@ -861,7 +921,92 @@
     for (c = 0; c < came.length; c++) { if (!has(was, came[c])) { was.push(came[c]); } }
     for (c = 0; c < was.length; c++) { if (!/^[\w']+$/.test(was[c]) || !goesOff(was[c], low)) { others += (others ? ", " : "") + was[c]; } }
   }
-  if (lastBot && lastBot.mark && !lastBot.mark.lost) { others = lastBot.mark.others; }
+  /* who is there after a message of yours: the names in "others", without the ones it sends off, with the ones it brings in */
+  function whoIsHere(newest, jumped) {
+    /* "when she's gone", "jenna heads home": that one has left */
+    var LEFT = /\b(when |once |after |as soon as |now |now that |until |till? )?(?:(?:the|your|ur|my) )?([a-z]{2,}?)(?:'?s|'?re|'?ve| is| are| has| have| both| all)? (?:gone(?! (?:all |so |very |really |dead |completely )?(?:quiet|pale|still|white|silent|red|stiff|soft|cold|blank|weird|crazy|nuts)\b)|leaves?(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\b))|left(?! (?:his|her|their|the|an?|my|your|it|him|them|me|us|hand|paw|eye|ear|arm|leg|foot|side|shoulder|cheek)\b)|(?:goes|go|heads?|walks?|drives?|runs?|storms?|steps?) (?:out|off(?! (?:on|at|about)\b)|home|away|upstairs))\b(?! (?:back )?(?:with|w\/?|behind|beside|next to|alongside|after) (?:us|you|u|me|him|syd)\b)/g;
+    var byName = false;
+    function hasLeft(name, hit, many) {
+      var w = hit[2];
+      if (/^(?:they|them|others?|else|rest|everybody|everyone)$/.test(w)) { return true; }
+      if (w === "he") { return !!hit[1] && many === 1; }   /* "he leaves" may well be Syd */
+      if (w === "she") { for (var c = 0, n = 0; c < m.length; c++) { if (!MEN.test(m[c])) { n++; } } return n === 1 && !MEN.test(name); }
+      return !/^(?:the|and|his|her|your|ur|our|their|that|this|who|one|syd|was|has|had|been|not|just|two|you|we|it|if|so|is|as|to|or|me|us|my|im|no|then)$/.test(w) && new RegExp("\\b" + w + (w.length < 3 ? "\\b" : "")).test(clean(name));
+    }
+    if (newest && others) {
+      m = others.split(", "); t = narration(newest.low.replace(/\[[^\]]*\]/g, " ")).replace(HEARSAY, " "); who = LEFT.exec(t);
+      while (who) {
+        if (/\b(?:me|i|we|us),? (?:and|n|&) (?:\w+,? (?:and|n|&) )*$/.test(t.slice(0, who.index))) { who = LEFT.exec(t); continue; }   /* "me and jenna leave": she's coming along */
+        for (j = m.length - 1; j >= 0; j--) { if (hasLeft(m[j], who, m.length)) { m.splice(j, 1); byName = true; } }
+        who = LEFT.exec(t);
+      }
+      others = m.join(", ");
+    }
+    if (newest && others) {
+      m = others.split(", "); others = "";
+      for (j = 0; j < m.length; j++) { if (/^[\w']+$/.test(m[j]) && goesOff(m[j], newest.low)) { byName = true; } else { others += (others ? ", " : "") + m[j]; } }
+    }
+    if (newest) {
+      m = present(newest.low, jumped);
+      t = narration(newest.low.replace(/\[[^\]]*\]/g, " "));
+      if (!m.length && /\b(?:you|u) (?:two|both)\b|\b(?:both|the two) of (?:you|u)\b/.test(t)) {   /* "leos garage. you two are arguing": he's there */
+        for (j = 0; j < CAST.length; j++) { if (new RegExp("\\b" + CAST[j].toLowerCase() + "(?:'?s)?\\b").test(t)) { m.push(CAST[j]); } }
+        if (m.length > 1) { m = []; }   /* no telling which of them */
+      }
+      for (j = 0; j < m.length; j++) {
+        if (!new RegExp("\\b" + m[j] + "\\b", "i").test(others) && !goesOff(m[j], newest.low)) { others += (others ? ", " : "") + m[j]; }
+      }
+    }
+    /* "we drive": a stranger you met doesn't come along, unless you say so */
+    if (newest && others && /\b(?:we|i|you|u) (?:just |then |finally |both )?(?:drive|drove|leave|left(?! (?:the|my|your|ur|it|a))|take off|took off|bail|head (?:out|off|back|to|for|home)|walk (?:out|off|away|back)|get out of (?:here|there))\b/.test(narration(newest.low.replace(/\[[^\]]*\]/g, " ")))) {
+      m = others.split(", "); others = "";
+      for (j = 0; j < m.length; j++) {
+        who = new RegExp("\\b(?:" + CAST.join("|") + ")\\b", "i").test(m[j]) || /^[A-Z][\w']+$/.test(m[j]);
+        if (who) { others += (others ? ", " : "") + m[j]; }
+      }
+    }
+    /* "on the way home": the others stayed behind, except anyone you name (unless it's one of them who went home) */
+    var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road|drive) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|driv(?:e|es|ing)|drove|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:driv(?:e|es|ing)|drove) (?:off|away|back)\b|\b(?:driv(?:e|es|ing)|drove|walk(?:s|ed|ing)?|tak(?:e|es|ing)|took|bring|brought) (?:you|u|him|us|me|tj|syd) (?:back |right )?(?:home|back)\b/;
+    var ALONE = /\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\bthe (?:two|2) of us (?:just |then |both |finally )?(?:go|walk|sit|head|drive|end up|sneak|slip|step|stand|lie|lay|stay|wander|climb|curl up|share|split|leave|ride|run)\b|\b(?:me and (?:you|u)|(?:you|u) and (?:me|i)) (?:just |then |both |finally )?(?:go|walk|head|drive|end up|sneak|slip|step|wander|split|leave|ride|run)\b(?! (?:in|over|up|back|with|to (?:the|their|our) (?:table|booth|others)))|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) (?:and|n|&) (?:me|i)|me (?:and|n|&) (?:you|u|syd)|syd (?:and|n|&) (?:me|i))\b(?! (?:guys|all|three|four|five|[3-9]|being|idiots))|\b(?:we're|were|we are|finally) alone\b/;   /* "jenna goes to bed so its just us": nobody else is left either */
+    t = newest ? storyOf(newest.low) : "";
+    var HOME = t.replace(/\b(?!(?:we|i|you|u|he|syd|us|me|and|then|both|all|just|finally|already|[a-z]+ly)\b)[a-z']+ (?:(?:walk|head|drive|ride)s|goes|gets|walked|headed|drove|rode|went|got) home\b/g, " ");   /* "some girl goes home" is only her */
+    var just = newest ? storyOf(newest.low, true) : "", rest = newest ? newest.low : "", alone = ALONE.test(just);
+    if (alone) { rest = just.slice(just.search(ALONE)).replace(/\b(?:hears?|heard|miss|text(?:s|ed)?|call(?:s|ed)?)\b[^.!?\n]*/g, " "); }   /* only a name after "just us" counts: "just us n jenna", "its just us. then carl walks up" */
+    if (newest && others && (alone || ((!byName || /\bwe (?:[a-z]+ ){0,2}(?:walk|head|drive|go|ride|get|went|drove|rode|got) (?:back )?home\b/.test(t)) && (WENT.test(HOME) || TAKEN.test(t)))) && !/\b(?:all of us|(?:all|the) (?:three|four|five)|(?:three|four|five) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
+      m = others.split(", "); others = "";
+      for (j = 0; j < m.length; j++) {
+        t = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a waitress by the counter" */
+        who = false;
+        for (k = 0; k < t.length; k++) {
+          t[k] = t[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+          if (t[k].length > 1 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some|of)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(rest)) { who = true; }
+        }
+        if (who && alone && new RegExp("\\b" + clean(m[j]) + "(?:,? and [a-z]+)*(?:'?s| is| are)? (?:just |both |already |all )?(?:went|gone|going|go|goes|left|out|away|off|somewhere|busy|home|inside|upstairs|stays?|stayed|remains?|(?:back |still )?at)\\b").test(rest)) { who = false; }
+        if (who) { others += (others ? ", " : "") + m[j]; }
+      }
+    }
+    /* "later that night i text u", "im home, i call u": by then the others have gone their own way */
+    if (newest && others && /\b(?:i|we|you|u|syd) (?:\w+ ){0,3}(?:text|txt|message|msg|call|ring|facetime|phone)(?:s|ed)? (?:you|u|me|syd)\b/.test(just)
+        && /\b(?:later|(?:that|at) night|midnight|can'?t sleep|(?:in|from|to) (?:my )?bed|(?:from|in|at|to) my (?:room|place|house|apartment)|(?:from|at|back|get|got|i'?m) home)\b/.test(just)) { others = present(newest.low, false).join(", "); }
+  }
+  /* The model now and then copies its last line instead of the new one. If the names on it are the old ones to the letter, your message
+     in between is read again: who it sent off is gone and who it brought in is there, unless the reply has them doing something else. */
+  function staleLine() {
+    var at = -1, kept = others, out = [], want, one, old, c, story;
+    for (c = 2; c < log.length; c++) { if (log[c] === lastBot) { at = c; } }
+    if (at < 0) { return; }
+    one = log[at - 1]; old = log[at - 2]; story = narration(lastBot.low);
+    if (one.who !== "user" || one.meta || !old.mark || old.mark.lost || old.mark.others.toLowerCase() !== kept.toLowerCase()) { return; }
+    others = one.leap ? "" : kept;
+    whoIsHere(one, !!one.leap);
+    want = others ? others.split(", ") : []; kept = kept ? kept.split(", ") : [];
+    for (c = 0; c < kept.length; c++) {
+      if (has(want, kept[c]) || (has(present(lastBot.low, false), kept[c]) && !goesOff(kept[c], lastBot.low))) { out.push(kept[c]); }
+    }
+    for (c = 0; c < want.length; c++) { if (!has(out, want[c]) && story.indexOf(want[c].toLowerCase()) !== -1) { out.push(want[c]); } }
+    others = out.join(", ");
+  }
+  if (lastBot && lastBot.mark && !lastBot.mark.lost) { others = lastBot.mark.others; staleLine(); }
   else if (lastBot) {   /* its hidden line went missing: go by the last one that didn't, and by who has come and gone since */
     for (i = log.length - 1, k = true; i >= 0 && k; i--) {
       if (log[i].mark && !log[i].mark.lost) { k = false; if (log[i].mark.n === elapsed) { others = log[i].mark.others; } }
@@ -871,61 +1016,7 @@
     }
   }
   if (jumped) { others = ""; }
-  /* "when she's gone", "jenna heads home": that one has left */
-  var LEFT = /\b(when |once |after |as soon as |now |now that |until |till? )?(?:(?:the|your|ur|my) )?([a-z]{2,}?)(?:'?s|'?re|'?ve| is| are| has| have| both| all)? (?:gone|leaves?(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\b))|left(?! (?:his|her|their|the|an?|my|your|it|him|them|me|us|hand|paw|eye|ear|arm|leg|foot|side|shoulder|cheek)\b)|(?:goes|go|heads?|walks?|drives?|runs?|storms?|steps?) (?:out|off|home|away|upstairs))\b(?! (?:with|behind|beside|next to|alongside|after) (?:us|you|u|me|him|syd)\b)/g;
-  var byName = false;
-  function hasLeft(name, hit, many) {
-    var w = hit[2];
-    if (/^(?:they|them|others?|else|rest|everybody|everyone)$/.test(w)) { return true; }
-    if (w === "he") { return !!hit[1] && many === 1; }   /* "he leaves" may well be Syd */
-    if (w === "she") { return many === 1; }
-    return !/^(?:the|and|his|her|your|ur|our|their|that|this|who|one|syd|was|has|had|been|not|just|two|you|we|it|if|so|is|as|to|or|me|us|my|im|no|then)$/.test(w) && new RegExp("\\b" + w + (w.length < 3 ? "\\b" : "")).test(clean(name));
-  }
-  if (newest && others) {
-    m = others.split(", "); t = narration(newest.low.replace(/\[[^\]]*\]/g, " ")); who = LEFT.exec(t);
-    while (who) {
-      for (j = m.length - 1; j >= 0; j--) { if (hasLeft(m[j], who, m.length)) { m.splice(j, 1); byName = true; } }
-      who = LEFT.exec(t);
-    }
-    others = m.join(", ");
-  }
-  if (newest && others) {
-    m = others.split(", "); others = "";
-    for (j = 0; j < m.length; j++) { if (/^[\w']+$/.test(m[j]) && goesOff(m[j])) { byName = true; } else { others += (others ? ", " : "") + m[j]; } }
-  }
-  if (newest) {
-    m = present(newest.low, jumped);
-    t = narration(newest.low.replace(/\[[^\]]*\]/g, " "));
-    if (!m.length && /\b(?:you|u) (?:two|both)\b|\b(?:both|the two) of (?:you|u)\b/.test(t)) {   /* "leos garage. you two are arguing": he's there */
-      for (j = 0; j < CAST.length; j++) { if (new RegExp("\\b" + CAST[j].toLowerCase() + "(?:'?s)?\\b").test(t)) { m.push(CAST[j]); } }
-      if (m.length > 1) { m = []; }   /* no telling which of them */
-    }
-    for (j = 0; j < m.length; j++) {
-      if (!new RegExp("\\b" + m[j] + "\\b", "i").test(others) && !goesOff(m[j])) { others += (others ? ", " : "") + m[j]; }
-    }
-  }
-  /* "we drive": a stranger you met doesn't come along, unless you say so */
-  if (newest && others && /\b(?:we|i|you|u) (?:just |then |finally |both )?(?:drive|drove|leave|left(?! (?:the|my|your|ur|it|a))|take off|took off|bail|head (?:out|off|back|to|for|home)|walk (?:out|off|away|back)|get out of (?:here|there))\b/.test(narration(newest.low.replace(/\[[^\]]*\]/g, " ")))) {
-    m = others.split(", "); others = "";
-    for (j = 0; j < m.length; j++) {
-      who = new RegExp("\\b(?:" + CAST.join("|") + ")\\b", "i").test(m[j]) || /^[A-Z][\w']+$/.test(m[j]);
-      if (who) { others += (others ? ", " : "") + m[j]; }
-    }
-  }
-  /* "on the way home": the others stayed behind, except anyone you name */
-  var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road|drive) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|driv(?:e|es|ing)|drove|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:driv(?:e|es|ing)|drove) (?:off|away|back)\b|\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) (?:and|n|&) (?:me|i)|me (?:and|n|&) (?:you|u|syd)|syd (?:and|n|&) (?:me|i))\b(?! (?:guys|all|three|four|five|[3-9]|being|idiots))|\b(?:we're|were|we are|finally) alone\b/;
-  if (newest && others && !byName && WENT.test(narration(newest.low.replace(/\[[^\]]*\]/g, " "))) && !/\b(?:all of us|(?:all|the) (?:three|four|five)|(?:three|four|five) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
-    m = others.split(", "); others = "";
-    for (j = 0; j < m.length; j++) {
-      t = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a waitress by the counter" */
-      who = false;
-      for (k = 0; k < t.length; k++) {
-        t[k] = t[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
-        if (t[k].length > 1 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some|of)$/.test(t[k]) && new RegExp("\\b" + t[k] + "s?\\b").test(newest.low)) { who = true; }
-      }
-      if (who) { others += (others ? ", " : "") + m[j]; }
-    }
-  }
+  whoIsHere(newest, jumped);
 
   /* ---- the line for the start of this reply ---- */
   function hiddenLine() {
@@ -955,13 +1046,13 @@
   /* ---- out of character: answer as the writer and stop here ---- */
   if (isOoc(last) && !isRedo(last)) {
     addP("\n" + NOTES.ooc);
-    if (clock) { addS("\nRIGHT NOW IN THE STORY: Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". Others besides {{user}}: " + (others || "none") + ". Syd and {{user}} are " + ["close friends", "close friends", "close friends", "dating, and it's new", "together"][held.stage] + ". Echo: " + town + (calm ? "" : asked ? " {{user}} has set the hysteria to " + level + " out of 5." : over ? "" : " The hysteria starts on Wednesday, day 3, is at its worst on Friday, day 5, and comes to its turning point on Sunday, day 7.")); }
+    if (clock) { addS("\nRIGHT NOW IN THE STORY: Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". Others besides {{user}}: " + (others || "none") + ". Syd and {{user}} are " + { friends: "close friends", dating: "dating, and it's new", together: "together" }[closeText()] + ". Echo: " + town + (calm ? "" : asked ? " {{user}} has set the hysteria to " + level + " out of 5." : over ? "" : " The hysteria starts on Wednesday, day 3, is at its worst on Friday, day 5, and comes to its turning point on Sunday, day 7.")); }
     if (SETTINGS.marker && clock) { addS(twoParts("your answer.")); }
     return;
   }
 
   /* ---- in different places: texting, or on the phone ---- */
-  var CALLS = /\b(?:i|you|u|syd) (?:\w+ ){0,2}(?:call|ring|facetime|phone)(?:s|ed)? (?:you|u|me|syd)\b(?! (?:a|an|the|names?|out|over|dumb\w*|stupid|crazy|idiot|asshole|sydney|that|it|babe|baby)\b)|\b(?:on|over) the phone (?:with|to) (?:you|u|syd)\b|\b(?:we're|were|still) on the phone\b|\b(?:i|you|u|syd) (?:\w+ )?picks? up the phone\b|\bvoicemail\b/;
+  var CALLS = /\b(?:i|you|u|syd) (?:\w+ ){0,2}(?:call|ring|facetime|phone)(?:s|ed)? (?:you|u|me|syd)\b(?! (?:a|an|the|names?|out|over|dumb\w*|stupid|crazy|idiot|asshole|syd|that|it|babe|baby)\b)|\b(?:on|over) the phone (?:with|to) (?:you|u|syd)\b|\b(?:we're|were|still) on the phone\b|\b(?:i|you|u|syd) (?:\w+ )?picks? up the phone\b|\bvoicemail\b/;
   var TEXTS = /\b(?:i|you|u|syd) (?:\w+ ){0,2}(?:text|txt|message|msg)(?:s|ed)? (?:you|u|me|syd|back)\b|\bi (?:\w+ )?(?:send|sent) (?:you|u|syd) (?:a |an |another )?(?:text|txt|msg|message|pic|picture|photo|meme|selfie)\b/;
   var MEETS = /\b(?:you|u|syd) (?:pull|show|walk|come|climb|get)s? (?:up|in|over|here|out|inside)\b|\bi (?:get|climb|hop|jump) in(?:to)?\b|\bi (?:come|walk|drive|go|head) over\b|\bi (?:show|pull) up\b|\bi (?:get|got) (?:there|to (?:your|ur))\b|\bi (?:knock|hug|kiss|grab|poke|shove|punch)\b/;
   var SCENE = /\[[^\]]*\b(?:morning|noon|afternoon|evening|night|midnight|day|days|week|weeks|later|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b[^\]]*\]/;
@@ -1029,6 +1120,11 @@
 
   /* the scenario describes the opening; once that's over, say so */
   if (elapsed >= 1 || !sure) { ctx.character.scenario = "HOW THE STORY OPENED (it's over; don't go back to it):\n" + ctx.character.scenario; }
+  else {   /* still the first evening, but no longer the first place */
+    k = count > 10;
+    for (i = 1; i < log.length; i++) { if (log[i].who === "user" && !log[i].meta && travels(log[i].low)) { k = true; } }
+    if (k) { ctx.character.scenario = "HOW THE STORY OPENED (the chat has gone on since; its last messages say where everybody is now):\n" + ctx.character.scenario; }
+  }
 
   var when = "TIME (for you only): ";
   if (clock) {
@@ -1048,6 +1144,7 @@
 
   /* ---- the things that matter for this one reply go last, where they're read best ---- */
   var ask = [LENGTH[size], "Present tense. Paws, never hands.", "Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins."];
+  if (newest && !jumped && !apart && travels(newest.low)) { ask.splice(1, 0, "The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (held.stage === 4) { ask.push(ROMANCE.settled); }
   if (SETTINGS.antiRepeat) {

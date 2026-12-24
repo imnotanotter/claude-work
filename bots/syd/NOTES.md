@@ -5,7 +5,7 @@ Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_
 ## Premise and rules (from the files)
 - Echo AU where Syd survived: as kids, an unexplained force dragged him under at Lake Emma and {{user}} pulled him out. Never kill him to force the original plot.
 - {{user}} is separate from Chase and the others; Syd and {{user}} have always been close.
-- Reunion week, Monday to Sunday; the hysteria begins around Wednesday.
+- Reunion week in spring break 2015, Monday to Sunday; the hysteria begins around Wednesday. (The files said summer 2015 for a day. That was a guess; the user's own Syd + Leo scenario says spring break, and so does canon.)
 - Sam Ayers is a reveal-only secret; no character knows it until it's discovered in play.
 - Voice: swears naturally but not excessively; no stock tough-guy quips. Romance and desire are judged by stage from the chat; adults only; he stops at once when {{user}} slows or stops.
 - Same AU as the Syd + Leo, TJ and Flynn bots. Shared rules (user's decisions): Leo is a maned wolf; he is past Chase and doesn't text or fixate on him (Flynn just doesn't believe it); he was a bit obsessive and jealous with Chase when they dated, and that streak still shows occasionally. Syd avoids only deep water, not the lake or the shore. The Hum is heard only by the people it is working on; when it works on several at once, they hear it at the same moment. Only Leo speaks Spanish.
@@ -26,12 +26,13 @@ Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_
 - Tested with `deepseek/deepseek-v4.1-flash-1017`, thinking on Low.
 - Message Depth: script 10, lorebook 3. Below 10 the script forgets the day, the commands and who's in the scene. The old script read the messages oldest first, but Janitor gives the newest first, so the day kept falling back to Monday.
 - The script can't save anything, so every reply starts with a hidden line, `[ ](# "Day 2, Tuesday night. Others besides Zach: none. Syd and Zach: friends. Commands: none.")`, then a blank line. Janitor doesn't show it. It isn't a status line, so keep it. If a reply leaves it out, the script goes by the last one it can see and by who has come and gone since.
-- How close they are (`friends`, `dating`, `together`) is always in the line. Among the commands the model kept writing "none" over it.
+- How close they are (`friends`, `dating`, `together`) is always in the line. Among the commands the model kept writing "none" over it. Without a command it moves up by itself: a real kiss that the other one doesn't pull away from makes it "dating", and "i love you" from both after that "together". A peck on the cheek, a wish or a kiss he backs out of doesn't count, and `[friends]` keeps it at friends.
 - Commands in the line start with "Commands in force:". Only the script writes "in force", so a command the model makes up by itself ("Commands: short") doesn't count.
 - The opening starts with the same hidden line (Day 1, Monday evening). To start the story on another day or hour, change the scenario and that line together.
 - Without brackets, the script also understands "skip to thursday", "timeskip, friday night", "the next morning", "a few hours later", "its 9 pm", "just us two" and "jenna walks in w tj". A weekday that's only mentioned ("what r u doing friday night", "monday was rough") doesn't move the clock.
 - Commands can be written loosely: `[shorter]`, `[long replies]`, `[hysteria 4]`, `[no hum]`, `[we're dating]`, `[short, hum 2]`.
-- When they text or call, the script notes that they aren't in the same place, until somebody turns up.
+- When they text or call, the script notes that they aren't in the same place, until somebody turns up. "later that night i text u" or "im home, i call u" also sends the others away.
+- Who's in the scene is read the same way as in the TJ, Syd + Leo and Todd scripts: who comes along, who stays behind, who's only talked about, and short forms ("n", "w", "u"). "jenna n carl go lookin for firewood, its just us" clears them even though they're named.
 - The last four lorebook entries aren't lore: `LENGTH: short`, `LENGTH: long`, `COMMANDS: the list` and `REPLY: where the orders are` (always on, keep it last). Lorebook text sits next to the newest message, so the model obeys it better than the script. Keep the list in `COMMANDS` the same as the one in the script.
 - `REPLY` also makes the replies take turns: one opens with speech, the next with an action or a sound. Without that he opened up to 12 replies in a row the same way.
 - `Sam Ayers` and `Sam Ayers, the truth` are two entries on purpose. The truth loads only when the name comes up along with a real discovery; in one entry the model leaked it.

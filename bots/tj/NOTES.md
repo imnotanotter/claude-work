@@ -16,7 +16,7 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 
 ## Assumptions (the user can change them)
 - TJ is nineteen too, the youngest of the group by a few months.
-- The season is left open here, because the other Echo bots don't agree on it: Syd + Leo's scenario says spring break 2015, Syd's says summer 2015.
+- The season isn't mentioned here. In the other Echo bots it's spring break 2015.
 
 ## The scenario
 - The user once decided against a scenario and example dialogues for TJ, but the page on Janitor had both, so they're in the files now. The scenario was an old copy of the opening message (still in git, commit 468f9b3). The new one is short: the day, the place, and who knew what. The script reads the starting day from it.

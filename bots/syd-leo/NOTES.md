@@ -21,7 +21,7 @@ Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_sc
 ## Assumptions (the user can change them)
 - Syd got clean without meetings, a sponsor or rehab, because nobody else knew.
 - TJ is nineteen too, the youngest of the group by a few months.
-- Not settled: the scenario here says spring break 2015, the one in Syd's own bot says summer 2015.
+- The season is spring break 2015, here and in Syd's own bot.
 
 ## How it runs on Janitor
 - Tested with `deepseek/deepseek-v4.1-flash-1017`, thinking on Low.
