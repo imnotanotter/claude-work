@@ -28,7 +28,8 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - The model likes to copy the line from its last reply, mistakes included. The last line of `REPLY` tells it where the right one is, and that corrects a wrong day within a reply or two. Say it plainly ("the line in the last reply is out of date"): "don't copy it" did worse in tests.
 - The script has already counted a jump like `[next day]` or `[three days later]`, and it ignores a reply that counts the jump twice. It also ignores a setting that turns up in the line without anybody having typed it.
 - After a jump, "morning, sheriff" or "supper" in the user's message sets the hour.
-- Whoever is on the line stays in the scene. "On the walk home", "when she's gone" or "marcy heads home" takes them off; "marcy walks home with us" keeps her on.
+- Whoever is on the line stays in the scene. "On the walk home", "when she's gone" or "marcy heads home" takes them off; "marcy walks home with us" keeps her on. When only one of them leaves ("nik says hes beat n heads home"), the others stay; until December 24, 2026 that emptied the scene. Questions and wishes ("nik wants to go home") don't count, and "she heads home" means the only woman there.
+- The script reads the short forms the user types: "n", "w", "w/o", "r", "sittin".
 - An (ooc) request is followed without anybody in the story mentioning it. `(ooc: undo that)` plays the scene again without it.
 - Commands last until changed, except `[on duty]` / `[off duty]` (until the next day) and `[pov todd]` (one reply).
 - The last five lorebook entries aren't lore: `LENGTH: short`, `LENGTH: long`, `POV`, `COMMANDS` and `REPLY` (always on). Lorebook text sits next to the newest message, so the model obeys it better than the script. Keep the list in `COMMANDS` the same as the one in the script.
