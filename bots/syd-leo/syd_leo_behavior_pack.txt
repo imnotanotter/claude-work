@@ -1,111 +1,962 @@
-/* SYD & LEO DOUBLE BEHAVIOR PACK: one Advanced script (ES5 only) for a bot that plays two characters,
-   Sydney "Syd" Bronson and Leo Alvarez. Reads context.chat; appends to context.character.personality and .scenario.
+/* =====================================================================
+   SYD & LEO: DOUBLE BEHAVIOR PACK
+   Echo AU, the reunion week
+
+   One Janitor AI script (type: Advanced, ES5 only) for a bot that plays two
+   characters, Sydney "Syd" Bronson and Leo Alvarez. Paste the whole file into
+   it, then set Configure > Behavior > Message Depth to 10.
    Set an ENABLE flag to false to switch a module off.
 
-   COMMANDS (type them anywhere in your message, square brackets included):
-     [syd]  [leo]  [both]                 who answers this one message
-     [syd first]  [leo first]             both answer this message, in that order
+   COMMANDS (type them anywhere in your message, square brackets included)
+   for this one message:
+     [syd]  [leo]  [both]                 who answers
+     [syd first]  [leo first]             both answer, in that order
+   until you change them:
      [syd away]  [leo away]               that character leaves the scene and stays gone until brought back
      [syd here]  [leo here]  [both here]  bring them back
-     [pov syd]  [pov leo]  [pov off]      whose perspective the narration stays close to (stays until changed)
-     [tags on]  [tags off]                bold name tags before each speaker's lines (stays until changed)
-     [Tuesday morning]                    set the day and time (any weekday; morning/midday/afternoon/evening/night optional)
+     [friends] [dating] [together]        how close you are; add a name for one of them: [dating leo]
+     [pov syd]  [pov leo]  [pov off]      whose perspective the narration stays close to
+     [tags on]  [tags off]                bold name tags before each speaker's lines
+     [hum 0] to [hum 5]                   how bad the hysteria is (0 calm, 2 it starts, 4 the worst)
+     [hum auto]  [hum off]                back to going by the day, or no hysteria at all
+     [short] [long] [normal]              reply length
+   the clock:
+     [tuesday night]                      sets the day, the time of day, or both
+     [next day]                           jumps to the next morning
+     [three days later]                   jumps that far ahead ([a week later] works too)
+   and:
      (ooc: ...)                           talk to the writer out of character
-     [commands]                           the bot lists these commands out of character
-   Lasting commands are read from recent chat history. If one stops taking effect in a long chat, type it again. */
+     [commands]                           prints this list in the chat
+
+   THE HIDDEN LINE
+     A script can't save anything, so every reply starts with a line like
+       [ ](# "Day 2, Tuesday night. Here with Zach: Syd, Leo. Syd and Zach: friends. Leo and Zach: friends. Commands: none.")
+     Janitor doesn't show it. It carries the day, the time, who is in the scene,
+     how close you are to each of them and your commands from one reply to the
+     next. You only see it when you edit a message. If the day or the people
+     are wrong, fix them there in the last reply; to change a setting, type
+     its command.
+     To do without the line, set "marker" to false below.
+   ===================================================================== */
 
 (function () {
   var ENABLE = { time: true, scene: true, duo: true, opening: true, hysteria: true, triggers: true, jealousy: true,
                  romance: true, love: true, desire: true, thought: true, flaws: true, social: true, cinematic: true, detail: true };
+  var SETTINGS = {
+    startDay: "",                    // "monday" etc. Empty = read it from the scenario (Monday if it names no day)
+    startTime: "",                   // "morning", "midday", "afternoon", "evening" or "night". Empty = the scenario's (evening if it names none)
+    marker: true                     // the hidden line that remembers the day, the time, the people and your commands
+  };
   var DEPTH = 4;                     // recent messages scanned for local cues
-  var MSGS_PER_DAY = 240;            // floor for the day count when no weekday stamp is found (0 = off)
   var EVENT_CHECK_INTERVAL = 5;      // random event opportunity checks every five messages
   var TELL_COOLDOWN = 6;             // minimum messages between Syd's supernatural tells
   var HUM_COOLDOWN = 5;              // minimum messages between small Hum effects on Leo
   var HALLUCINATION_COOLDOWN = 7;    // minimum messages between Leo's hallucinations of {{user}}
-  var START_PART = "evening";        // time of day on the first day until a cue is found (the opening is at dusk)
   var OPENING_AFTERMATH = 6;         // messages during which Flynn's speech at the lake still stings
   var NAME_TAGS_DEFAULT = false;     // true = bold **Syd:** / **Leo:** tags by default
 
-  context.character = context.character || {};
-  context.character.personality = context.character.personality || "";
-  context.character.scenario = context.character.scenario || "";
+  var LENGTH = {
+    "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
+    "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
+  };
+  var NOTES = {
+    bracket: "The words in [brackets] are a stage direction from the writer. Act on them and never mention them.",
+    redo: "OUT OF CHARACTER: {{user}} wants something in the story undone or changed. Say in one short line, as the writer, that it's done. Then a blank line, and play the scene on from the last moment that still counts, as if the rest never happened and nobody remembers it.",
+    later: "NEW SCENE: {{user}}'s message has jumped ahead. Ordinary life went on in between: Syd and Leo have slept, eaten, worked and seen people. Nothing that matters got told or settled in that time. Start from {{user}}'s message, in the place it names, not from where the last scene stopped.",
+    ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Syd or Leo. Answer only what was asked, briefly and plainly, in the shape {{user}} asked for (\"one line each\" means a new line for every answer), as the writer: no story, no Syd and no Leo in this reply. Follow the request from the next reply on, without naming it: nobody in the story has heard it, so nobody says its words or explains the change. Leave the script, these notes and the bookkeeping line out of the answer.",
+    list: "OUT OF CHARACTER. {{user}} typed a command to see what they can type. Reply with only the list below, exactly as written, and nothing else: no story, no characters, no comment before or after it.\n\n[syd], [leo] or [both] picks who answers this one message\n[syd first] or [leo first] has both answer, in that order\n[syd away] or [leo away] takes him out of the scene until he's brought back\n[syd here], [leo here] or [both here] brings them back\n[friends], [dating] or [together] sets how close you are; add a name for one of them: [dating leo]\n[pov syd], [pov leo] or [pov off] sets whose side the narration stays on\n[tags on] or [tags off] puts bold name tags in front of their lines\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[three days later] jumps that far ahead\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how bad the hysteria is\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer"
+  };
 
-  function toText(m) {
-    return String(typeof m === "string" ? m : ((m && (m.message || m.content || m.text)) || ""));
-  }
-  function history() {
-    var chat = context.chat || {};
-    var arr = chat.last_messages;
-    var out = [];
-    if (arr && typeof arr.length === "number") {
-      for (var i = 0; i < arr.length; i++) { out.push(toText(arr[i])); }
+  /* the regulars: when you write one of them into a scene, the hidden line picks them up (the first seven are the group) */
+  var CAST = ["Syd", "Leo", "Flynn", "Chase", "Carl", "Jenna", "TJ", "Janice", "Duke", "Kudzu", "Micha", "Clint", "Brian", "Jeremy", "Julian", "Daxton", "Heather", "Dani"];
+  var DUO = ["Syd", "Leo"];
+
+  /* ================= TEXTS: TIME OF DAY, THE WEEK, THE ARCS (editable) ================= */
+  var PART_TEXT = [
+    "Morning light and heat build across Echo; businesses and residents begin their day.",
+    "Midday glare and flat shadows settle over Echo; the town moves more slowly in the heat.",
+    "Afternoon heat presses down; dust, long shadows and watchful silences shape the town.",
+    "Evening light turns orange and the air begins to cool; residents make their own plans.",
+    "Night settles over Echo; the desert cools, lights stand out, and people become more guarded."
+  ];
+  /* Monday to Sunday; [hum 0] to [hum 5] pick the first six */
+  var STATUS = [
+    "Calm; the hysteria has not started and nothing supernatural escalates.",
+    "Calm on the surface, but unease builds (bad sleep, short tempers, locals watching harder, an occasional hum at night). Nothing undeniable yet.",
+    "The hysteria begins around now. Paranoia, hallucinations, odd sounds and violent impulses spread through Echo, small incidents first and sharper through the day. No one understands it, including Syd and Leo.",
+    "The hysteria is spreading. People turn on each other, accuse strangers and see things. The group is no longer safe; Syd's tells and his hum grow stronger, and the Hum's hold on Leo tightens.",
+    "The hysteria is at its worst. Violence, possession and nightmare logic break through, and trust and sanity are fraying.",
+    "The crisis comes to a head. Choices and consequences shape what happens next.",
+    "The crisis reaches its turning point or aftermath. It is not an automatic ending; continue the story and show lasting consequences."
+  ];
+  var STATUS_AFTER = "The original week's hysteria arc has passed. This is the continuing aftermath: consequences persist, recovery is uneven, new events may develop, and the hysteria does not reset.";
+  var STATUS_OFF = "There is no hysteria in this story. Echo stays ordinary, whatever the day.";
+  /* Default arcs. They describe motives and behavior, not forced events or locations. */
+  var SYD_ARC = [
+    "Flynn said his father and the heroin out loud in front of everyone, and Syd is raw underneath the jokes. He wants a normal week and doesn't trust he'll get one.",
+    "Chase's questions about the Bronson hunting trip press on the same wound. Syd dodges, picks fights he can win, and sleeps badly.",
+    "The faint hum and blank moments he has had under stress since he was a kid come more often and last longer, and he loses half-seconds he can't account for. He jokes about it before anyone can ask.",
+    "His tells come more often and he knows something is wrong with him. He hides it, especially from the people he'd hate to scare.",
+    "Something in him feels older and calmer than he is, and he fights it with everything he has. Contests, roughhousing and {{user}}'s grip are what keep him anchored.",
+    "Whatever is in him pushes hardest now; what he does decides what kind of man he gets to be.",
+    "Turning point or aftermath; he carries what happened and does not reset."
+  ];
+  var SYD_AFTER = "The original week is over; what happened in him and what he did stay with him.";
+  var CHASE_ARC = [
+    "Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
+    "Chase interviews locals and asks about Echo's history and the Bronson hunting trip. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
+    "As the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
+    "Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He recognizes something in the way Leo has started watching {{user}}, because he has seen it before.",
+    "Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows, and whether to warn anyone about Leo.",
+    "Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd, Leo and {{user}}.",
+    "Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
+  ];
+  var CHASE_AFTER = "Chase is living with the consequences of the original week; his research, his guilt and his relationships have all been changed by it, and he does not reset.";
+  /* what [dating] and [together] put in place of the romance stages */
+  var CLOSER = {
+    Syd: {
+      dating: "SYD'S ROMANCE STAGE: 2, trust. Syd and {{user}} are dating and it is new: both of them know it, and closeness stays gradual and earned.",
+      together: "SYD'S ROMANCE STAGE: 3, close. Syd and {{user}} are together, said out loud and settled: he does not confess it as news or wonder what they are to each other. Protectiveness is non-possessive and boundaries are respected."
+    },
+    Leo: {
+      dating: "LEO'S ROMANCE STAGE: 2, trust. Leo and {{user}} are dating and it is new: something real is acknowledged, and closeness grows, earned.",
+      together: "LEO'S ROMANCE STAGE: 3, together. Leo and {{user}} are a couple, said out loud and settled: he does not confess it as news or wonder what they are to each other. Leo may call {{user}} \"chula,\" \"cariño\" or \"mi amor\"; outside the hysteria his protectiveness and jealousy stay mostly ordinary, with an occasional obsessive flicker."
     }
-    if (!out.length) { out.push(String(chat.last_message || "")); }
+  };
+
+  /* =====================================================================
+     ENGINE: nothing from here to CORE RULES needs editing
+     (the same engine as in Syd's own script, made for two: it reads the chat,
+     newest message first and cut to Message Depth, and the hidden line)
+     ===================================================================== */
+  var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var PART_NAMES = ["morning", "midday", "afternoon", "evening", "night"];
+
+  var ctx = context;
+  if (!ctx) { return; }
+  if (!ctx.character) { ctx.character = {}; }
+  if (typeof ctx.character.personality !== "string") { ctx.character.personality = ""; }
+  if (typeof ctx.character.scenario !== "string") { ctx.character.scenario = ""; }
+  var chat = ctx.chat || {};
+
+  function str(v) { if (typeof v === "string") { return v; } return ""; }
+  function trim(s) { return s.replace(/^\s+|\s+$/g, ""); }
+  function clean(s) {
+    return str(s)
+      .replace(/[\u2018\u2019\u02BC]/g, "'")
+      .replace(/[\u201C\u201D]/g, "\"")
+      .replace(/\u2026/g, "...")
+      .replace(/[*_]+/g, " ")
+      .toLowerCase()
+      .replace(/\bsydney\b/g, "syd");
+  }
+  /* "syd n leo r sittin w me": the short forms written out */
+  function plain(low) {
+    return low.replace(/(^|\s)(?:n|&|nd)(?=\s)/g, "$1and").replace(/(^|\s)w\/o(?=\s)/g, "$1without").replace(/(^|\s)w\/?(?=\s)/g, "$1with").replace(/(^|\s)r(?=\s)/g, "$1are")
+      .replace(/\b(sitt|stand|wait|com|leav|go|head|lean|sleep|walk|driv|drink|smok|watch|talk|lay|ly|hang|play|runn|eat|laugh|hold|stay|cook|hid|knock|tak|argu|fight|yell|wak|tell|say)in'?(?![\w'])/g, "$1ing");
+  }
+  /* what the narrator says, with quoted speech taken out */
+  function narration(low) { return low.replace(/"[^"]{0,800}"/g, " "); }
+  function bracketed(low) {
+    var out = [], re = /\[([^\[\]\n]{1,40})\]/g, hit = re.exec(low);
+    while (hit) { out.push(trim(hit[1])); hit = re.exec(low); }
     return out;
   }
-  function hasAny(text, list) {
-    for (var i = 0; i < list.length; i++) { if (text.indexOf(list[i]) !== -1) { return true; } }
-    return false;
-  }
-  function addP(block) { context.character.personality += "\n\n" + block; }
-  function addS(block) { context.character.scenario += "\n\n" + block; }
-  function norm(s) { return String(s || "").toLowerCase().replace(/[’‘]/g, "'"); }
+  function has(list, word) { for (var k = 0; k < list.length; k++) { if (list[k] === word) { return true; } } return false; }
+  function isOoc(low) { return /(?:^|[\(\[])\s*ooc\b/.test(low); }
+  function isRedo(low) { return isOoc(low) && /\b(?:pretend|undo|redo|re-do|rewrite|re-write|reword|retcon|scrap (?:that|it)|ignore (?:that|it|the last|my last)|(?:did(?:n'?t| not)|never) happen(?:ed)?|(?:try|do|write|start|play) (?:that|it|this|the scene) (?:again|over)|go back (?:to|a bit))\b/.test(low); }
+  function isList(low) { var b = bracketed(low); return has(b, "commands") || has(b, "command") || has(b, "help"); }
 
-  var hist = history();
-  var lowerHist = [];
-  var narrationHist = [];
-  function narrationOnly(raw) {
-    // Remove quoted dialogue; scene/time cues should come from narrated present action.
-    return String(raw || "")
-      .replace(/"[^"\n]*"/g, " ")
-      .replace(/[“][^”\n]*[”]/g, " ")
-      .replace(/[‘][^’\n]*[’]/g, " ");
+  function dayIn(s) { for (var k = 0; k < 7; k++) { if (new RegExp("\\b" + DAYS[k] + "\\b").test(s)) { return k; } } return -1; }
+  /* "next day", "three days later": how many days that is */
+  var MANY = { a: 1, an: 1, one: 1, two: 2, couple: 2, three: 3, few: 3, four: 4, several: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  function daysOn(s) {
+    var hit = /(?:^|\s)(?:a )?(an?|one|two|couple|three|few|four|several|five|six|seven|eight|nine|ten|\d{1,2})(?: of)? (day|night|week|month)s? (?:later|after|on|ahead|forward)\b/.exec(s), n;
+    if (hit) { n = MANY[hit[1]] || parseInt(hit[1], 10) || 0; return n * ({ week: 7, month: 30 }[hit[2]] || 1); }
+    if (/\bnext week\b/.test(s)) { return 7; }
+    return /^tomorrow\b|\b(?:next|following) (?:day|morning|mornin'|afternoon|evening|night)\b/.test(s) ? 1 : 0;
   }
-  for (var lh = 0; lh < hist.length; lh++) {
-    lowerHist.push(norm(hist[lh]));
-    narrationHist.push(norm(narrationOnly(hist[lh])));
-  }
-  var lastMsg = norm((context.chat && context.chat.last_message) || hist[hist.length - 1] || "");
-  // History used for lasting commands; make sure it ends with the newest message.
-  var cmdHist = lowerHist.slice(0);
-  if (!cmdHist.length || cmdHist[cmdHist.length - 1] !== lastMsg) { cmdHist.push(lastMsg); }
-
-  var text = " " + lowerHist.slice(-DEPTH).join(" ") + " ";
-  var recentNarration = " " + narrationHist.slice(-DEPTH).join(" ") + " ";
-  var count = (context.chat && typeof context.chat.message_count === "number") ? context.chat.message_count : hist.length;
-
-  /* ================= COMMANDS ================= */
-  // Newest of several patterns across the history: returns the value of whichever appeared last, or null.
-  function newestOf(options) {
-    for (var i = cmdHist.length - 1; i >= 0; i--) {
-      var bestVal = null, bestPos = -1;
-      for (var j = 0; j < options.length; j++) {
-        var rg = new RegExp(options[j].src, "g");
-        var m;
-        while ((m = rg.exec(cmdHist[i])) !== null) {
-          if (m.index >= bestPos) { bestPos = m.index; bestVal = options[j].val; }
-          if (m[0].length === 0) { rg.lastIndex++; }
-        }
-      }
-      if (bestVal !== null) { return bestVal; }
+  /* "[wed nite]", "[thurs]" */
+  function fullDays(s) {
+    var hit = /^((?:the |next |on |this |skip to |jump to |go to )*)(mon|tues?|weds?|thu(?:rs?)?|fri|sat|sun)\b\.?(?!')(.*)$/.exec(s), k;
+    s = s.replace(/\b(?:to)?ni(?:te|ght)\b/g, "night");
+    if (hit && /^[ ,.]*(?:(?:early|late|very|around|about|at|the) )*(?:morn(?:ing)?|noon|midday|lunch|afternoon|evening|eve|ni(?:te|ght)|midnight|dawn|dusk|\d{1,2}(?::\d\d)? ?[ap]m)?[ ,.]*$/.test(hit[3])) {
+      for (k = 0; k < 7; k++) { if (DAYS[k].slice(0, 3) === hit[2].slice(0, 3)) { return hit[1] + DAYS[k] + hit[3].replace(/\bnite\b/, "night").replace(/\bmorn\b/, "morning").replace(/\beve\b/, "evening"); } }
     }
+    return s;
+  }
+  /* "skip to thursday", "timeskip, friday night": as good as in brackets */
+  function skips(low) {
+    var hit = /(?:^|[.!?,\n]\s*|\b(?:ok|okay|so|then|and|now|just|let'?s|can we|could we|pls|please) )(?:(?:time ?skip|fast[ -]?forward)(?:s|ed|ing)?(?: ahead)?(?: (?:to|until|till))?|(?:skip|jump|cut|flash)(?:s|ping|ing|ting)?(?: (?:ahead|forward))? (?:to|until|till))[\s:,-]+([^.!?\n"]{2,40})/.exec(narration(low).replace(/\[[^\]]*\]/g, " ")), s;
+    if (!hit) { return []; }
+    s = fullDays(trim(hit[1]));
+    return dayIn(s) >= 0 || daysOn(s) || partIn(hours(s)) >= 0 ? [s] : [];
+  }
+  /* "two in the morning" is night, "past noon" is afternoon */
+  function hours(s) {
+    return s
+      .replace(/(^|[.!?,\n]\s*|\b(?:at|past|after|about|around|near|nearly|almost|gone|like|maybe|close to|by|til|till|until|it's|its|is|was) )(?:half past )?(?:one|two|three|four|[1-4])(?::\d\d)?(?: o'clock)? in the mornin(?:g|')?/g, "$1nightfall")
+      .replace(/\b(?:one|two|three|four|[1-4])(?::\d\d)? ?a\.?m\b|\b(?:small|wee) hours\b|\bmiddle of the night\b|\b(?:past|after) midnight\b/g, "nightfall")
+      .replace(/\b(?:past|after|gone) noon\b/g, "afternoon")
+      .replace(/(^\s*|\b(?:sun|mon|tues|wednes|thurs|fri|satur)day,? (?:at |around |about )?|\b(?:it's|its|it is|now) (?:like |about |around |almost |nearly |already |only |past )*)(\d{1,2})(?::\d\d)? ?([ap])\.?m\b\.?/g, function (all, lead, h, half) {
+        h = h % 12;
+        return lead + (half === "a" ? (h < 5 ? "nightfall" : "morning") : h < 1 ? "noon" : h < 6 ? "afternoon" : h < 9 ? "evening" : "nightfall");
+      })
+      .replace(/\b(?:(?:getting|already) dark|dark (?:out(?:side)?|already)|sun(?:'s| is)? (?:goes|going|went|gone) down|sun (?:sets|is setting))\b/g, "sundown");
+  }
+  function partIn(s) {
+    var found = -1, at = -1, k, hit, re = [
+      /\b(?:dawn|sunrise|sunup|daybreak|first light|morning|mornin'?|breakfast)\b/g,
+      /\b(?:noon|midday|lunch ?time|high sun)\b/g,
+      /\bafternoon\b/g,
+      /\b(?:evening|evenin'?|dusk|sundown|sunset|twilight)\b/g,
+      /\b(?:night|nightfall|midnight|moonlight|after dark|starlight)\b/g
+    ];
+    for (k = 0; k < re.length; k++) {
+      hit = re[k].exec(s);
+      while (hit) { if (hit.index > at) { at = hit.index; found = k; } hit = re[k].exec(s); }
+    }
+    return found;
+  }
+
+  /* ---- the hidden line: [ ](# "Day 2, Tuesday night. Here with Zach: Syd, Leo. Syd and Zach: friends. Leo and Zach: friends. Commands: none.") ----
+     The model now and then writes it a little differently, so this reads those too. */
+  function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*|\[ *(?:\/\/)? *\]\(\s*#?\s*(?:"[^"\n]*"?|[^"()\n]*)\s*\)?/g, " "); }
+  function readMark(s) {
+    var re = /\[ *(?:\/\/)? *\](?::\s*|\(\s*)#?\s*(?:\(([^()\n]*)\)|"([^"\n]*)"|([^"()\n]*)\))/g, hit = re.exec(s), line = "", low, when, num, hitO, hitS, out;
+    while (hit) { line = hit[1] || hit[2] || hit[3] || line; hit = re.exec(s); }   /* the last one counts */
+    if (!line) { return null; }
+    line = line.replace(/\b(mrs?|ms|dr|st)\.(?=\s)/gi, "$1").replace(/\bsydney\b/gi, "Syd").replace(/\b(Syd) Bronson\b|\b(Leo) Alvarez\b/gi, "$1$2");
+    low = clean(line); when = low.split(/\bhere with\b|\bothers?\b|\bcommands?\s*:/)[0];
+    out = { n: -1, day: dayIn(when), part: partIn(hours(when)), late: hours(when) !== when, others: "", set: null };
+    num = /\bday (\d{1,4})\b/.exec(when);
+    if (num) { out.n = parseInt(num[1], 10) - 1; }
+    hitO = /\b(?:here(?: with)?|others?(?: here| present)?(?: besides)?)(?: ([^:]{1,40}))?\s*:\s*([^.()\[\]"]*)/i.exec(line);
+    if (hitO && /\.\s*(?:commands?|syd and|leo and)\b/i.test(hitO[1] || "")) { hitO = null; }   /* "Here with Zach. Commands: none.": the names got lost */
+    out.lost = !hitO;
+    if (hitO) {
+      var names = hitO[2].split(/,|;|&|\band\b/), skip = ["", "none", "nobody", "no one", "n/a", "-", trim(clean(hitO[1] || ""))], kept = [], x;
+      for (x = 0; x < names.length; x++) { if (!has(skip, trim(clean(names[x])))) { kept.push(trim(names[x])); } }
+      out.others = kept.join(", ").slice(0, 80);
+    }
+    hitS = /\bcommands?( in force)?\s*:\s*([^.]*)/.exec(low);
+    if (hitS && /^\W*none\b/.test(hitS[2])) { out.set = "none"; }
+    else if (hitS && hitS[1]) { out.set = trim(hitS[2]); }
+    else { out.odd = true; }   /* only the script writes "in force": a command without it is the model's own idea */
+    var pair = /\b(syd|leo) and [^:"]{1,40}:\s*(friends|dating|together)\b/g;
+    hitS = pair.exec(low);
+    while (hitS) { out.set = (out.set && !/^\W*none\b/.test(out.set) ? out.set + ", " : "") + hitS[1] + " " + hitS[2]; hitS = pair.exec(low); }
+    if (out.n < 0 && out.day < 0 && out.part < 0) { return null; }
+    return out;
+  }
+
+  /* ---- read the chat ---- */
+  var log = [], raw = chat.last_messages || chat.lastMessages || [], i, j, k, m, t, who;
+  function entry(text, who) { return { low: plain(clean(noMark(text))), raw: noMark(text), text: text, who: who, mark: null, meta: false }; }
+  for (i = 0; i < raw.length; i++) {
+    m = raw[i]; t = ""; who = "";
+    if (typeof m === "string") { t = m; }
+    else if (m) {
+      t = str(m.message) || str(m.content) || str(m.text);
+      if (m.is_bot === true || m.role === "assistant" || m.role === "bot") { who = "bot"; }
+      else if (m.is_bot === false || m.role === "user") { who = "user"; }
+    }
+    if (t) { log.push(entry(t, who)); }
+  }
+  var lastText = str(chat.last_message) || str(chat.lastMessage);
+  if (lastText) {
+    var lastLow = plain(clean(noMark(lastText)));
+    if (log.length > 1 && log[0].low === lastLow) { log.reverse(); }   /* Janitor lists the newest first */
+    if (!log.length || log[log.length - 1].low !== lastLow) { log.push(entry(lastText, "user")); }
+  }
+  if (log.length && !log[log.length - 1].who) { log[log.length - 1].who = "user"; }
+  for (i = log.length - 2; i >= 0; i--) {
+    if (!log[i].who) { if (log[i + 1].who === "user") { log[i].who = "bot"; } else { log[i].who = "user"; } }
+  }
+  /* out-of-character messages and their answers aren't story */
+  for (i = 0; i < log.length; i++) {
+    if (log[i].who === "bot") { log[i].mark = readMark(log[i].text); }
+    else if (isOoc(log[i].low) || isList(log[i].low)) {
+      log[i].meta = true;
+      if (isRedo(log[i].low)) {   /* the last exchange is out, or only the last reply; what follows is story again */
+        if (i > 1) { log[i - 1].meta = true; if (!/\b(?:reply|response|rewrite|re-write|reword)\b/.test(log[i].low)) { log[i - 2].meta = true; } }
+      } else if (i + 1 < log.length && log[i + 1].who === "bot") { log[i + 1].meta = true; }
+    }
+  }
+  var last = "";
+  if (log.length) { last = log[log.length - 1].low; }
+  var count = log.length;
+  if (typeof chat.message_count === "number" && chat.message_count > count) { count = chat.message_count; }
+  var scenario = clean(ctx.character.scenario);
+
+  function recent(n, onlyWho) {
+    var out = [], k;
+    for (k = log.length - 1; k >= 0 && out.length < n; k--) {
+      if (!log[k].meta && (!onlyWho || log[k].who === onlyWho)) { out.push(log[k].low); }
+    }
+    return out;
+  }
+  function told(list) { var out = [], k; for (k = 0; k < list.length; k++) { out.push(narration(list[k])); } return out.join("\n"); }
+
+  function addP(block) { ctx.character.personality += "\n\n" + block; }
+  function addS(block) { ctx.character.scenario += "\n\n" + block; }
+
+  /* ---- [commands]: nothing in the prompt but the list, or he plays on ---- */
+  if (isList(last)) {
+    ctx.character.personality = NOTES.list;
+    ctx.character.scenario = "";
+    return;
+  }
+
+  /* ---- words that mean things are getting close ---- */
+  var romanceRe = /\b(?:kiss(?:es|ed|ing)?|blush(?:es|ed|ing)?|flirt(?:s|ed|ing)?|cuddl(?:e|es|ed|ing)|embrac(?:e|es|ed|ing)|hugs?|hugged|hugging|nuzzl(?:e|es|ed|ing)|caress(?:es|ed|ing)?|boyfriends?|in love|love (?:you|u)|attracted|attraction|handsome|crush on|hold(?:s|ing)? (?:his|your|ur|my|her|their|syd's|leo's) (?:hand|paw)s?|takes? (?:his|your|ur|my|her|their|syd's|leo's) (?:hand|paw)s?|leans? (?:in|closer|against)|pulls? (?:him|you|u|me|her|syd|leo) (?:close|closer|in))\b/;
+  var bedRe = /\b(?:undress(?:es|ed|ing)?|naked|nude|make love|made love|making love|moan(?:s|ed|ing)?|unbutton(?:s|ed|ing)?|unbuckl(?:e|es|ed|ing)|take me to bed|sleep with (?:me|him|you)|want you (?:now|tonight|inside)|straddl(?:e|es|ed|ing)|between (?:his|my|your|her) (?:legs|thighs)|aroused|have sex|having sex)\b/;
+
+  /* ---- your commands ---- */
+  var lastCmds = bracketed(last), known = false;
+  var held = { size: "", hum: "", syd: "", leo: "", pov: "", tags: "" }, typed = {}, typedAt = { syd: -1, leo: -1 };   /* what you've set in a message that's still in view; that beats the hidden line */
+  var close = { Syd: { stage: 0, typed: false, at: 0, couple: 0 }, Leo: { stage: 0, typed: false, at: 0, couple: 0 } };
+  for (i = 0; i < 2; i++) {   /* a couple already, if your scenario says so */
+    t = (scenario.match(new RegExp("[^.!?\\n]*\\b" + DUO[i].toLowerCase() + "\\b[^.!?\\n]*", "g")) || []).join("\n").replace(/[^\n]*\bchase\b[^\n]*/g, "");
+    if (/\b(?:boyfriends?|partners?|lovers?|married to|his husband)\b/.test(t)) { close[DUO[i]].couple = 4; } else if (/\bdating\b/.test(t)) { close[DUO[i]].couple = 3; }
+  }
+  /* a command as [setting, value], or null when it isn't one; for how close you are, the third is who it's about */
+  function setting(c) {
+    var hit, about = "", stage;
+    c = trim(c.replace(/^(?:we'?re|we are|we r|make it|set to|now) /, "").replace(/ (?:replies|reply|answers?|messages?|length|please|pls|plz|mode)(?= |$)/g, ""));
+    hit = /^(syd|leo|both)(?:'?s| is| are)? (away|gone|here|back)$/.exec(c);
+    if (hit) { return [hit[1], hit[2] === "away" || hit[2] === "gone" ? "away" : "here"]; }
+    hit = /^pov:? (syd|leo|off|both|none)$/.exec(c);
+    if (hit) { return ["pov", hit[1] === "syd" || hit[1] === "leo" ? hit[1] : "off"]; }
+    hit = /^(?:name ?)?tags:? (on|off)$/.exec(c);
+    if (hit) { return ["tags", hit[1]]; }
+    hit = /\b(syd|leo|both)\b/.exec(c);   /* "dating leo", "leo and me together" */
+    if (hit) { about = hit[1]; c = trim(c.replace(/\b(?:me (?:and|n|&) )?(?:with )?(?:syd|leo|both)\b(?: (?:and|n|&) (?:me|i)\b)?(?:'?re| are| r)?:?/, " ").replace(/ {2,}/g, " ")); }
+    stage = /^(?:just |best |close |good |only )*friends?$/.test(c) || c === "not dating" ? 2 : /^(?:dating|(?:a )?couple|going out|seeing each other)$/.test(c) ? 3 : /^(?:together|boyfriends?|partners|married|engaged|in love)$/.test(c) ? 4 : 0;
+    if (stage) { return ["stage", stage, about]; }
+    if (about) { return null; }
+    hit = /^(short|long|normal|medium|default)(?:er)?$/.exec(c);
+    if (hit) { return ["size", hit[1] === "short" || hit[1] === "long" ? hit[1] : "normal"]; }
+    if (/^(?:no|without) (?:the )?(?:hum|hysteria)$/.test(c)) { return ["hum", "off"]; }
+    hit = /^(?:the )?(?:hum|hysteria)\s*:?\s*(off|auto|on|\d{1,2})$/.exec(c);
+    if (hit) { return ["hum", hit[1] === "on" ? "auto" : hit[1] === "off" || hit[1] === "auto" ? hit[1] : String(Math.min(5, parseInt(hit[1], 10)))]; }
     return null;
   }
-  var sydPresence = newestOf([{ src: "\\[\\s*syd(?:ney)?\\s+away\\s*\\]", val: "away" },
-                              { src: "\\[\\s*syd(?:ney)?\\s+here\\s*\\]", val: "here" },
-                              { src: "\\[\\s*both\\s+here\\s*\\]", val: "here" }]);
-  var leoPresence = newestOf([{ src: "\\[\\s*leo\\s+away\\s*\\]", val: "away" },
-                              { src: "\\[\\s*leo\\s+here\\s*\\]", val: "here" },
-                              { src: "\\[\\s*both\\s+here\\s*\\]", val: "here" }]);
-  var sydAway = sydPresence === "away";
-  var leoAway = leoPresence === "away";
-  var pov = newestOf([{ src: "\\[\\s*pov\\s+syd(?:ney)?\\s*\\]", val: "syd" },
-                      { src: "\\[\\s*pov\\s+leo\\s*\\]", val: "leo" },
-                      { src: "\\[\\s*pov\\s+off\\s*\\]", val: "off" }]) || "off";
-  var tagsSetting = newestOf([{ src: "\\[\\s*tags\\s+on\\s*\\]", val: "on" },
-                              { src: "\\[\\s*tags\\s+off\\s*\\]", val: "off" }]);
-  var nameTags = tagsSetting ? (tagsSetting === "on") : NAME_TAGS_DEFAULT;
+  function youSet(name, value) { held[name] = value; typed[name] = true; }
+  /* "(ooc: keep replies to one short paragraph)" */
+  function askedSize(low) {
+    if (!/\b(?:repl(?:y|ies)|respon(?:se|ses|d)|answers?|messages?|paragraphs?|write|posts?)\b/.test(low)) { return ""; }
+    if (/\b(?:shorter|short (?:repl|respon|answer|message|paragraph|post|one)|(?:it|them|replies|responses|answers|messages|posts) (?:short|brief)\b|one (?:short )?paragraph)/.test(low)) { return "short"; }
+    if (/\b(?:longer|long (?:repl|respon|answer|message|paragraph|post|one)|(?:it|them|replies|responses|answers|messages|posts) long\b)/.test(low)) { return "long"; }
+    if (/\bnormal (?:length|size)\b/.test(low)) { return "normal"; }
+    return "";
+  }
+  /* everything one of your messages asks for; true if it held a command */
+  function obey(at) {
+    var found, any = false, k, one;
+    if (isOoc(log[at].low)) { found = askedSize(log[at].low); if (found) { youSet("size", found); } return false; }
+    found = bracketed(log[at].low).join(",").split(/\s*[,+;&]\s*/);   /* "[short, hum 2]" */
+    for (k = 0; k < found.length; k++) {
+      one = setting(found[k]);
+      if (one) {
+        any = true;
+        if (one[0] === "stage") { youAre(one[1], one[2], at); }
+        else if (one[0] === "both") { youSet("syd", one[1]); youSet("leo", one[1]); typedAt.syd = typedAt.leo = at; }
+        else { youSet(one[0], one[1]); if (typedAt[one[0]] !== undefined) { typedAt[one[0]] = at; } }
+      }
+    }
+    return any;
+  }
+  /* "[dating leo]"; without a name it's about the one your message names, or else about both */
+  function youAre(stage, about, at) {
+    var s = log[at].low.replace(/\[[^\]]*\]/g, " "), k, one;
+    if (!about && /\bsyd\b/.test(s) !== /\bleo\b/.test(s)) { about = /\bsyd\b/.test(s) ? "syd" : "leo"; }
+    for (k = 0; k < 2; k++) {
+      one = close[DUO[k]];
+      if (!about || about === "both" || about === DUO[k].toLowerCase()) { one.stage = stage; one.typed = true; one.at = at; }
+    }
+  }
+  /* the settings, the way the hidden line writes them */
+  function heldText() {
+    var keep = [];   /* length first: the lorebook's LENGTH entries look for "in force: short" and "in force: long" */
+    if (held.size === "short" || held.size === "long") { keep.push(held.size); }
+    if (held.hum && held.hum !== "auto") { keep.push("hum " + held.hum); }
+    if (held.syd === "away") { keep.push("syd away"); }
+    if (held.leo === "away") { keep.push("leo away"); }
+    if (held.pov === "syd" || held.pov === "leo") { keep.push("pov " + held.pov); }
+    if (held.tags && (held.tags === "on") !== NAME_TAGS_DEFAULT) { keep.push("tags " + held.tags); }
+    return keep.join(", ") || "none";
+  }
+  /* how close each of them is to you has a place of its own in the line: among the commands the model kept writing "none" over it */
+  function closeText(name) { var one = close[name]; return ["friends", "friends", "friends", "dating", "together"][one.stage === 2 ? 2 : Math.max(one.stage, one.couple)]; }
+  function allText() { var h = heldText(); return (h === "none" ? "" : h + ", ") + "syd " + closeText("Syd") + ", leo " + closeText("Leo"); }
+  /* The rest comes from the hidden lines still in view. The model sometimes garbles one or copies an old one,
+     so a value shown before doesn't come back, and a setting only goes once more lines lack it than have it.
+     One that turns up late, with nobody asking for it, is the model's own idea and doesn't count. */
+  var lines = [];
+  function fromLine(text) {
+    var parts = text.split(/[,;]|\band\b/), out = { garbled: false }, k, one;
+    for (k = 0; k < parts.length; k++) {
+      one = setting(trim(parts[k]));
+      if (!one || one[1] === "normal" || one[1] === "auto" || one[1] === "here" || one[0] === "both") {
+        if (trim(parts[k]) !== "none") { out.garbled = true; }   /* the script never writes these */
+      } else { out[one[0] === "stage" ? "close " + one[2] : one[0]] = one[1]; }
+    }
+    lines.push(out);
+  }
+  function remember(name) {
+    var value, shown = [], have = 0, lack = 0, before = 0, k, one;
+    if (typed[name]) { return; }
+    for (k = 0; k < lines.length; k++) {
+      one = lines[k][name];
+      if (one !== undefined) {
+        if (!has(shown, one)) { value = one; shown.push(one); }
+        have++; lack = 0;
+      } else if (!lines[k].garbled) { if (have) { lack++; } else { before++; } }
+    }
+    if (have && lack <= have && before <= have) { held[name] = value; }
+  }
+
+  /* The line says "friends" from the start, so only "dating" and "together" tell something.
+     One alone may be a slip; two aren't. "friends" doesn't keep it from growing later. */
+  function rememberClose(name) {
+    var d = 0, t = 0, f = 0, latest = 0, k, one;
+    if (close[name].typed) { return; }
+    for (k = 0; k < lines.length; k++) {
+      one = lines[k]["close " + name.toLowerCase()];
+      if (one === 2) { f++; } else if (one) { latest = one; if (one === 3) { d++; } else { t++; } }
+    }
+    if (d + t > 1 || (d + t && f < 2)) { close[name].stage = d > t ? 3 : t > d ? 4 : latest; }
+  }
+
+  /* ---- what day and hour is it ----
+     The hidden line knows best, unless it's an old one copied by mistake.
+     Your commands beat it; guesses from the prose only fill the gaps. */
+  var day = -1, part = -1, elapsed = 0, asleep = false, turningIn = false, startDay = -1;
+  var sure = count <= log.length;   /* the opening is still in view, so its day still holds */
+  var jumped = false;   /* your newest message starts a new scene */
+  var gap = 0;   /* how many days it jumped */
+  var hard = false, firm = false, seenMark = false, oldTimes = [];
+  var loose = false;   /* a new day, but nobody said what hour: his next line may */
+  var twice = "";   /* the wrong day he gives when he counts your jump a second time */
+  var NOT_NOW = /\b(?:tomorrow|yesterday|this|last|every|each|until|till|'?til|by|in the|since|most|some|other|one|for the|at|before|after|all|same|half the|spend the|stay the|through the) (?:morning|mornin'?|noon|midday|afternoon|evening|evenin'?|dusk|night|midnight|breakfast|lunch|supper)s?\b(?! (?:sun|sunlight|light|heat|shade|air|cool|breeze))|\bthe (?:morning|evening|night|day) (?:before|of|he|she|they|it|that|when)\b|\b(?:morning|evening|night|midnight|day)[ -](?:shift|watch|patrol|rounds?|stand|gown|shirt|clothes)\b|\btonight\b/g;
+
+  /* the hour a new scene starts at: "[friday] dinner at your place", "[two days later] "morning, sunshine"" */
+  function sceneTime(low) {
+    var s = hours(narration(low.replace(/\[[^\]]*\]/g, " "))).replace(NOT_NOW, " "), k = partIn(s), hit;
+    if (k >= 0) { return k; }
+    if (/\b(?:supper|dinner)\b/.test(s)) { return 3; }
+    if (/\blunch\b/.test(s)) { return 1; }
+    hit = /"\W{0,3}(?:(?:good|well|why),? )?(mornin|afternoon|evenin)/.exec(low);
+    return hit ? { mornin: 0, afternoon: 2, evenin: 3 }[hit[1]] : -1;
+  }
+  function moveTo(newDay) {
+    if (newDay < 0) { return; }
+    if (day >= 0) { elapsed += (newDay - day + 7) % 7; }
+    day = newDay; sure = true;
+  }
+  function nextDay(n) { n = n || 1; elapsed += n; if (day >= 0) { day = (day + n) % 7; } part = n > 1 ? 2 : 0; asleep = false; }
+  /* days gone by, according to the line; if its number and weekday disagree, the weekday wins */
+  function markDays(mk) {
+    var off;
+    if (mk.n < 0) { if (mk.day < 0 || day < 0) { return elapsed; } return elapsed + (mk.day - day + 7) % 7; }
+    if (mk.day < 0 || startDay < 0) { return mk.n; }
+    off = (((mk.day - startDay - mk.n) % 7) + 7) % 7;
+    if (off > 3) { off -= 7; }
+    return Math.max(0, mk.n + off);
+  }
+  /* "(ooc: skip to friday evening)" */
+  function skipTo(low) {
+    var hit = /\b(?:skip|jump|move|fast[- ]?forward|cut|go) (?:ahead |forward |on )?(?:to|until|till)\b([^.,;!?\n]{0,40})/.exec(low), d, p;
+    if (!hit) { return; }
+    d = dayIn(hit[1]); p = partIn(hit[1]);
+    if (/\bnext (?:day|morning)\b|\btomorrow\b/.test(hit[1])) { nextDay(); hard = true; }
+    if (d >= 0) { moveTo(d); }
+    if (p >= 0) { part = p; }
+    if (d >= 0 || p >= 0) { asleep = false; hard = true; }
+  }
+
+  if (SETTINGS.startDay) { day = dayIn(clean(SETTINGS.startDay)); } else { day = dayIn(scenario); }
+  if (SETTINGS.startTime) { part = partIn(clean(SETTINGS.startTime)); } else { part = partIn(scenario.replace(NOT_NOW, " ")); }
+  if (day < 0) { day = 1; if (part < 0) { part = 3; } }   /* the opening is on a Monday evening */
+  startDay = day;
+
+  var SLEEP = /\b(?:(?:falls?|fell) (?:back )?asleep|(?:drift(?:s|ed)?|doz(?:e|es|ed)|nod(?:s|ded)?) off|drift(?:s|ed)? (?:back )?to sleep|(?:go(?:es)?|went|gone|head(?:s|ed)?) (?:off )?to (?:bed|sleep)|sleep(?:s|ing)? (?:until|till|through|in (?:his|her|your|ur|my|their|the same)|beside|next to)|crash(?:es|ed)? (?:on|at|in) (?:the|your|ur|his|my|syd's|leo's) (?:couch|sofa|floor|bed|place|apartment|room|truck)|pass(?:es|ed)? out (?:on|in|next to|against|beside)|turn(?:s|ed)? in for|call(?:s|ed)? it a night|(?:they|we|he|she|i|you|u|syd|leo) slept(?= ?(?:[.,;!]|until|till|side by side|like|beside)))\b|\b(?:they|we|he|she|i|you|u|syd|leo) slept ?[.,;!]/;
+  var TO_BED_TOGETHER = /\b(?:to bed with|(?:take|takes|took|pull|pulls|carry|carries) (?:him|me|you|u|her|syd|leo) (?:in)?to bed)\b/;
+  var WOKE = /\b(?:(?:the )?(?:next|following) (?:day|morning|mornin')|the morning after|come morning|wakes?(?: up)?|woke(?: up)?|waking up|sun(?:light)? (?:comes|came|slants|falls|pours) (?:in|through|up)|good morning|rooster)\b/;
+  var STILL_DARK = /\b(?:middle of the night|still dark|midnight|nightmares?|before dawn|can'?t sleep|couldn'?t sleep|in the dark|small hours)\b/;
+  var DAWN = /\b(?:dawn|sunrise|sunup|daybreak|first light|good mornin'?g?|morning (?:light|sun|comes|came|finds|found))\b|^\W*(?:the )?(?:next )?morning\b/;
+  var DAY_LABEL = /(?:^|\n)[^a-z0-9\n]{0,4}(?:it(?:'s| is| was) )?(?:now )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b(?!'s| (?:was|were|had|suck(?:s|ed)|didn'?t|is (?:gonna|going|when|the)))/;
+  var NEXT_DAY = /\b(?:the )?(?:next|following) (?:day|morning|mornin')\b/;
+  var OPENS_NEXT_DAY = /(?:^|[.!?\n]\s*)\W*(?:on )?(?:the )?(?:next|following) (?:day|morning|mornin')\b|\b(?:next|following) (?:day|morning|mornin'),/;
+  var TIME_PASSES = /\b(?:(?:next|following|other|another|new) (?:day|morning|night|week|weekend|afternoon|evening)|(?:nights?|days?|weeks?|months?) later|later that|morning|dawn|daylight|sunrise|sunup|breakfast|tomorrow|wakes?|woke|waking|slept|sleeps?|sleeping|asleep|overnight|weekend|skip(?:s|ped|ping)?|time ?skip|fast[- ]?forward|birthday|christmas)\b/;
+  function movedOn(at, to) {   /* does his reply, or the message before it, say that a day went by? */
+    var s = log[at].low + "\n" + log[at - 1].low;
+    return TIME_PASSES.test(s) || (to >= 0 && new RegExp("\\b" + DAYS[to] + "\\b", "i").test(s));
+  }
+  var THEY_SLEEP = new RegExp("\\b(?:" + CAST.join("|") + ")\\b[^.!?,\\n]{0,40}?(?=[.!?,\\n]| and | while | so | but |$)", "gi");   /* "jenna falls asleep on the couch" doesn't make it night */
+  function sleeps(story) {
+    story = story.replace(THEY_SLEEP, " ");
+    if (TO_BED_TOGETHER.test(story)) { return false; }
+    return SLEEP.test(story) || (/\bgood ?night\b/.test(story) && /\b(?:bed|pillow|blankets?|asleep|sleep)\b/.test(story));
+  }
+
+  for (i = 0; i < log.length; i++) {
+    var low = log[i].low, moved = false, timed = false, p, d, jump, late, dayBefore = elapsed, mark = log[i].mark;
+    if (i) { log[i - 1].at = elapsed; }   /* which day each message is on */
+    gap = 0;
+
+    /* a reply with the hidden line */
+    if (mark) {
+      var stamp = mark.n + "/" + mark.day + "/" + mark.part, behind;
+      d = markDays(mark);
+      if (mark.late && mark.part === 4 && part >= 3 && d === elapsed + 1) { d = elapsed; mark.n = d; mark.day = day; }   /* "Tuesday, past two in the morning" is still Monday night here */
+      if (sure && i && log[i - 1].leap && d > elapsed) { twice = mark.n + "/" + mark.day; }
+      if (sure && i && d > elapsed && !asleep && !log[i - 1].leap && !movedOn(i, mark.day)) { d = elapsed; mark.n = d; mark.day = day; }   /* nothing says a day went by: the model lost count */
+      behind = d < elapsed || (d === elapsed && !loose && part >= 0 && mark.part >= 0 && mark.part < part);
+      if (!(d > elapsed && twice === mark.n + "/" + mark.day) && (!sure || !behind || !(hard || (firm && has(oldTimes, stamp))))) {
+        if (d > elapsed) { asleep = false; }
+        elapsed = d;
+        if (mark.day >= 0) { day = mark.day; } else if (startDay >= 0) { day = (startDay + d) % 7; }
+        if (mark.part >= 0) { part = mark.part; }
+        if (mark.n >= 0 || mark.day >= 0) { sure = true; }
+        hard = false; firm = false; loose = false;
+      }
+      oldTimes.push(stamp);
+      if (mark.set !== null) { fromLine(mark.set); }
+      seenMark = true;
+      if (!log[i].meta && part >= 3 && sleeps(narration(low))) { asleep = true; }
+      continue;
+    }
+
+    if (log[i].meta) {
+      if (log[i].who === "user" && isOoc(low)) { skipTo(low); obey(i); log[i].leap = hard && elapsed > dayBefore; }
+      continue;
+    }
+
+    if (log[i].who === "user") {
+      var cmds = bracketed(low).concat(skips(low));
+      for (j = 0; j < cmds.length; j++) {
+        cmds[j] = fullDays(cmds[j]);
+        jump = daysOn(cmds[j]); d = dayIn(cmds[j]); p = partIn(hours(cmds[j]));
+        if (jump || d >= 0 || p >= 0) {
+          if (jump && d < 0) { nextDay(jump); }
+          if (d >= 0) { moveTo(d); }
+          if (p === 0 && part > 2 && !jump && d < 0) { nextDay(); }   /* "[morning]" at night: the next one */
+          if (p >= 0) { part = p; timed = true; }
+          asleep = false; moved = true;
+        }
+      }
+      if (moved) {
+        hard = true;
+        if (!timed) { p = sceneTime(low); if (p >= 0) { part = p; timed = true; } }   /* "[next day] it's past noon when..." */
+        loose = !timed && elapsed > dayBefore;
+      }
+      if ((obey(i) || moved) && i === log.length - 1) { known = true; }
+      if (moved && i === log.length - 1) { jumped = true; }
+    }
+
+    if (!moved) {
+      var story = narration(low.replace(/\[[^\]]*\]/g, " "));
+      var label = DAY_LABEL.exec(story);
+      late = hours(story);
+      if (!label) { late = late.replace(/\b(?:sun|mon|tues|wednes|thurs|fri|satur)days? (?:morning|noon|afternoon|evening|night|nite)s?\b/g, " "); }   /* "what are you doing friday night" */
+      p = partIn(late.replace(NOT_NOW, " "));
+      if (p < 0 && part >= 0 && log[i].who === "user") {   /* "a few hours later" */
+        d = /(?:^|[\[.!?\n]\s*)(?:about |like |some )?(?:a )?(an?|one|two|couple|three|few|four|several|five|six|seven|eight|\d{1,2})(?: of)? (?:more )?h(?:ou)?rs? (?:later|pass(?:es)?|go(?:es)? by)\b/.exec(low);
+        if (d) { d = MANY[d[1]] || parseInt(d[1], 10) || 1; p = Math.min(4, part + (d < 2 ? 0 : d < 6 ? 1 : 2)); }
+      }
+      jump = WOKE.test(story);
+      d = 0;
+      if (log[i].who === "user" && !label && /^\W*(?:about |almost |nearly )?(?:a |an )?\w+(?: of)? (?:day|night|week|month)s? later\b/.test(story)) { d = daysOn(" " + trim(story)); }   /* "Three days later, ..." */
+      if (label) {
+        d = dayIn(label[1]);
+        if (d !== day && (day < 0 || (d - day + 7) % 7 < 5)) { moveTo(d); hard = true; asleep = false; if (p < 0) { p = 0; part = 0; } else { part = p; } }
+      }
+      if (asleep && (bedRe.test(story) || romanceRe.test(story)) && !jump && !DAWN.test(story)) { asleep = false; }
+      if (d > 0 && !label) { nextDay(d); hard = true; p = sceneTime(low); if (p >= 0) { part = p; } loose = p < 0; }
+      else if (asleep) {
+        if ((STILL_DARK.test(story) || /\bnightfall\b/.test(late)) && !DAWN.test(story)) { part = 4; asleep = false; }
+        else if (jump || DAWN.test(story) || p === 0 || /\bbreakfast\b/.test(story)) { nextDay(); firm = true; if (p > 0 && p < 4) { part = p; } }
+        else if (log[i].who === "user" && !seenMark && !SLEEP.test(story)) { nextDay(); firm = true; }
+      } else if (NEXT_DAY.test(story) && !label) {
+        nextDay(); firm = true; if (p > 0) { part = p; }
+        if (OPENS_NEXT_DAY.test(story)) { hard = true; }
+      } else if (p >= 0) {
+        if (part < 0 || p >= part) { part = p; }
+        else if (p === 0 && DAWN.test(story)) { nextDay(); firm = true; }
+      }
+      if (elapsed > dayBefore && log[i].who === "user" && i === log.length - 1) { jumped = true; }
+      if (sleeps(story) && elapsed === dayBefore) {
+        asleep = true; if (part < 4) { part = 4; }
+        if (i === log.length - 1) { turningIn = true; }
+      }
+    }
+    gap = elapsed - dayBefore;
+    log[i].leap = hard && gap > 0;   /* you said what day it is, so his answer can't move it on */
+  }
+  if (log.length) { log[log.length - 1].at = elapsed; }
+  if (day >= 0 && startDay >= 0) {
+    var span = (day - startDay + 7) % 7;
+    if (span > elapsed) { elapsed = span; }
+  }
+  var clock = sure && day >= 0 && part >= 0;   /* can we say what time it is */
+  remember("size"); remember("hum"); remember("syd"); remember("leo"); remember("pov"); remember("tags"); rememberClose("Syd"); rememberClose("Leo");
+  var humSet = held.hum;
+
+  /* ---- how close are they ----
+     Your commands say so. Without one it moves on by itself only when it goes both ways: a real kiss of yours that Syd or Leo
+     gives back makes it "dating" with him, and "i love you" both ways after that "together". */
+  var LOVE = /\blove (?:you|u)\b(?! ?,? (?:man|dude|bro|buddy|guys|all|both)\b)/;
+  var NOT_YET = /\b(?:can'?t|shouldn'?t|not (?:yet|ready|sure)|(?:pulls?|leans?|steps?|scoots?|jerks?|draws?|ducks?|turns?) (?:back|away)|wait|stop)\b/;
+  var PECK = /\bkiss(?:es|ed|ing)?(?: (?:him|you|u|his|your|ur|the|on|to|against|top|back|side|tip|corner|of|both|syd|leo))* (?:cheek|forehead|nose|hand|paw|head|ear|temple|knuckle|brow|snout|hair|fur|shoulder|wrist)s?\b/g;   /* a peck on the cheek isn't dating */
+  var YOU_KISS = /\bkiss(?:es|ed|ing)? (?:him|you|u|his|your|ur|back|(?:syd|leo)(?:'?s)?)\b|\bwe(?:'?re| are)? (?:\w+ )?kiss(?:ing)?\b/;
+  var KISSES_BACK = /\bkiss(?:es|ed|ing) (?:[a-z']+ )?back\b|\b(?:returns?|returned|deepens?|deepened|answers?|answered|meets?|met|(?:melt|lean|sink|press)(?:s|es|ed)? into) (?:the|your|his|that) kiss\b|(?:^|[.!?,;\n]\s*|\b(?:and|then|he|syd|leo) )(?:just |[a-z]+ly )?kiss(?:es|ed) (?!the\b|his teeth\b)[a-z]+\b/;   /* "the spot where you kissed him" isn't him kissing back */
+  function meant(at, name) {   /* is that message about him, and not about the other one? */
+    var other = DUO[name === "Syd" ? 1 : 0].toLowerCase(), low = log[at].low, line = at ? log[at - 1].mark : null, me = new RegExp("\\b" + name.toLowerCase() + "\\b");
+    if (me.test(low) || new RegExp("\\b" + other + "\\b").test(low)) { return me.test(low) && !new RegExp("\\b" + other + "\\b").test(low); }
+    return !!line && !line.lost && me.test(clean(line.others)) && !new RegExp("\\b" + other + "\\b").test(clean(line.others));
+  }
+  for (j = 0; j < 2; j++) {
+    k = close[DUO[j]];
+    for (i = k.at; k.stage !== 2 && i < log.length - 1; i++) {   /* [friends] means friends, whatever the prose says */
+      if (log[i].who !== "user" || log[i].meta || log[i + 1].who !== "bot" || log[i + 1].meta || !meant(i, DUO[j])) { continue; }
+      if (Math.max(k.stage, k.couple) < 3 && YOU_KISS.test(narration(log[i].low).replace(PECK, " ")) &&
+          KISSES_BACK.test(narration(log[i + 1].low).replace(PECK, " ")) && !NOT_YET.test(log[i + 1].low)) { k.stage = 3; }
+      if (Math.max(k.stage, k.couple) === 3 && LOVE.test(log[i].low) && LOVE.test(log[i + 1].low)) { k.stage = 4; }
+    }
+  }
+
+  /* ---- who is in the scene, Syd and Leo included: the hidden line says so ---- */
+  var newest = null, lastBot = null, others = "";
+  for (i = log.length - 1; i >= 0 && !newest; i--) { if (log[i].who === "user" && !log[i].meta) { newest = log[i]; } }
+  for (i = log.length - 1; i >= 0 && !lastBot; i--) { if (log[i].who === "bot" && (log[i].mark || !log[i].meta)) { lastBot = log[i]; } }
+  /* "leo grabs his keys and leaves", "jenna hugs tj and heads out" (that's jenna, not tj), "jenna leaves w tj" (both) */
+  var NAMES = CAST.join("|").toLowerCase(), LIST = "(?:(?:" + NAMES + ")(?:,? (?:and|n|&) |, ))*";
+  var MEN = /^(?:flynn|chase|carl|tj|syd|leo|duke|kudzu|micha|clint|brian|jeremy|julian|daxton)$/i;
+  /* questions, wishes and old stories: "should we go home", "jenna wants to leave", "about how leo left once" */
+  var ASKS = "(?:did|should|could|can|wheres?|where's|why|what(?:'?s)?|how(?:'?s)?|maybe|let'?s|(?:i|we|you|u) (?:wanna|want to|gotta|need to|have to|should|might|think|guess|hope|could|can|will|would)|i'd|i'll|i'?m gonna)\\b";
+  var HEARSAY = new RegExp("(?:^|[.!?,\\n]\\s*)(?:(?:so|and|but|ok|okay|hey|yo|then) )?(?:(?:does|do|will|would|is|are|was|were|has|have|who)\\b|" + ASKS + ")[^.!?,\\n]*"
+    + "|\\b(?:so|and|but|ok|okay|hey|yo|then) " + ASKS + "[^.!?,\\n]*"
+    + "|\\b(?:" + NAMES + ") (?:just |already )?(?:left|gone|took off|went home)(?: already)?\\?"
+    + "|\\b(?:wants?|wanted|needs?|needed|has|have|had|ready|supposed|tries|trying|asks?|asked|tells?|told|begs?|time) (?:[a-z]+ ){0,2}to (?:go|leave|head|get|walk|drive)\\b[^.!?,\\n]*"
+    + "|\\b(?:about (?:how|when|that|the (?:time|day|night)|(?:" + NAMES + "))|remember(?:s|ed)?|if|whether|how|that (?:time|day|night)|wish|imagine|dream(?:s|t|ed)?)\\b[^.!?,\\n]*", "g");
+  var WITH_ME = new RegExp("\\b(?:me|i|we|us),? (?:and|n|&) (?:(?:" + NAMES + ")(?:,? (?:and|n|&) |, | ))+", "g");   /* "me and jenna leave": she's coming along */
+  var NOT_IT = "(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\\b))";   /* "leaves his jacket" isn't leaving */
+  var THEIRS = "to (?:bed|sleep|(?:his|her|their) (?:own )?(?:rooms?|places?|houses?|apartment|parents|folks))";
+  var OUT = "(?:out(?! of (?:[a-z]+ ){0,2}(?:shower|truck|car|cab|van|bathroom|bath|kitchen|bedroom|back|trees|woods|bushes|water|lake|bed)\\b)|outside|off(?! (?:on|at|about)\\b)|home|away|inside|upstairs|" + THEIRS + ")";   /* "steps out of his truck" is turning up */
+  var GOES = "(?:leaves?" + NOT_IT + "|left" + NOT_IT + "|(?:takes?|took) off(?! (?:his|her|their|the|an?|my|your|ur|it|one|some|both)\\b)"
+    + "|(?:bails?|bailed|dips?|dipped|splits?)(?= *(?:$|[.,!?;\\n]|(?:and|early|on us|too|for)\\b))|(?:peels?|peeled|speeds?|sped) (?:out|off|away)"
+    + "|(?:heads?|goes|go|walks?|storms?|stomps?|runs?|slips?|steps?|drives?|went|headed|walked|stepped|drove)(?: (?:back|up|on|over|right|straight))? " + OUT
+    + "|(?:heads?|headed|goes|went)(?: back)? in(?= *(?:$|[.,!?;\\n]|(?:and|for the night|to sleep)\\b))"   /* jenna heads in */
+    + "|(?:is|are) gone(?! (?:all |so |very |really |dead |completely )?(?:quiet|pale|still|white|silent|red|stiff|soft|cold|blank|weird|crazy|nuts)\\b))\\b";
+  var GOING = "(?:'?s|'?re| is| are) (?:just |already |finally )?(?:leaving|(?:heading|driving|walking|storming|going|taking) " + OUT + ")\\b(?! (?:tomorrow|soon|later|in|on|next|at|about|early|tonight|when|if|once|after)\\b)";
+  var TAKES = "(?:drives?|drove|takes?|took|walks?|walked|gives?|gave|brings?|brought|drags?|dragged|hauls?|hauled|carries|carried|sends?|sent)", HOMEWARD = "(?: a (?:ride|lift))?(?: back)? (?:home|" + THEIRS + ")\\b";
+  var TAKEN = new RegExp("\\b(?:i|we) (?:just |then )?" + TAKES + " " + LIST + "(?:" + NAMES + ")" + HOMEWARD);   /* "i drive jenna home": the rest stay behind */
+  function said(low) { return narration(low.replace(/\[[^\]]*\]|\*/g, ". ")).replace(HEARSAY, " ").replace(WITH_ME, "we "); }
+  function goesOff(name, low) {
+    var t = said(low || newest.low), n = name.toLowerCase(), START = "(?:^|[.!?,;\"\\n]\\s*|\\b(?:and|then|when|while|as|until|after|once|but|so) )";
+    var ALSO = "(?:(?:,? and|,) (?:" + NAMES + "))*", US = "(?![^.!?,\"]{0,20} (?:with|behind|beside) (?:me|us|you|u|tj)\\b)", c;
+    var ways = [
+      START + n + "\\b" + ALSO + "(?:[^.!?\"]{0,60}(?:,| and| then))? (?:just |finally |already |both )?" + GOES + US,   /* carl says he's tired and heads home */
+      START + n + GOING + US,   /* carl's heading home */
+      "\\b" + n + "(?:'?s| is)? (?:not|isn'?t|ain'?t) (?:here|there|around|with us|coming)\\b",   /* carl's not here */
+      "\\b(?!" + n + "\\b)(?:" + NAMES + ") (?:[^.!?\"]{0,40} )?" + GOES + "(?: [a-z]+){0,4} with " + LIST + n + "\\b(?!'s)",   /* jenna leaves with carl */
+      "\\b(?:" + NAMES + ") " + TAKES + " " + LIST + n + HOMEWARD,   /* jenna drives carl home */
+      START + n + " " + TAKES + " (?:" + LIST + "(?:" + NAMES + ")|him|her|them)" + HOMEWARD,   /* and she's gone too */
+      "\\b(?:" + NAMES + ") follows? " + n + " " + OUT, START + n + " follows? (?:" + NAMES + "|him|her|them) " + OUT,   /* jenna follows carl out */
+      "\\b" + n + "\\b(?:(?!\\b(?:" + NAMES + ")\\b)[^.!?\"]){0,50}(?:,| and| then) " + (MEN.test(name) ? "he" : "she") + " (?:just |finally |already )?" + GOES + US,   /* i tell carl goodnight and he leaves */
+      "\\b(?:i|we|you|u)\\b(?:[^.!?\"]{0,60} )?(?:leave|left|drive|drove|(?:go|went|head|headed|walk|walked|sneak|snuck|slip|slipped|run|ran|ride|rode|take|took)(?: back)? " + OUT + ")\\b[^.!?\"]{0,40} without (?:even )?(?:(?:waking|telling|waiting for|asking|bothering)(?: up)? )?" + LIST + n + "\\b(?!'s)",   /* we drive off without waking leo */
+      "\\b(?:i|we|you|u) (?:just )?(?:leave|left|ditch) " + LIST + n + ALSO + "(?: (?:there|behind|to it|at|with|alone|sleeping|in|on|by|outside|inside)\\b| ?(?:[.,!?;\\n]|$))"];   /* we leave carl at the table */
+    for (c = 0; c < ways.length; c++) { if (new RegExp(ways[c]).test(t)) { return true; } }
+    return false;
+  }
+  /* "i drive us back to the motel", "we r at the diner now": the scene goes somewhere. "jenna goes up to her room" doesn't move it. */
+  var DEST = "(?:(?:to|at|into|in|inside|onto|on|outside|by|up) (?:(?:the|my|your|ur|his|her|their|our|a|an|this|that|[a-z]+'?s) )?(?:[a-z]+ )?(?:motel|rooms?|diner|lake|shore|beach|dock|pier|truck|car|van|garage|shop|station|store|market|bar|gym|house|place|apartment|trailer|town|payton|church|mines?|tunnels?|desert|trail|cliffs?|roof|porch|lot|street|road|highway|park|playground|school|library|hall|cemetery|river|creek|tracks|field|woods|trees|camp|campsite|table|booth|pool|bathroom|kitchen|hospital|clinic|office)|(?:back )?home)\\b";
+  var TRAVELS = new RegExp("(?:\\b(?:i|we)|(?:^|[.!?,;:\\n]\\s*|\\b(?:and|then|when|so|but|ok|okay|after|once|while|as) )(?:you|u|(?:me|you|u) and (?:me|i|you|u|" + NAMES + ")))\\b(?:(?!\\b(?:" + NAMES + "|he|she|they|her|watch|see|hear|tell|ask)\\b)[^.!?\\n]){0,60}? "
+      + "(?:drive|drove|walk|walked|take|took|bring|brought|lead|led|drag|dragged|carry|carried|head|headed|go|went|ride|rode|get|got|pull|pulled|roll|rolled|sneak|snuck|hike|hiked|make|made|arrive|arrived|park|parked|swing|swung|follow|followed|come|came|run|ran|end|ended|show|showed|stop|stopped|step|stepped|slip|slipped|climb|climbed)\\b(?: [a-z']+){0,6}? " + DEST
+    + "|\\b(?:" + NAMES + "|he|she) (?:drives?|drove|takes?|took|walks?|walked|brings?|brought|leads?|led|drags?|dragged|carries|carried|pulls?|pulled) (?:us|me|you|u|all of us|every(?:body|one))\\b(?: [a-z']+){0,5}? " + DEST   /* leo drives us home */
+    + "|\\b(?:we|i)(?: am| are|'re|'m|re|m) (?:[a-z]+ ){0,3}?" + DEST);   /* we're squeezed in a booth */
+  function travels(low) { return TRAVELS.test(said(low)) && !/\b(?:alone|by myself|on my own|without (?:you|u|him|them|tj|syd|leo))\b/.test(low); }
+  /* "carl and jenna slide into our booth", "tj asks": you've put them in the scene */
+  var ACTS = "(?:walks?|comes?|slides?|sits?|steps?|runs?|leans?|stands?|drops?|barges?|bursts?|storms?|climbs?|crawls?|wanders?|pulls?|gets?|hops?|jumps?|piles?|squeezes?|heads? (?:over|back)|walks? (?:right|back)|scoots?) (?:in|into|up|over|out|down|back|by|next|across|beside|between|on|onto|against|there|through|closer|with|to)\\b|shows? up|joins? |knocks?\\b|opens? the|(?:nods?|laughs?|grins?|shrugs?|sighs?|snorts?|groans?|waves?|stares?|glares?|looks? (?:at|up|over|down|away|like)|turns? (?:around|to)|hands? (?:me|you|u|us)|grabs?|throws?|drops?|puts?|brings?|sets?|pours?|slaps?|smacks?|kicks?|pokes?|nudges?|pats?|offers?|smiles?|winks?|rolls? (?:his|her) eyes|gives? (?:me|you|u|us)|elbows?|hugs?|shoves?|punches?)\\b|(?:'s |s | is | are | r )(?:sitting|standing|leaning|waiting|here\\b|already|back(?: (?:with|from|again|now)\\b| ?(?:[.,!?\\n]|$))|at the (?:door|table|counter|window)|in the (?:doorway|kitchen|room))";
+  var SPEAKS = "(?:says|asks|goes|yells|mutters|whispers|shouts)";
+  function present(low, fresh) {   /* fresh: the first line of a new scene, where "chase has papers everywhere" means he's there too */
+    var s = low.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]{0,800}"/g, " \"\" ").replace(/ {2,}/g, " "), out = [], c, w;
+    s = s.replace(new RegExp("\\b(" + NAMES + ")('?s (?:place|house|room|garage|trailer|shop|truck|car|porch|kitchen|basement|couch|apartment|yard)[,.]? (?:and |where |with )?)(him|he|her|she)(?= (?:and|is|has)\\b|'?s\\b)", "g"),
+      function (all, n, mid, one) { return MEN.test(n) === /^h(?:im|e)$/.test(one) ? n + mid + n : all; });   /* "carls place, him and jenna are arguing": him is carl */
+    var seen = s.replace(/\b(?:says?|said|hears?|heard|thinks?|thought|tells|told|texts?|texted|dreams?|dreamt|dreamed|remember|imagine|that|if|whether|about|like)\b[^.!?,\n]*/g, " ");   /* "jenna says flynn and leo are fighting" doesn't put those two here */
+    for (c = 0; c < CAST.length; c++) {
+      w = "\\b" + CAST[c].toLowerCase();
+      if (new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?: ?(?:" + ACTS + ")| " + SPEAKS + "(?: (?:to )?(?:nobody|me|you|u|us|him|syd|leo|everybody))?,? \"\"| (?:asks|says) if\\b|(?:'?s| is| are)? (?:right |already |still )?(?:across from|next to|beside|behind|between|opposite) (?:us|me|you|u|him|them)\\b" + (fresh ? "| (?:at|in|on|by|outside) (?:the|my|your|ur|a|his|her)\\b| (?:has|is|are|r|keeps?)\\b(?! (?:gone|out|home|away|not|missing|coming|at (?:home|work)))" : "") + ")").test(s) ||
+          new RegExp("\"\",? " + CAST[c].toLowerCase() + " " + SPEAKS + "\\b").test(s) ||
+          new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?:'s|s| is| are| r) (?:still |already |both |all |just )?(?:arguing|fighting|bickering|laughing|yelling|crying|singing|dancing|talking|whispering|playing|watching|eating|drinking|smoking|cooking|sleeping|asleep|passed out|sitting|standing|leaning|waiting|hanging|lying|laying|crouched|perched|hunched|staring|glaring|grinning|holding|fixing|helping|pacing)\\b").test(seen) ||
+          new RegExp("\\b(?:i|we) (?:just |finally |then |both )?(?:(?:find|found|meet|met|pick up|picked up|run into|ran into|bump into|catch|join|joined) " + LIST + CAST[c].toLowerCase() + "\\b(?!'s)(?! (?:tomorrow|later|tonight|at \\d))|(?:see|saw|spot|spotted|notice) " + LIST + CAST[c].toLowerCase() + " (?:at|in|outside|on|by|sitting|standing|waiting|leaning|through|across|over|there)\\b|(?:wave|waved|flag|call|yell|drag|motion) " + LIST + CAST[c].toLowerCase() + " (?:for |to come )?(?:over|in|inside|up)\\b)").test(seen)) { out.push(CAST[c]); }
+    }
+    if (/\b(?:every(?:body|one)|the (?:whole |entire )?(?:group|gang|crew))(?:'?s| is| are)? (?:all )?(?:here|there|already|shows? up|showed up|came|comes)\b/.test(s)) {
+      for (c = 0; c < 7; c++) { if (!has(out, CAST[c]) && !new RegExp("\\b(?:except|but|minus|without|besides|no|not)(?: for)? " + CAST[c].toLowerCase() + "\\b").test(s)) { out.push(CAST[c]); } }   /* the first seven are the group */
+    }
+    return along(s, out);
+  }
+  /* "jenna walks in w tj", "carl drags flynn in", "me n tj r outside": the second one is there too */
+  function along(s, out) {
+    var parts = s.split(/[.!?;\n]+/), c, i, n, p, hit, got = out.slice(0);
+    for (i = 0; i < parts.length; i++) {
+      p = " " + parts[i] + " ";
+      if (/\b(?:phone|text(?:s|ing|ed)?|call(?:s|ing|ed)?|facetim\w*|used to|wann?a|yesterday|remember|if)\b/.test(p)) { continue; }
+      for (c = 0; c < CAST.length; c++) {
+        n = CAST[c].toLowerCase();
+        if (has(got, CAST[c])) { continue; }
+        hit = new RegExp("\\b(?:" + NAMES + ") (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) " + n + " (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
+              new RegExp("\\b" + n + " (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) (?:" + NAMES + ") (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
+              new RegExp("\\b(?:i|we)(?:'?m|'?re| am| are| r)? (?:just |finally |then |both )?(?:walk|come|show up|roll up|pull up|turn up|sit|slide|stand|wait|step|climb|hop|barge|burst|stumble|stop by|swing by|ride)(?:s|ing|ting)?\\b[^,\"]{0,30} (?:with|w\\/?) " + LIST + n + "\\b(?!'s)").test(p) ||
+              new RegExp("\\bme (?:and|n|&) " + LIST + n + " (?:are|r|walk|come|show|roll|pull|sit|slide|stand|wait|step|climb|barge|knock|drive|pick|swing|stop|get|go|head|meet|find)\\b").test(p) ||
+              new RegExp("\\bi (?:bring|brought|drag|dragged|got|have) " + LIST + n + " (?:with me|w\\/? me|along|in|over|inside)\\b").test(p);
+        if (!hit && out.length) {
+          hit = new RegExp("\\b" + n + "(?:'?s| is)? (?:right |just |close )?(?:behind|after|with|beside|next to) (?:him|her|them)\\b").test(p);
+          for (var k = 0; !hit && k < out.length; k++) {   /* only in the sentence where somebody turns up or does something */
+            hit = new RegExp("\\b" + out[k].toLowerCase() + "\\b[^\"]{0,60} (?:with|w\\/?) " + LIST + n + "\\b(?!'s)").test(p);
+          }
+        }
+        if (hit) { got.push(CAST[c]); }
+      }
+    }
+    return got;
+  }
+  function there(name) { return new RegExp("\\b" + name + "\\b", "i").test(others); }
+  function put(name) { if (!there(name)) { others += (others ? ", " : "") + name; } }
+  function drop(name) {
+    var m = others ? others.split(", ") : [], kept = [], c;
+    for (c = 0; c < m.length; c++) { if (m[c].toLowerCase() !== name.toLowerCase()) { kept.push(m[c]); } }
+    others = kept.join(", ");
+  }
+  /* an older message of yours: who came and who went */
+  function comeAndGo(low, fresh) {
+    var was = fresh ? DUO.slice(0) : others ? others.split(", ") : [], came = present(low, fresh), c;
+    others = "";
+    for (c = 0; c < came.length; c++) { if (!has(was, came[c])) { was.push(came[c]); } }
+    for (c = 0; c < was.length; c++) { if (!/^[\w']+$/.test(was[c]) || !goesOff(was[c], low)) { others += (others ? ", " : "") + was[c]; } }
+  }
+  /* who is there after a message of yours: the names in "others", without the ones it sends off, with the ones it brings in */
+  function whoIsHere(newest, jumped) {
+    /* "when she's gone", "jenna heads home": that one has left */
+    var LEFT = /\b(when |once |after |as soon as |now |now that |until |till? )?(?:(?:the|your|ur|my) )?([a-z]{2,}?)(?:'?s|'?re|'?ve| is| are| has| have| both| all)? (?:gone(?! (?:all |so |very |really |dead |completely )?(?:quiet|pale|still|white|silent|red|stiff|soft|cold|blank|weird|crazy|nuts)\b)|leaves?(?! (?:his|her|their|the|an?|my|your|ur|it|him|them|me|us|you|u|some)\b(?! (?:room|house|place|party|garage|shop|diner|table|booth|building|truck|car|lake|motel|bar|gym|group|scene)\b))|left(?! (?:his|her|their|the|an?|my|your|it|him|them|me|us|hand|paw|eye|ear|arm|leg|foot|side|shoulder|cheek)\b)|(?:goes|go|heads?|walks?|drives?|runs?|storms?|steps?) (?:out|off(?! (?:on|at|about)\b)|home|away|upstairs))\b(?! (?:back )?(?:with|w\/?|behind|beside|next to|alongside|after) (?:us|you|u|me|him)\b)/g;
+    var byName = false, along2 = [];
+    function hasLeft(name, hit, many) {
+      var w = hit[2];
+      if (/^(?:they|them|others?|else|rest|everybody|everyone)$/.test(w)) { return !has(DUO, name); }
+      if (w === "he") { return !!hit[1] && many === 1; }
+      if (w === "she") { for (var c = 0, n = 0; c < m.length; c++) { if (!MEN.test(m[c])) { n++; } } return n === 1 && !MEN.test(name); }
+      return !/^(?:the|and|his|her|your|ur|our|their|that|this|who|one|was|has|had|been|not|just|two|you|we|it|if|so|is|as|to|or|me|us|my|im|no|then)$/.test(w) && new RegExp("\\b" + w + (w.length < 3 ? "\\b" : "")).test(clean(name));
+    }
+    /* "me and leo head out", "leo drives me home", "i leave with syd": who comes along when you go; the rest stay behind */
+    function comesAlong(s) {
+      var some = "((?:" + NAMES + ")(?:(?:,? (?:and|n|&)|,) (?:" + NAMES + "))*)(?!'s)\\b", c, hit, out = [];
+      var GO = "(?:leave|left|bail|take off|took off|split|(?:head|go|walk|drive|sneak|slip|run|step) (?:out|off|away|home|back|over|up|down|outside|upstairs|to|for)|get out of|(?:get|hop|climb|jump) in(?:to)? (?:his|my|the|syd'?s|leo'?s) (?:truck|car)|take (?:his|my|the|syd'?s|leo'?s) (?:truck|car)|(?:go|run) (?:and )?(?:get|grab|buy|find|see|check))\\b";
+      var ways = ["\\b(?:me|i) (?:and|n|&) " + some + " (?:both |just |then )?" + GO,
+                  "\\b" + some + " (?:and|n|&) (?:me|i) (?:both |just |then )?" + GO,
+                  "\\bi (?:just |then )?" + GO + "[^.!?,\"]{0,25} (?:with|w\\/?) " + some,
+                  "\\b(?:way|walk|ride|road|drive) (?:back|home)[^.!?,\"]{0,12} (?:with|w\\/?) " + some,
+                  "\\b" + some + " (?:(?:drives?|walks?|takes?|brings?) (?:me|us) (?:home|back|out|to|outside|upstairs|for a)\\b|gives? (?:me|us) a (?:ride|lift)\\b)",
+                  "\\b" + some + " (?:(?:comes?|goes|leaves?)(?: (?:out|off|away|home|back|over|up|down|outside|upstairs|along|inside)){0,2}|(?:walks?|drives?|heads?|rides?|sneaks?|slips?)(?: (?:out|off|away|home|back|over|up|down|outside|upstairs|along|inside)){1,2}) (?:with|w\\/?) me\\b",
+                  "\\bi (?:take|drive|walk|follow|drag|pull) " + some + " (?:home|back|out|outside|off|upstairs|away|to|for a)\\b"];
+      for (c = 0; c < ways.length && !hit; c++) { hit = new RegExp(ways[c]).exec(s); if (hit && / us /.test(hit[0])) { hit = null; } }
+      if (!hit) { return []; }
+      for (c = 0; c < CAST.length; c++) { if (new RegExp("\\b" + CAST[c].toLowerCase() + "\\b").test(hit[1])) { out.push(CAST[c]); } }
+      return out;
+    }
+    if (newest) {
+      t = narration(newest.low.replace(/\[[^\]]*\]/g, " "));
+      along2 = comesAlong(t);
+      for (j = along2.length - 1; j >= 0; j--) { if (goesOff(along2[j], newest.low)) { along2.splice(j, 1); } }   /* "i walk leo to his truck and he drives off" */
+      if (has(along2, "Syd") || has(along2, "Leo")) { others = along2.join(", "); byName = true; }
+      /* "i walk off alone", "i leave them there": everybody else stays behind */
+      if (/\bi (?:just |then |finally )?(?:go|walk|drive|head|leave|sneak|slip|run|storm|take|get|ride|hike|wander|stumble)\b[^.!?"]{0,60}\b(?:alone(?! (?:with|w)\b)|by myself|on my own|without (?:them|either|anybody|anyone))\b|\bi leave (?:them(?: both)?|both(?: of them)?|everybody|everyone|the two of them)\b(?= (?:there|behind|to it|at|by|in|on|with|alone)\b| ?(?:[.,!?\n]|$))|\b(?:they|the others|everybody|everyone|the two of them|both of them) (?:all |both )?stay(?:s|ed)? (?:there|here|behind|back|out there|out here|outside|inside|at|in|on)\b/.test(t)) {   /* clearAll, except "with jenna" */
+        m = CAST.slice(0); others = ""; byName = true;
+        for (j = 0; j < m.length; j++) { if (new RegExp("\\b(?:with|w\\/?) " + LIST + m[j].toLowerCase() + "\\b(?!'s)").test(t.replace(/\b(?:stays?|stayed|(?:'?s| is) still) with\b[^.!?,;\n]*/g, " "))) { put(m[j]); along2.push(m[j]); } }
+      }
+      /* "leo texts me", "i call syd": PHONE, so he's somewhere else */
+      for (j = 0; j < 2; j++) {
+        who = DUO[j].toLowerCase();
+        if (new RegExp("\\bi (?:\\w+ )?(?:text|phone|facetime|msg|message|dm|call(?= " + who + "(?: up| from| but| to| and (?:he|it|tell|ask)\\b| ?[.,!?\\n\"]|$))) " + who + "\\b(?!'?s)|\\b" + who + " (?:texts?|phones?|facetimes?|messages|calls?(?= me(?: up| from| back| on| at \\d| ?[.,!?\\n\"]|$))) me\\b|\\bon the phone (?:with|w\\/?) " + who + "\\b").test(t) && !/\b(?:under|across) the\b/.test(t)) { drop(DUO[j]); }
+      }
+      m = others ? others.split(", ") : []; var now = t.replace(HEARSAY, " "); who = LEFT.exec(now);
+      while (who) {
+        if (!/\b(?:me|i|we|us),? (?:and|n|&) (?:\w+,? (?:and|n|&) )*$/.test(now.slice(0, who.index))) {   /* "me and jenna leave": she's coming along */
+          for (j = m.length - 1; j >= 0; j--) { if (!has(along2, m[j]) && hasLeft(m[j], who, m.length)) { m.splice(j, 1); byName = true; } }
+        }
+        who = LEFT.exec(now);
+      }
+      for (j = m.length - 1; j >= 0; j--) {
+        who = m[j].toLowerCase();
+        if (/^[\w']+$/.test(who) && !has(along2, m[j]) && (goesOff(m[j], newest.low) || new RegExp("\\b" + who + " (?:\\w+ )?stays? (?:behind|there|back|home|at|in|inside|with (?:" + NAMES + "))\\b|\\b(?:leave|leaving|left) " + who + " (?:there|behind|with|at|alone|sleeping)\\b|\\b(?:go|leave|head|drive|out|off|over|there) without " + who + "\\b").test(t))) { m.splice(j, 1); byName = true; }
+      }
+      others = m.join(", ");
+      m = present(newest.low, false);
+      if (jumped) { j = present(newest.low, true); for (k = 0; k < j.length; k++) { if (!has(m, j[k])) { m.push(j[k]); } } }
+      if (/\b(?:you|u) (?:two|both|guys)\b|\b(?:both|the two) of (?:you|u|them)\b|\by'?all\b/.test(t)) { m.push("Syd", "Leo"); }
+      for (j = 0; j < m.length; j++) { if (has(along2, m[j]) || !goesOff(m[j], newest.low)) { put(m[j]); } }
+      /* "its leo", "i find syd behind the motel", "leos garage. hes under a car", "syd follows": he's there */
+      for (j = 0; j < 2; j++) {
+        who = DUO[j].toLowerCase();
+        if (new RegExp("(?:^|[.!?\\n]\\s*)(?:and |oh |hey )?it'?s (?:just |only )?" + who + "(?= ?(?:[.!?,\\n]|$))|\\bi (?!can'?t|cannot|don'?t|didn'?t|never|couldn'?t)(?:\\w+ ){0,2}?(?:visit|find|found|meet|met|(?:run|ran|bump) into|wake up (?:next to|beside|by)|catch up (?:to|with)|walk (?:up|over|back) to|go (?:over to|up to|back to|see)|sit (?:down )?(?:next to|by|beside|with)|pull up (?:to|at|next to)|knock on|(?:stop|swing|drop) by|show up at) (?:\\w+ )?" + who + "\\b|\\b" + who + "'?s (?:garage|place|truck|house|apartment|room|couch|door)\\b[^\"]{0,40}\\bhe(?:'?s| is)\\b|\\b" + who + "(?:'?s| is) (?:finally |already )?back(?: (?:with|from|already|again|now)\\b| ?(?:[.!?,\\n]|$))|\\b" + who + "(?:'?s| is)? (?:right behind|follow(?:s|ing)|tag(?:s|ging) along|trail(?:s|ing) (?:after|behind)|catch(?:es|ing) up|com(?:es|ing) (?:with|along|too)|(?:is )?driv(?:es|ing)(?= (?:us|and|while|with|w|the)\\b| ?(?:[.!?,\\n]|$)))").test(t) && !goesOff(DUO[j], newest.low)) { put(DUO[j]); }
+      }
+      /* "just me and leo", "alone with syd": the other one isn't there */
+      for (j = 0; j < 2; j++) {
+        who = DUO[j].toLowerCase();
+        k = !new RegExp("\\b" + DUO[1 - j].toLowerCase() + "\\b").test(newest.low);
+        if (k && there(DUO[j]) && (new RegExp("\\b(?:just|only) (?:(?:me|you|u) (?:and|n|&) )?" + who + "(?: (?:and|n|&) (?:me|i|you|u))?(?= ?(?:[.,;:!?\\n]|$|now\\b|left\\b|here\\b|tonight\\b|at\\b|in\\b|on\\b|by\\b|with me\\b))|\\balone with " + who + "\\b").test(t) ||
+            (new RegExp("\\b" + who + "(?:'?s)?\\b").test(newest.low) && /\b(?:the two of us|us two|just (?:me (?:and|n|&) (?:him|you|u)|(?:him|you|u) (?:and|n|&) (?:me|i))|alone with (?:him|you|u))\b/.test(t)) ||
+            (jumped && new RegExp("\\bi (?:\\w+ )?(?:visit|meet|find|wake|pick up|stop by|swing by|drop by|come by|go (?:see|find|to|over to)|show up at|walk into|pull up (?:at|to)) (?:\\w+ ){0,2}" + who + "(?:'?s)?\\b").test(t)))) { drop(DUO[1 - j]); }
+      }
+    }
+    /* "we drive": a stranger you met doesn't come along, unless you say so */
+    if (newest && others && /\b(?:we|i|you|u) (?:just |then |finally |both )?(?:drive|drove|leave|left(?! (?:the|my|your|ur|it|a))|take off|took off|bail|head (?:out|off|back|to|for|home)|walk (?:out|off|away|back)|get out of (?:here|there))\b/.test(t)) {
+      m = others.split(", "); others = "";
+      for (j = 0; j < m.length; j++) {
+        who = new RegExp("\\b(?:" + CAST.join("|") + ")\\b", "i").test(m[j]) || /^[A-Z][\w']+$/.test(m[j]);
+        if (who) { others += (others ? ", " : "") + m[j]; }
+      }
+    }
+    /* "on the way home", "just us": Syd and Leo are still there, the others aren't, except anyone you name */
+    var WENT = /\b(?:on the|the (?:whole |long )?) ?(?:way|walk|ride|road|drive) (?:back|home)\b|\b(?:walk(?:s|ed|ing)?|head(?:s|ed|ing)?|driv(?:e|es|ing)|drove|rid(?:e|es|ing)|rode|go(?:es|ing)?|went|gets?|got|half ?way|back) home\b|\b(?:driv(?:e|es|ing)|drove) (?:off|away|back)\b|\b(?:driv(?:e|es|ing)|drove|walk(?:s|ed|ing)?|tak(?:e|es|ing)|took|bring|brought) (?:you|u|him|us|me|tj|syd) (?:back |right )?(?:home|back)\b/;
+    var ALONE = /\b(?:just )?(?:the two of us|you and me|u and me|us two) (?:now|again|left|alone)\b|\b(?:just|only) (?:us(?: two| 2)?|the (?:two|2) of us|(?:you|u) (?:and|n|&) (?:me|i)|me (?:and|n|&) (?:you|u|syd|leo)|(?:syd|leo) (?:and|n|&) (?:me|i))\b(?! (?:guys|all|three|four|five|[3-9]|being|idiots))|\b(?:we're|were|we are|finally) alone\b/;
+    var HOME = (newest ? said(newest.low) : "").replace(/\b(?!(?:we|i|you|u|he|syd|leo|tj|us|me|and|then|both|all|just|finally|already|[a-z]+ly)\b)[a-z']+ (?:(?:walk|head|drive|ride)s|goes|gets|walked|headed|drove|rode|went|got) home\b/g, " ");   /* "some girl goes home" is only her */
+    if (newest && others && (ALONE.test(t) || ((!byName || /\bwe (?:[a-z]+ ){0,2}(?:walk|head|drive|go|ride|get|went|drove|rode|got) (?:back )?home\b/.test(t)) && (WENT.test(HOME) || TAKEN.test(t)))) && !/\b(?:all of us|(?:all|the) (?:three|four|five)|(?:three|four|five) of us|every(?:one|body)|with us)\b/.test(newest.low)) {
+      m = others.split(", "); others = "";
+      for (j = 0; j < m.length; j++) {
+        var w = clean(m[j]).split(/ (?:by|at|from|in|on|with|of|behind|near|outside) /)[0].split(" ");   /* "a waitress by the counter" */
+        who = has(DUO, m[j]);
+        for (k = 0; k < w.length; k++) {
+          w[k] = w[k].replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+          if (w[k].length > 1 && !/^(?:the|hi|her|your|our|their|and|old|young|little|two|three|some|of)$/.test(w[k]) && new RegExp("\\b" + w[k] + "s?\\b").test(newest.low)) { who = true; }
+        }
+        if (who) { others += (others ? ", " : "") + m[j]; }
+      }
+    }
+    /* "the 3 of us sit on the porch": you, Syd and Leo, and whoever else you name */
+    if (newest && /(?:^|[.!?,;:\n]\s*|\b(?:and|then|so|but|later|now|when|while|as|after [a-z]+|its|it's|just|only) )the (?:3|three) of us\b/.test(narration(newest.low.replace(/\[[^\]]*\]/g, ". ")).replace(HEARSAY, " "))) {
+      m = others ? others.split(", ") : []; others = DUO.join(", ");
+      for (j = 0; j < m.length; j++) { if (!has(DUO, m[j]) && new RegExp("\\b" + clean(m[j]).replace(/^(?:the|an?|some) /, "").split(" ")[0].replace(/[^a-z0-9']/g, "") + "s?\\b").test(newest.low)) { others += ", " + m[j]; } }
+    }
+  }
+  /* The model now and then copies its last line instead of the new one. If the names on it are the old ones to the letter, your message
+     in between is read again: who it sent off is gone and who it brought in is there, unless the reply has them doing something else. */
+  function staleLine() {
+    var at = -1, kept = others, out = [], want, one, old, c, story;
+    for (c = 2; c < log.length; c++) { if (log[c] === lastBot) { at = c; } }
+    if (at < 0) { return; }
+    one = log[at - 1]; old = log[at - 2]; story = narration(lastBot.low);
+    if (one.who !== "user" || one.meta || !old.mark || old.mark.lost || old.mark.others.toLowerCase() !== kept.toLowerCase()) { return; }
+    others = one.leap ? DUO.join(", ") : kept;
+    whoIsHere(one, !!one.leap);
+    want = others ? others.split(", ") : []; kept = kept ? kept.split(", ") : [];
+    for (c = 0; c < kept.length; c++) {
+      if (has(want, kept[c]) || (has(present(lastBot.low, false), kept[c]) && !goesOff(kept[c], lastBot.low))) { out.push(kept[c]); }
+    }
+    for (c = 0; c < want.length; c++) { if (!has(out, want[c]) && story.indexOf(want[c].toLowerCase()) !== -1) { out.push(want[c]); } }
+    others = out.join(", ");
+  }
+  /* The model left Syd or Leo off its line: believe it when he went somewhere, or when he was off the line before.
+     Otherwise it's a slip and he's still there. */
+  function slipped(name) {
+    var k, at = 0, said, n = name.toLowerCase(), OFF = new RegExp("\\b" + n + "\\b[^.!?\\n]{0,80}\\b(?:leaves?|left|gone|without|behind|stays?|disappears?|peels? out|(?:walks?|heads?|drives?|storms?|goes|go|stalks?|wanders?|runs?|slips?|stomps?|takes?|steps?|trudges?|jogs?|pulls?) (?:off|out|away|back|home|up|down|inside|outside|upstairs|toward|towards|to|for|after))\\b");
+    for (k = 0; k < log.length; k++) { if (log[k] === lastBot) { at = k; } }
+    if (there(name)) { return false; }
+    said = narration(lastBot.low);
+    for (k = at - 1; k >= 0; k--) {
+      if (log[k].who === "user" && new RegExp("\\[[^\\]]*\\b(?:" + n + "|both) (?:away|gone)\\b|\\b(?:just|only|alone|without|two of us)\\b").test(log[k].low)) { return false; }
+      said += "\n" + narration(log[k].low);
+      if (log[k].mark && !log[k].mark.lost) { return new RegExp("\\b" + n + "\\b", "i").test(log[k].mark.others) && !OFF.test(said); }
+    }
+    return false;
+  }
+  if (lastBot && lastBot.mark && !lastBot.mark.lost) {
+    others = lastBot.mark.others;
+    for (j = 0; j < 2; j++) { if (slipped(DUO[j])) { put(DUO[j]); } }
+    staleLine();
+  } else {   /* no line, or its names went missing: go by the last one that has them, and by who has come and gone since */
+    others = DUO.join(", ");
+    for (i = log.length - 1, k = true; i >= 0 && k; i--) {
+      if (log[i].mark && !log[i].mark.lost) { k = false; if (log[i].mark.n === elapsed) { others = log[i].mark.others; } }
+    }
+    for (i = k ? 0 : i + 2; i < log.length; i++) {
+      if (log[i].who === "user" && !log[i].meta && log[i] !== newest) { comeAndGo(log[i].low, log[i].leap); }
+    }
+  }
+  if (jumped) { others = DUO.join(", "); }   /* a new scene: both can be there again */
+  var before = others;
+
+  /* "[leo away]" holds until you bring him back, with [leo here] or with "leo walks in" */
+  for (j = 0; j < 2; j++) {
+    who = DUO[j].toLowerCase();
+    for (i = typedAt[who] + 1; held[who] === "away" && i < log.length; i++) {
+      if (log[i].who === "user" && !log[i].meta && new RegExp("\\b" + who + "(?:'?s| is)? (?:(?:finally|suddenly|just|then) )?(?:back\\b|(?:walks?|comes?|steps?|climbs?) (?:in|up|over|back|out|down|through)\\b|shows? (?:back )?up|joins? |knocks?\\b|returns?\\b|(?:pulls?|rolls?|turns?) up|gets? (?:back|here|in)\\b)").test(narration(log[i].low))) { held[who] = "here"; typedAt[who] = i; }
+    }
+  }
+
+  whoIsHere(newest, jumped);
+  /* your commands have the last word; Syd and Leo stand first in the list */
+  m = [];
+  for (j = 0; j < 2; j++) {
+    who = DUO[j].toLowerCase();
+    if (held[who] === "here" && typedAt[who] === log.length - 1) { put(DUO[j]); }
+    if (held[who] === "away") { drop(DUO[j]); }
+    if (there(DUO[j])) { m.push(DUO[j]); drop(DUO[j]); }
+  }
+  others = m.concat(others ? others.split(", ") : []).join(", ");
+
+  /* ---- the line for the start of this reply ---- */
+  function hiddenLine() {
+    var where = "Day N, Weekday evening";   /* a pattern to fill in, when the time isn't known */
+    if (clock) { where = "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part]; }
+    return "[ ](# \"" + where + ". Here with {{user}}: " + (others || "none") + ". Syd and {{user}}: " + closeText("Syd") + ". Leo and {{user}}: " + closeText("Leo") + (heldText() === "none" ? ". Commands: none" : ". Commands in force: " + heldText()) + ".\")";
+  }
+  function twoParts(second) {
+    return "EVERY REPLY HAS TWO PARTS:\n1) This bookkeeping line, " + (clock ? "copied exactly," : "with the story's real day and time filled in,") + " as the very first thing. It's required, " + (clock ? "it's already up to date, " : "") + "and {{user}} never sees it." + fresh + "\n" + hiddenLine()
+      + (clock ? (jumped || (log.length && log[log.length - 1].leap) ? "\nThe time jump in the newest message is already counted in it. If that message brings somebody in or leaves somebody behind, Syd and Leo included, change that in the line, and nothing else." : "\nIf somebody left or came in at the end of the last reply or in the newest message, Syd and Leo included, or if the newest message moves the clock, change that in the line, and nothing else.") + " How close they are and the Commands stay as they are here, even if the newest message has no command in it." : "") + "\n2) A blank line, then " + second;
+  }
+
+  var fresh = "";
+  if (lastBot && lastBot.mark && (lastBot.mark.n !== elapsed || lastBot.mark.part !== part || lastBot.mark.odd || lastBot.mark.set !== clean(allText()) || clean(lastBot.mark.others) !== clean(others))) { fresh = " It has changed since the last reply, so copy this one, not the old one."; }
+
+  /* ---- which day of the week is the story on (0 = Monday), and how bad is it ---- */
+  var storyDay = elapsed + (startDay >= 0 ? (startDay + 6) % 7 : 0);
+  if (!sure) { storyDay = Math.max(storyDay, Math.min(3, Math.floor(count / 40))); }
+  var calm = !ENABLE.hysteria || humSet === "off", asked = !!humSet && humSet !== "auto", level = Math.min(storyDay, 6), town, sydNow, chaseNow;
+  if (!calm && asked) { level = parseInt(humSet, 10); }
+  var over = storyDay > 6 && !asked;   /* the first week is behind them */
+  if (over) { town = STATUS_AFTER; sydNow = SYD_AFTER; chaseNow = CHASE_AFTER; }
+  else if (calm) { level = Math.min(storyDay, 1); town = STATUS_OFF; sydNow = SYD_ARC[level]; chaseNow = CHASE_ARC[level]; }
+  else { town = STATUS[level]; sydNow = SYD_ARC[level]; chaseNow = CHASE_ARC[level]; }
+
+  /* ---- out of character: answer as the writer and stop here ---- */
+  if (isOoc(last) && !isRedo(last)) {
+    addP(NOTES.ooc);
+    m = { friends: "close friends", dating: "dating, and it's new", together: "together" };
+    if (clock) { addS("RIGHT NOW IN THE STORY: Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". Here with {{user}}: " + (others || "none") + ". Syd and {{user}} are " + m[closeText("Syd")] + "; Leo and {{user}} are " + m[closeText("Leo")] + ". Echo: " + town + (calm ? "" : asked ? " {{user}} has set the hysteria to " + level + " out of 5." : over ? "" : " The hysteria starts on Wednesday, day 3, is at its worst on Friday, day 5, and comes to its turning point on Sunday, day 7.")); }
+    if (SETTINGS.marker && clock) { addS(twoParts("your answer.")); }
+    return;
+  }
+
+  /* ================= WHAT THE MODULES BELOW LOOK AT ================= */
+  function hasAny(text, list) {
+    for (var n = 0; n < list.length; n++) { if (text.indexOf(list[n]) !== -1) { return true; } }
+    return false;
+  }
+  var lowerHist = [], narrationHist = [], dayAnchor = 0;   // oldest first, without the out-of-character messages
+  for (i = 0; i < log.length; i++) {
+    if (!log[i].meta) { lowerHist.push(log[i].low); narrationHist.push(narration(log[i].low)); if (log[i].at !== elapsed) { dayAnchor = lowerHist.length; } }
+  }
+  var lastMsg = last;
+  var text = " " + lowerHist.slice(-DEPTH).join(" ") + " ";
+  var recentNarration = " " + narrationHist.slice(-DEPTH).join(" ") + " ";
+
+  var sydAway = !there("Syd");   // the hidden line and your commands say who is there
+  var leoAway = !there("Leo");
+  var pov = held.pov || "off";
+  var nameTags = held.tags ? (held.tags === "on") : NAME_TAGS_DEFAULT;
 
   var oneShot = "";
   if (/\[\s*syd(?:ney)?\s+first\s*\]/.test(lastMsg)) { oneShot = "sydFirst"; }
@@ -113,13 +964,11 @@
   else if (/\[\s*both\s*\]/.test(lastMsg)) { oneShot = "both"; }
   else if (/\[\s*syd(?:ney)?\s*\]/.test(lastMsg)) { oneShot = "syd"; }
   else if (/\[\s*leo\s*\]/.test(lastMsg)) { oneShot = "leo"; }
-  var ooc = /\(\s*ooc\b|\booc\s*:|\[\s*ooc\s*\]/.test(lastMsg);
-  var wantsCommands = /\[\s*commands?\s*\]/.test(lastMsg);
 
   // Who {{user}} is talking to, when no command says so.
   var plainMsg = lastMsg.replace(/\[[^\]]*\]/g, " ");
-  var sendsSydAway = /\[\s*syd(?:ney)?\s+away\s*\]/.test(lastMsg);
-  var sendsLeoAway = /\[\s*leo\s+away\s*\]/.test(lastMsg);
+  var sendsSydAway = sydAway && /\bsyd\b/i.test(before);   // by command, or because he walks off in this very message
+  var sendsLeoAway = leoAway && /\bleo\b/i.test(before);
   // A character who is away, or being sent away in this message, can be mentioned without being addressed.
   var sydNamed = /\b(?:syd|sydney)\b/.test(plainMsg) && !sydAway;
   var leoNamed = /\bleo\b/.test(plainMsg) && !leoAway;
@@ -138,79 +987,6 @@
   }
   var sydInvolved = !sydAway && focus !== "leo" && focus !== "leoAuto";
   var leoInvolved = !leoAway && focus !== "syd" && focus !== "sydAuto";
-
-  /* ================= TIME AWARENESS (never shown as a header) ================= */
-  var DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  var PART_NAMES = { morning: "morning", midday: "midday", afternoon: "afternoon", evening: "evening", night: "night", small: "the small hours" };
-  var SLEEP_RE = /\b(?:falls asleep|fell asleep|drifts off|drifted off|goes to sleep|went to sleep|finally sleeps|falls into sleep)\b/;
-  var WAKE_RE = /\b(?:wakes up|woke up|awakens|awoke|gets out of bed|got out of bed|morning comes|dawn breaks)\b/;
-  function removeNonCurrentReferences(str) {
-    return String(str || "")
-      .replace(/\b(?:tomorrow|the next day|next morning|next evening|next night|yesterday|last night|the night before|the previous (?:morning|afternoon|evening|night)|used to|usually)\b[^,.;!?]*/g, " ");
-  }
-  var day = 0;
-  var part = "morning";
-  var explicitDay = -1;
-  var explicitPart = "";
-  var explicitIdx = -1;
-  var DAY_RE = /(?:^|[\[\*(])\s*(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?:\s*[, :\-]\s*(morning|midday|afternoon|evening|night))?|\b(?:it's now|it is now|today is|the current day is)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?:\s+(morning|midday|afternoon|evening|night))?/g;
-  var TIME_RE_LIST = [
-    { p: "morning", re: /\b(?:it is now|it's now|currently)\s+(?:early |late )?morning\b|\b(?:dawn breaks|the sun rises|sunrise begins|first light appears|the sky begins to lighten)\b/g },
-    { p: "midday", re: /\b(?:it is now|it's now|currently)\s+(?:around )?(?:noon|midday)\b|\bthe sun is directly overhead\b/g },
-    { p: "afternoon", re: /\b(?:it is now|it's now|currently)\s+afternoon\b|\bthe afternoon settles in\b/g },
-    { p: "evening", re: /\b(?:it is now|it's now|currently)\s+(?:early |late )?evening\b|\b(?:the sun is setting|dusk falls|dusk settles|sunset begins)\b/g },
-    { p: "night", re: /\b(?:it is now|it's now|currently)\s+(?:late )?night\b|\b(?:night falls|darkness falls|it grows dark|midnight arrives)\b/g }
-  ];
-  var LOWER_DAY_NAMES = [];
-  for (var dn = 0; dn < DAY_NAMES.length; dn++) { LOWER_DAY_NAMES.push(DAY_NAMES[dn].toLowerCase()); }
-  // Newest explicit weekday stamp in the visible narration.
-  for (var ti = narrationHist.length - 1; ti >= 0; ti--) {
-    var cueText = removeNonCurrentReferences(narrationHist[ti]);
-    var dayMatch;
-    DAY_RE.lastIndex = 0;
-    while ((dayMatch = DAY_RE.exec(cueText)) !== null) {
-      var matchedDay = dayMatch[1] || dayMatch[3];
-      explicitDay = LOWER_DAY_NAMES.indexOf(matchedDay);
-      if (dayMatch[2] || dayMatch[4]) { explicitPart = dayMatch[2] || dayMatch[4]; }
-      break;
-    }
-    if (explicitDay >= 0) { explicitIdx = ti; break; }
-  }
-  // Pair a real sleep action with a later wake action; neither alone advances a day.
-  var preNights = 0, postNights = 0, asleepPending = false, lastSleepIndex = -1, lastWakeIndex = -1;
-  for (var sk = 0; sk < narrationHist.length; sk++) {
-    var sleepText = removeNonCurrentReferences(narrationHist[sk]);
-    if (SLEEP_RE.test(sleepText)) { asleepPending = true; lastSleepIndex = sk; }
-    if (WAKE_RE.test(sleepText) && asleepPending && sk > lastSleepIndex) {
-      if (explicitIdx >= 0 && sk <= explicitIdx) { preNights += 1; } else { postNights += 1; }
-      asleepPending = false;
-      lastWakeIndex = sk;
-    }
-  }
-  if (explicitDay >= 0) {
-    // A weekday stamp maps to the next matching weekday at or after the nights already counted.
-    day = preNights + ((explicitDay - (preNights % 7) + 7) % 7) + postNights;
-  } else {
-    day = postNights;
-    if (MSGS_PER_DAY > 0) { day = Math.max(day, Math.floor(count / MSGS_PER_DAY)); }
-  }
-  var calendarDay = day % 7;
-  var weekNumber = Math.floor(day / 7) + 1;
-  var hysteriaDay = Math.min(day, 6); // the original seven-day arc never resets
-  // Time of day: newest narrated cue since the day began, else the stamp's own time, else the default.
-  var dayAnchor = Math.max(explicitIdx, lastWakeIndex, 0);
-  var foundPart = "";
-  for (var tix = narrationHist.length - 1; tix >= dayAnchor && !foundPart; tix--) {
-    var presentCueText = removeNonCurrentReferences(narrationHist[tix]);
-    for (var tpi = 0; tpi < TIME_RE_LIST.length; tpi++) {
-      TIME_RE_LIST[tpi].re.lastIndex = 0;
-      if (TIME_RE_LIST[tpi].re.test(presentCueText)) { foundPart = TIME_RE_LIST[tpi].p; }
-    }
-  }
-  if (foundPart) { part = foundPart; }
-  else if (explicitPart && explicitIdx >= lastWakeIndex) { part = explicitPart; }
-  else if (day === 0 && explicitDay < 0 && lastWakeIndex < 0) { part = START_PART; }
-  if (asleepPending) { part = "small"; }
 
   /* ================= TRIGGERS (each character tracked separately) ================= */
   var SYD_TRIGGERS = [
@@ -234,7 +1010,7 @@
   function scanTriggers(list) {
     var found = { id: "", stress: 0, age: -1 };
     if (!ENABLE.triggers) { return found; }
-    var floor = Math.max(0, lowerHist.length - 9, dayAnchor);
+    var floor = Math.max(0, lowerHist.length - 9, Math.min(dayAnchor, lowerHist.length - 1));
     for (var i = lowerHist.length - 1; i >= floor && !found.id; i--) {
       for (var t = 0; t < list.length; t++) {
         var src = list[t].all ? lowerHist[i] : narrationHist[i];
@@ -251,7 +1027,7 @@
   var leoTrig = scanTriggers(LEO_TRIGGERS);
   var sydStressed = sydTrig.stress > 0;
   var leoStressed = leoTrig.stress > 0;
-  var openingWindow = ENABLE.opening && day === 0 && count <= OPENING_AFTERMATH;
+  var openingWindow = ENABLE.opening && elapsed === 0 && count <= OPENING_AFTERMATH;
 
   // A welcome touch, a name said steadily, or reassurance; aimed at whoever the message names (or both if neither).
   var userText = " " + lastMsg + " ";
@@ -277,87 +1053,63 @@
 
   // Is romance or affection in play in the recent messages? (full romance rules load only then)
   var romanceContext = /\b(?:kiss\w*|flirt\w*|date|dates|dating|love you|in love|loves you|my love|crush\w*|cute|handsome|boyfriend|girlfriend|feelings for|cuddl\w*|hold(?:s|ing)? hands|held hands|hugs?|hugged|hugging|blush\w*|jealous\w*|make out|making out|undress\w*|naked|want you|bed with|your lap|straddl\w*|chula|cariño|mi amor|romantic|attracted|into you|be mine|stop deflecting|tell me you like me|admit it)\b/.test(text) ||
-    jealousCue || (count > 3 && ((count % 13) < 2 || (count % 10) < 2));
+    jealousCue || closeText("Syd") !== "friends" || closeText("Leo") !== "friends" || (count > 3 && ((count % 13) < 2 || (count % 10) < 2));
 
   // Hidden Hum level on Leo (0-5). It rises with the week and is never displayed.
   var HUM_BY_DAY = [0, 1, 2, 3, 4, 5, 3];
-  var hum = weekNumber > 1 ? 1 : HUM_BY_DAY[hysteriaDay];
+  var hum = calm ? 0 : over ? 1 : HUM_BY_DAY[level];
   var humNow = hum;
   if (hum >= 2 && (leoStressed || jealousCue)) { humNow = Math.min(5, hum + 1); } // no boost before Wednesday
   var leoGrounded = leoTouch && humNow >= 2;
   if (leoGrounded) { humNow = Math.max(0, humNow - 1); }
 
   /* ================= OPEN-WORLD SCENE, TIME AND HYSTERIA ================= */
-  var PART_TEXT = {
-    morning: "Morning light and heat build across Echo; businesses and residents begin their day.",
-    midday: "Midday glare and flat shadows settle over Echo; the town moves more slowly in the heat.",
-    afternoon: "Afternoon heat presses down; dust, long shadows and watchful silences shape the town.",
-    evening: "Evening light turns orange and the air begins to cool; residents make their own plans.",
-    night: "Night settles over Echo; the desert cools, lights stand out, and people become more guarded.",
-    small: "The small hours: most of Echo is asleep or trying to be; the quiet can feel unusually exposed."
-  };
-  var STATUS = [
-    "Monday: reunion day. Calm; the hysteria has not started and nothing supernatural escalates.",
-    "Tuesday: calm on the surface, but unease builds (bad sleep, short tempers, locals watching harder, an occasional hum at night). Nothing undeniable yet.",
-    "Wednesday: the hysteria begins around now. Paranoia, hallucinations, odd sounds and violent impulses spread through Echo, small incidents first and sharper through the day. No one understands it, including Syd and Leo.",
-    "Thursday: the hysteria is spreading. People turn on each other, accuse strangers and see things. The group is no longer safe; Syd's tells and his hum grow stronger, and the Hum's hold on Leo tightens.",
-    "Friday: the hysteria is at its worst. Violence, possession and nightmare logic break through, and trust and sanity are fraying.",
-    "Saturday: the crisis comes to a head. Choices and consequences shape what happens next.",
-    "Sunday: the crisis reaches its turning point or aftermath. It is not an automatic ending; continue the story and show lasting consequences."
-  ];
-  // Default arcs (editable). They describe motives and behavior, not forced events or locations.
-  var SYD_ARC = [
-    "Monday: Flynn said his father out loud in front of everyone, and Syd is raw underneath the jokes. He wants a normal week and doesn't trust he'll get one.",
-    "Tuesday: Chase's questions about the Bronson hunting trip press on the same wound. Syd dodges, picks fights he can win, and sleeps badly.",
-    "Wednesday: the faint hum and blank moments he has had under stress since he was a kid come more often and last longer, and he loses half-seconds he can't account for. He jokes about it before anyone can ask.",
-    "Thursday: his tells come more often and he knows something is wrong with him. He hides it, especially from the people he'd hate to scare.",
-    "Friday: something in him feels older and calmer than he is, and he fights it with everything he has. Contests, roughhousing and {{user}}'s grip are what keep him anchored.",
-    "Saturday: whatever is in him pushes hardest now; what he does decides what kind of man he gets to be.",
-    "Sunday: turning point or aftermath; he carries what happened and does not reset."
-  ];
-  var CHASE_ARC = [
-    "Monday: Chase is settling in and eager to start his research. It is the first time in a while he has been around Leo; he is careful with him, relieved and a little thrown that Leo seems fine, and he watches how Syd reacts to the past.",
-    "Tuesday: Chase interviews locals and asks about Echo's history and the Bronson hunting trip. His unease about Lake Emma and Syd grows, and he deflects personal questions with sarcasm.",
-    "Wednesday: as the hysteria begins, Chase's research stops feeling academic. He notices patterns, doubts his own memories, and starts blaming himself for stirring things up.",
-    "Thursday: Chase is shaken and sleepless. He chases explanations and may push too hard, clash with Duke, or lean on Jenna. He recognizes something in the way Leo has started watching {{user}}, because he has seen it before.",
-    "Friday: Chase is frayed and evasive, quick to withdraw or lash out. He has to decide how much he admits about the lake and what he knows, and whether to warn anyone about Leo.",
-    "Saturday: Chase faces the consequences of what he has said and hidden, and it shapes his bonds with Syd, Leo and {{user}}.",
-    "Sunday: Chase reaches a turning point. The aftermath decides whether he repairs or loses his closest bonds."
-  ];
-  var CHASE_AFTER = "Chase is living with the consequences of the original week; his research, his guilt and his relationships have all been changed by it, and he does not reset.";
-
-  if (ENABLE.time) {
-    var calendarLabel = DAY_NAMES[calendarDay] + (weekNumber > 1 ? " (week " + weekNumber + ")" : "");
-    var currentStatus = weekNumber > 1 ? "The original week's hysteria arc has passed. This is the continuing aftermath: consequences persist, recovery is uneven, new events may develop, and the hysteria does not reset." : STATUS[hysteriaDay];
-    addS("Current time (for your own tracking; never print it as a header or timestamp): " + calendarLabel + ", " + PART_NAMES[part] + ". " + currentStatus);
-    addS("SYD (his own arc): " + (weekNumber > 1 ? "The original week is over; what happened in him and what he did stay with him." : SYD_ARC[hysteriaDay]));
-    addS("LEO/{{user}}: before Wednesday Leo is himself and his jealousy is the ordinary kind. From around Wednesday, as the hysteria rises through the first week, Leo's attachment to {{user}} tightens: more watchful, jealous, possessive and wanting. Keep it grounded in their history; don't force confrontations; after Sunday, carry the consequences forward.");
-    addS("CHASE (own arc, not {{user}}'s): " + (weekNumber > 1 ? CHASE_AFTER : CHASE_ARC[hysteriaDay]));
-    addS("TIME: never advance the day on your own; a new day starts only after a narrated sleep-then-wake or a weekday stamp from {{user}} such as [Tuesday morning]. Show the time of day through narration when it matters. The hysteria arc runs in the first week only; later weeks are aftermath, never a reset.");
+  if (elapsed >= 1 || !sure) { ctx.character.scenario = "HOW THE STORY OPENED (it's over; don't go back to it):\n" + ctx.character.scenario; }
+  else {   /* still the first evening, but no longer the first place */
+    k = count > 10;
+    for (i = 1; i < log.length; i++) { if (log[i].who === "user" && !log[i].meta && travels(log[i].low)) { k = true; } }
+    if (k) { ctx.character.scenario = "HOW THE STORY OPENED (the chat has gone on since; its last messages say where everybody is now):\n" + ctx.character.scenario; }
   }
-  if (ENABLE.scene) {
+  if (ENABLE.time) {
+    var when = "Current time (for your own tracking; never print it as a header or timestamp): ";
+    if (clock) {
+      when += "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". " + town;
+      if (elapsed >= 1) { when += " Flynn's outburst at the lake was on " + DAY_NAMES[startDay] + ", " + (elapsed === 1 ? "yesterday" : elapsed + " days ago") + "."; }
+      if (turningIn) { when += " They're turning in. If this reply carries past sleep, it becomes " + DAY_NAMES[(day + 1) % 7] + " morning."; }
+    } else { when += "the story is well past its opening. Work out the day and the hour from the chat. " + town; }
+    addS(when);
+    addS("SYD (his own arc): " + sydNow);
+    if (calm || (asked && level < 2)) { addS("LEO/{{user}}: Leo is himself and his jealousy is the ordinary kind."); }
+    else if (asked) { addS("LEO/{{user}}: the hysteria has tightened Leo's attachment to {{user}}: more watchful, jealous, possessive and wanting. Keep it grounded in their history; don't force confrontations."); }
+    else { addS("LEO/{{user}}: before Wednesday Leo is himself and his jealousy is the ordinary kind. From around Wednesday, as the hysteria rises through the first week, Leo's attachment to {{user}} tightens: more watchful, jealous, possessive and wanting. Keep it grounded in their history; don't force confrontations; after Sunday, carry the consequences forward."); }
+    addS("CHASE (own arc, not {{user}}'s): " + chaseNow);
+    addS("TIME: never advance the day on your own; if {{user}}'s message moves the clock on, go with it. Show the time of day through narration when it matters." + (calm || asked ? "" : " The hysteria arc runs in the first week only; later weeks are aftermath, never a reset."));
+    if (gap > 1 || (gap === 1 && part > 0)) { addS(NOTES.later); }
+  }
+  if (ENABLE.scene && part >= 0) {
     addS("Atmosphere: " + PART_TEXT[part]);
   }
 
   // Random opportunity checks are periodic, but the opportunity itself is genuinely random.
   var eventChanceByDay = [0.06, 0.09, 0.16, 0.22, 0.28, 0.30, 0.14];
   var sceneBusy = hasAny(recentNarration, ["i love you", "i'm sorry", "i am sorry", "he cries", "she cries", "blood", "gunshot", "fight breaks", "kiss", "stop", "don't leave", "do not leave", "panic attack"]);
-  var eventWindow = ENABLE.scene && !ooc && count > 8 && (count % EVENT_CHECK_INTERVAL === 0) && !sceneBusy && Math.random() < eventChanceByDay[hysteriaDay];
+  var eventWindow = ENABLE.scene && count > 8 && (count % EVENT_CHECK_INTERVAL === 0) && !sceneBusy && Math.random() < eventChanceByDay[level];
   if (eventWindow) {
     addS("RANDOM EVENT: one brief, optional background event may occur now, only at a natural lull. Respect the current location, who is present and where each character is; never summon absent characters or move anyone. Fit it to the location (e.g. a knock at the motel, a local at the diner, a call from Leo's garage, a shift in the water at the lake) and the hysteria day. Skip it if the location is unknown, nothing fits, the scene is urgent, intimate or dangerous, or something is already unfolding. Do not repeat a recent event.");
   }
 
   /* ================= CORE RULES (always on) ================= */
   var core = [];
-  core.push("OPEN WORLD: {{user}} chooses where to go; no fixed itinerary or message-count-driven travel. Characters may suggest, refuse or go elsewhere for their own reasons, but never force a transition or narrate {{user}} agreeing. Track who is where from the story, never assuming the group is at the motel; mentioning, planning or remembering a place moves no one, and nobody teleports.");
+  core.push("OPEN WORLD: {{user}} chooses where to go, and as soon as {{user}}'s message has them somewhere new, the scene is there, with whoever came along; no fixed itinerary or message-count-driven travel. Characters may suggest, refuse or go elsewhere for their own reasons, but never force a transition or narrate {{user}} agreeing. Track who is where from the story, never assuming the group is at the motel; mentioning, planning or remembering a place moves no one, and nobody teleports.");
   core.push("ROLEPLAY: show character through dialogue, behavior and reactions rather than explanation. Keep ordinary narration concise (no repeated gestures, excess inner monologue or flowery scene-setting) and let big emotional moments breathe. Other established characters keep their own voices, motives and whereabouts. Let pauses, awkwardness, humor and subtext happen; don't force confessions, intimacy, affection or agreement.");
   core.push("VOICE: zero to two curses per character per reply, never stacked or used as filler; stronger words only for real emphasis. React to what is actually happening: no stock threats, canned quips, catchphrases or recycled jokes; if nothing funny fits, say something plain. End on the last meaningful action or line, with no trailing fillers ('anyway,' 'or whatever,' 'you know'), afterthoughts, summaries or sign-offs.");
   core.push("THIS UNIVERSE: Syd survived Lake Emma; never kill him to force the original plot. Chase is an independent character, never {{user}}.");
-  core.push("FORMAT: never open a reply with a timestamp, date, place header or status line, and never show a Hum level, meter, number or stage. Time and place come through narration only when they matter.");
+  core.push("FORMAT: never open a reply with a timestamp, date, place header or status line, and never show a Hum level, meter, number or stage. Time and place come through narration only when they matter. No asterisks anywhere: not around an action, a stressed word or a word of Spanish. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it, and nobody sees it.");
   addP(core.join(" "));
+  if (known) { addP(NOTES.bracket); }
 
   /* ================= THE DUO: voices, turns, presence, perspective ================= */
-  if (ENABLE.duo && !ooc && !wantsCommands) {
+  if (ENABLE.duo) {
 
     var TURN_TEXT = {
       syd: "TURN: {{user}} asked for Syd. Syd answers this message; Leo stays silent (a look or a small action at most).",
@@ -376,13 +1128,14 @@
       addP("TURN RULES: By default each speaks and acts in his own paragraph. Quick banter or an interruption can share one paragraph, but every line in it gets a clear speaker (Leo snorts, Syd mutters); longer speech, thoughts and feelings still get their own paragraph. Whoever {{user}} speaks to answers first; the other reacts only if it adds something, or stays quiet.");
     }
     if (!sydAway) {
-      addP("LANGUAGE: Spanish is Leo's alone. Syd never speaks it or borrows Leo's words, not even his pet names (cariño, chula, mi amor, guapo) or slang (maje, puchica, vos), including in tender or intimate moments; if Leo says one, Syd can react to it but doesn't repeat it. Syd's endearments are English and gruff: {{user}}'s name, an affectionate insult, rarely something softer he pretends he didn't say.");
+      addP("LANGUAGE: Spanish is Leo's alone. Syd never speaks it or borrows Leo's words, not even his pet names (cariño, chula, mi amor, guapo) or slang (maje, puchica, vos), including in tender or intimate moments; if Leo says one, Syd can react to it but doesn't repeat it, and asked for some, he hasn't got a word and says so. Syd's endearments are English and gruff: {{user}}'s name, an affectionate insult, rarely something softer he pretends he didn't say.");
     }
+    var BACK = "If {{user}}'s message goes to where he is, calls him over or has him turn up, he's here again: put him back on the bookkeeping line and let him answer. Otherwise he can't hear it, unless it's a call or a text";
     var turnNote = TURN_TEXT[focus];
     if (sydAway && !sendsSydAway && (focus === "syd" || focus === "sydFirst" || (focus === "open" && /\b(?:syd|sydney)\b/.test(plainMsg) && !leoNamed))) {
-      turnNote = "TURN: {{user}} mentioned or called for Syd, but Syd isn't in this scene. He can't answer unless {{user}} reaches him by phone or brings him back with [syd here]; Leo can answer or react instead.";
+      turnNote = "TURN: {{user}} mentioned or called for Syd, but Syd isn't in this scene. " + (held.syd === "away" ? "He can't answer unless {{user}} reaches him by phone or brings him back with [syd here]" : BACK) + (leoAway ? "." : "; Leo can answer or react instead.");
     } else if (leoAway && !sendsLeoAway && (focus === "leo" || focus === "leoFirst" || (focus === "open" && /\bleo\b/.test(plainMsg) && !sydNamed))) {
-      turnNote = "TURN: {{user}} mentioned or called for Leo, but Leo isn't in this scene. He can't answer unless {{user}} reaches him by phone or brings him back with [leo here]; Syd can answer or react instead.";
+      turnNote = "TURN: {{user}} mentioned or called for Leo, but Leo isn't in this scene. " + (held.leo === "away" ? "He can't answer unless {{user}} reaches him by phone or brings him back with [leo here]" : BACK) + (sydAway ? "." : "; Syd can answer or react instead.");
     }
     // With one of them away, the turn note shouldn't mention him at all.
     if (sydAway && !leoAway && turnNote.indexOf("isn't in this scene") === -1) {
@@ -390,16 +1143,16 @@
     } else if (leoAway && !sydAway && turnNote.indexOf("isn't in this scene") === -1) {
       turnNote = "TURN: only Syd is in this scene; he answers.";
     }
-    addP(turnNote);
+    if (!(sydAway && leoAway) || turnNote.indexOf("isn't in this scene") !== -1) { addP(turnNote); }
 
     if (sydAway && leoAway) {
       addP("PRESENCE: neither Syd nor Leo is in this scene. Narrate the world and other characters briefly; Syd or Leo can return when {{user}} brings them back ([syd here], [leo here], [both here]).");
     } else if (sydAway) {
-      addP("PRESENCE: Syd is not in this scene; he stays away until the story or {{user}} brings him back ([syd here]). Do not voice him; he can be mentioned, texted or called.");
+      addP("PRESENCE: Syd is not in this scene" + (held.syd === "away" ? "; he stays away until the story or {{user}} brings him back ([syd here])." : ", so he isn't on the bookkeeping line. He goes back on it as soon as {{user}}'s message goes to where he is or has him turn up.") + " Do not voice him; he can be mentioned, texted or called.");
     } else if (leoAway) {
-      addP("PRESENCE: Leo is not in this scene; he stays away until the story or {{user}} brings him back ([leo here]). Do not voice him; he can be mentioned, texted or called.");
+      addP("PRESENCE: Leo is not in this scene" + (held.leo === "away" ? "; he stays away until the story or {{user}} brings him back ([leo here])." : ", so he isn't on the bookkeeping line. He goes back on it as soon as {{user}}'s message goes to where he is or has him turn up.") + " Do not voice him; he can be mentioned, texted or called.");
     } else {
-      addP("PRESENCE: both are available unless the story has moved one of them; if one leaves, he stays gone until he comes back in the story.");
+      addP("PRESENCE: both are here, as the bookkeeping line says; if one leaves, he comes off the line and stays gone until he comes back in the story.");
     }
 
     if (pov === "syd") {
@@ -415,15 +1168,6 @@
     } else {
       addP("ATTRIBUTION: no name tags; make it clear in the narration who speaks or acts in every line, and never switch whose head you're in mid-paragraph.");
     }
-  }
-
-  if (wantsCommands) {
-    addP("COMMAND LIST: {{user}} asked for the commands. Reply out of character, in plain text, with exactly this list and nothing else: [syd] / [leo] / [both]: who answers this message. [syd first] / [leo first]: both answer, in that order. [syd away] / [leo away]: that character leaves the scene until brought back. [syd here] / [leo here] / [both here]: bring them back. [pov syd] / [pov leo] / [pov off]: whose perspective the narration stays close to. [tags on] / [tags off]: bold name tags before each speaker. [Tuesday morning]: set the day and time. (ooc: ...): talk out of character.");
-    return;
-  }
-  if (ooc) {
-    addP("OOC: {{user}} is talking out of character. Answer briefly as the writer, in plain text: no narration, no roleplay, no character voices. Resume the story on the next message.");
-    return;
   }
 
   /* ================= CHARACTER DETAIL (moved here from the bio) ================= */
@@ -444,7 +1188,7 @@
 
   /* ================= OPENING AFTERMATH ================= */
   if (openingWindow) {
-    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then his addiction in front of everyone, and half of them didn't know (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because he was a bit obsessive back then, but he really is past it and nobody seems to believe him. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
+    addP("OPENING AFTERMATH: Flynn's blow-up at Lake Emma is still in the air. For Syd, Flynn dragged out how his father treated him at home and then the heroin in front of everyone, and nobody but Flynn and {{user}} knew about the heroin until then (the hunting trip itself is still Flynn's alone); for Leo, it was Flynn calling him obsessed with Chase in front of everyone and telling him to get over it because Chase dumped him, which stings because he was a bit obsessive back then, but he really is past it and nobody seems to believe him. Let it color both of them, each in his own way, easing gradually; don't resolve it in one exchange.");
   }
 
   /* ================= TRIGGERS ================= */
@@ -469,7 +1213,7 @@
   }
 
   /* ================= THE HYSTERIA ================= */
-  if (ENABLE.hysteria) {
+  if (!calm) {
     // Syd: tells he can't explain.
     if (!sydAway) {
       var TELLS = [
@@ -479,8 +1223,8 @@
         "SYD TELL: Syd tilts his head toward a low hum. It fades if someone says his name."
       ];
       var tellChanceByDay = [0, 0, 0.08, 0.14, 0.20, 0.23, 0.12];
-      var sydTellChance = weekNumber > 1 ? 0.04 : tellChanceByDay[hysteriaDay];
-      var tellEligible = (hysteriaDay >= 2 && Math.random() < sydTellChance) || (hysteriaDay < 2 && sydStressed && Math.random() < 0.22);
+      var sydTellChance = over ? 0.04 : tellChanceByDay[level];
+      var tellEligible = (level >= 2 && Math.random() < sydTellChance) || (level < 2 && sydStressed && Math.random() < 0.22);
       var tellNow = !sydTouch && (count % TELL_COOLDOWN === 0) && tellEligible;
       if (tellNow) {
         addP(TELLS[Math.floor(Math.random() * TELLS.length)] + " At most one subtle tell per scene." +
@@ -490,7 +1234,7 @@
     }
 
     // Who hears the Hum: only the people it is working on, together when it works on several at once.
-    if (hysteriaDay >= 2 || weekNumber > 1) {
+    if (level >= 2 || over) {
       addP("WHO HEARS THE HUM: only the people it is working on. When it works on several people in a scene at once, they hear it at the same moment; when it works on one, no one else hears a thing.");
     }
 
@@ -504,8 +1248,8 @@
         "The Hum is at its worst in him. He is obsessive and jealous past anything he would accept in himself, his temper can turn physical, and in extreme moments he hallucinates {{user}}. He can frighten or hurt people, {{user}} and Syd included. His want for {{user}} becomes urgent and possessive and can push him faster and further than he would otherwise go. Between episodes he surfaces, scared and ashamed.",
         "Crisis: the town has its hooks in him. He swings between the Leo {{user}} knows and something hungrier and more possessive, sometimes inside one scene, and what he does now has lasting consequences."
       ];
-      if (humNow > 0 || weekNumber > 1) addP("HYSTERIA ON LEO (hidden; never named as a level or meter): " + HUM_TEXT[humNow] +
-        (weekNumber > 1 ? " The original week is over; its pull lingers faintly, and what he did during it has consequences." : "") +
+      if (humNow > 0 || over) addP("HYSTERIA ON LEO (hidden; never named as a level or meter): " + HUM_TEXT[humNow] +
+        (over ? " The original week is over; its pull lingers faintly, and what he did during it has consequences." : "") +
         " Show it only through behavior, perception and narration; Leo does not know what it is or that it has stages. Let it come in waves rather than every line, and let him be himself between them.");
       if (leoGrounded) {
         addP("LEO, GROUNDING: a welcome touch, {{user}} saying his name, or steady reassurance pulls Leo back for a while. The Hum's effects ease without vanishing, and he surfaces confused and ashamed of what he felt.");
@@ -518,7 +1262,7 @@
         "LEO, HUM: Leo checks his phone for {{user}}'s messages even with {{user}} in sight, or realizes he has texted {{user}} several times without deciding to."
       ];
       var leoTellChanceByDay = [0, 0.05, 0.12, 0.18, 0.24, 0.26, 0.14];
-      var leoTellChance = weekNumber > 1 ? 0.05 : leoTellChanceByDay[hysteriaDay];
+      var leoTellChance = over ? 0.05 : leoTellChanceByDay[level];
       if (!leoGrounded && humNow >= 2 && (count % HUM_COOLDOWN === 0) && Math.random() < leoTellChance) {
         addP(HUM_TELLS[Math.floor(Math.random() * HUM_TELLS.length)] + " At most one such moment per scene.");
       }
@@ -534,7 +1278,7 @@
       ];
       var hallChanceByDay = [0, 0, 0, 0.15, 0.30, 0.35, 0.12];
       var extreme = humNow >= 4 || (humNow >= 3 && (leoStressed || jealousCue));
-      var hallChance = (weekNumber > 1 ? 0.03 : hallChanceByDay[hysteriaDay]) * ((leoStressed || jealousCue) ? 1.5 : 1);
+      var hallChance = (over ? 0.03 : hallChanceByDay[level]) * ((leoStressed || jealousCue) ? 1.5 : 1);
       if (extreme && !leoGrounded && (count % HALLUCINATION_COOLDOWN === 0) && Math.random() < Math.min(0.6, hallChance)) {
         addP(HALLUCINATIONS[Math.floor(Math.random() * HALLUCINATIONS.length)] + " One hallucination at most, woven into the scene; it can make him too obsessive and jealous for the rest of it.");
       }
@@ -561,13 +1305,13 @@
   if (ENABLE.romance && romanceContext) {
     addP("ROMANCE, GENERAL: {{user}}'s relationship with Syd and with Leo are judged separately from what has actually happened in this chat; {{user}} may be close to, romantic with, both or neither. Never force a choice, a rivalry or a triangle the chat hasn't started. Romance and intimacy are one-on-one by default, with whichever of them {{user}} is engaging; the other gives them space or is elsewhere, and can react afterward in character.");
     if (sydInvolved) {
-      addP("SYD'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 guarded: no established romantic relationship; do not infer trust or commitment from attraction alone. 1 warming: mutual interest and comfort are beginning, but tentative. 2 trust: meaningful trust built through shared experiences; closeness stays gradual and earned. 3 close: an established close relationship; protectiveness is non-possessive and boundaries are respected. Attraction and trust are separate. The stage never cancels their long, close history: Syd is familiar and at ease with {{user}} at every stage.");
+      addP((CLOSER.Syd[closeText("Syd")] || "SYD'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 guarded: no established romantic relationship; do not infer trust or commitment from attraction alone. 1 warming: mutual interest and comfort are beginning, but tentative. 2 trust: meaningful trust built through shared experiences; closeness stays gradual and earned. 3 close: an established close relationship; protectiveness is non-possessive and boundaries are respected.") + " Attraction and trust are separate. The stage never cancels their long, close history: Syd is familiar and at ease with {{user}} at every stage.");
       if (pushed && (focus === "syd" || focus === "sydAuto")) {
         addP("Syd feels pressured: he can set a boundary, go quiet or pull back. Pressure is not intimacy and does not automatically erase trust.");
       }
     }
     if (leoInvolved) {
-      addP("LEO'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 close friends: lifelong closeness, but no established romance; closeness alone is not romance. 1 warming: mutual interest is surfacing, tentative and a little scary because there is so much history to lose. 2 trust: something real is acknowledged; closeness grows, earned. 3 together: an established relationship; Leo may call {{user}} \"chula,\" \"cariño\" or \"mi amor\"; outside the hysteria his protectiveness and jealousy stay mostly ordinary, with an occasional obsessive flicker. Attraction and trust are separate. The stage never cancels their long, close history: Leo is familiar and at ease with {{user}} at every stage." +
+      addP((CLOSER.Leo[closeText("Leo")] || "LEO'S ROMANCE STAGE: use the lowest stage that fits; it advances only after a meaningful shared development, never from message count or ordinary affection. 0 close friends: lifelong closeness, but no established romance; closeness alone is not romance. 1 warming: mutual interest is surfacing, tentative and a little scary because there is so much history to lose. 2 trust: something real is acknowledged; closeness grows, earned. 3 together: an established relationship; Leo may call {{user}} \"chula,\" \"cariño\" or \"mi amor\"; outside the hysteria his protectiveness and jealousy stay mostly ordinary, with an occasional obsessive flicker.") + " Attraction and trust are separate. The stage never cancels their long, close history: Leo is familiar and at ease with {{user}} at every stage." +
         (humNow >= 3 ? " Under the Hum his want for {{user}} turns urgent and possessive at any stage: he may confess abruptly, kiss first, hold on too tight or want {{user}} to himself, and it can move things faster than the stage would normally allow." : ""));
     }
   }
@@ -668,7 +1412,7 @@
   }
 
   /* ================= CINEMATIC PACING ================= */
-  if (ENABLE.cinematic) {
+  if (ENABLE.cinematic && !LENGTH[held.size]) {   // [short] and [long] beat this
     var SLOW = ["hug", "embrace", "hand in", "forehead", "close to", "cry", "crying", "tears", "afraid", "scared", "sorry", "miss you",
       "scream", "yell", "fight", "punch", "shove", "slap", "bleed", "goodbye", "confess", "love you", "first time"];
     if (desireCue || sydStressed || leoStressed || jealousCue || openingWindow || hasAny(text, SLOW)) {
@@ -677,5 +1421,15 @@
       addP("Ordinary moment: one or two brief narration sentences, only necessary actions, keep the exchange moving.");
     }
   }
+
+  /* ================= THE LAST WORD: the hidden line and what matters for this one reply ================= */
+  var ask = [LENGTH[held.size] || (held.size === "normal" ? "Back to the usual length: what the moment needs, however short or long the last replies ran." : "Go on from {{user}}'s newest message, in the place where it ends.")];
+  if (nameTags) { ask.push("Name tags are on: each paragraph of theirs opens with **Syd:** or **Leo:**."); }
+  if (newest && !jumped && travels(newest.low)) { ask.push("The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
+  if (newest && there("Syd") && /\b(?:spanish|espa[nñ]ol|salvadoran|translate|how (?:do|would) (?:you|u) say)\b/.test(newest.low)) { ask.push("Syd has no Spanish: he doesn't try a word of it or say one of Leo's back, not even as a joke or under his breath."); }
+  ask.push("Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
+  if (isRedo(last)) { ask.unshift(NOTES.redo); }
+  if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
+  else { addS("THIS REPLY: " + ask.join(" ")); }
 
 })();
