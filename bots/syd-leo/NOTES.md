@@ -27,11 +27,12 @@ Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_sc
 - Tested with `deepseek/deepseek-v4.1-flash-1017`, thinking on Low.
 - Message Depth: script 10, lorebook 3. The script used to be at 3, where it lost the day, the commands and who's in the scene.
 - Every reply starts with a hidden line, `[ ](# "Day 2, Tuesday night. Here with Zach: Syd, Leo. Syd and Zach: friends. Leo and Zach: friends. Commands: none.")`, then a blank line. Janitor doesn't show it. Syd and Leo are on it too, since either of them can leave the scene. The opening has one as well: to start on another day or hour, change the scenario and that line together.
-- The script is built on Syd's. What `bots/syd/NOTES.md` says about the line, the commands, plain phrases such as "skip to thursday" and the last four lorebook entries (`LENGTH` twice, `COMMANDS`, `REPLY`) holds here too. What `bots/tj/NOTES.md` lists as new since Syd's script is in here as well.
+- The script is built on Syd's. What `bots/syd/NOTES.md` says about the line, the commands, plain phrases such as "skip to thursday" and the last four lorebook entries (`LENGTH` twice, `COMMANDS`, `REPLY`) holds here too. The ways of coming and going that `bots/tj/NOTES.md` lists are in here as well.
 - `[syd]`, `[leo]`, `[both]`, `[syd first]` and `[leo first]` count for one message. Everything else lasts until changed. `[dating leo]` is about one of them; without a name it's the one the message names, or else both.
 - `[leo away]` keeps him out until `[leo here]` or `[both here]`, even across a jump in time. If he only walked off in the story, he's back after a jump.
 - "The 3 of us" means {{user}}, Syd and Leo, so anybody else drops off the line. When the model leaves Syd or Leo off the line although the reply has them there, the script puts them back.
 - When Spanish comes up, the script adds a reminder that Syd has none. Without it he recited a few words or repeated Leo's. Asked straight out to say something, he may still start a word and give up.
 - The no-asterisks rule names Spanish words on purpose: the model once put one in italics.
+- `Sam Ayers` and `Sam Ayers, the truth` are two entries on purpose, as in Syd's lorebook. The truth loads only when the name comes up along with a real discovery (a police report, a gravestone, a spirit). In one entry Syd's bot leaked it.
 - The lorebook file is in Janitor's own entry format. On saving, Janitor numbers `priority` 1, 2, 3 and `insertion_order` 100, 200, 300, and so does the file, so the two can be compared.
 - The edit page keeps unsaved changes as a draft ("This form was restored from auto-save"), so check a save in a new chat. With the current page the opening says "Nobody knew about that. Just him and you."

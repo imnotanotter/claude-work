@@ -813,26 +813,37 @@
   }
   var text = " " + recent(DEPTH).reverse().join(" ") + " ";
   var recentNarration = " " + told(recent(DEPTH)) + " ";
+  /* what sets him off. You write "you" or "u" to TJ, so in your messages that counts as him: "i yell at u" */
   var TRIGGERS = [
-    { id: "deep_water", re: /\b(?:falls? into the lake|jumps? into (?:the )?water|is drowning|nearly drowns|forces? him into the water|pushes? him (?:in|into the water)|asks? him to swim)\b/ },
-    { id: "aggression", re: /\b(?:shoves? him|grabs? him by|slams? (?:him|his)|corners? him|looms? over him|raises? (?:a|his) fist|yells? at him|screams? at him|punches?)\b/ },
-    { id: "faith_mocked", re: /\b(?:mocks? his (?:faith|prayer|beliefs)|laughs? at his (?:faith|prayer|beliefs)|calls? (?:his faith|god|religion) (?:stupid|a joke|fake))\b/ },
-    { id: "treated_as_child", re: /\b(?:calls? him (?:stupid|naive|gullible|a baby|a kid)|treats? him like a (?:kid|child|baby)|pats? him on the head)\b/ },
-    { id: "lake_memory", re: /\b(?:asks? (?:him )?what he saw at the lake|brings? up what happened at the lake|asks? about (?:that|the) day at the lake)\b/ }
+    { id: "deep_water", re: /\b(?:falls? into the lake|jumps? into (?:the )?water|is drowning|nearly drowns|(?:forces?|push(?:es)?|shoves?|throws?|drags?) him in(?:to)? the (?:water|lake)|push(?:es)? him in(?= *(?:[.,!?;\n]|$))|asks? him to (?:go |come )?swim(?:ming)?)\b/ },
+    { id: "aggression", re: /\b(?:shoves? him|grabs? him by (?!(?:the |his )?(?:hand|paw|waist|sleeve)s?\b)|slams? (?:him|his)|corners? him|looms? over him|raises? (?:a|his|my) fist|yells? at him|screams? at him|punches|punch (?:him|his))\b/ },
+    { id: "faith_mocked", re: /\b(?:mocks? his (?:faith|prayers?|beliefs)|laughs? at his (?:faith|prayers?|beliefs)|calls? (?:his (?:faith|god|religion)|god|religion) (?:stupid|dumb|a joke|fake))\b/ },
+    { id: "treated_as_child", re: /\b(?:calls? him (?:stupid|naive|gullible|a (?:little )?(?:baby|kid))|treats? him like a (?:little )?(?:kid|child|baby)|pats? (?:him on (?:the|his)|his) head)\b/ },
+    { id: "lake_memory", re: /\b(?:asks? (?:him )?what (?:he|him) saw (?:at|in) the lake|brings? up (?:what happened|that day) at the lake|asks? (?:him )?about (?:that|the) day at the lake|what (?:did )?(?:he|him) (?:see|saw)\b[^.!?\n]{0,30} (?:at|in) the lake)\b/ }
   ];
+  var IN_FUN = /\b(?:playful(?:ly)?|jokingly|teasingly|gently|lightly|softly|as a joke|for fun)\b/;
+  function setsOff(entry, trigger) {
+    var t = narration(entry.low);
+    if (trigger.id === "aggression" && IN_FUN.test(t)) { return false; }
+    if (trigger.re.test(t)) { return true; }
+    if (entry.who !== "user") { return false; }   /* in his replies "you" is you, not him */
+    t = trigger.id === "lake_memory" ? entry.low : said(entry.low.replace(/\basks? (?:you|u) to (?:go |come )?swim(?:ming)?\b/, "asks him to swim")).replace(/\b(?:never|not|won'?t|don'?t|didn'?t|can'?t|couldn'?t|wouldn'?t|almost|instead of)\b[^.!?,\n]*/g, " ");   /* asking him about the lake counts in quotes too */
+    return trigger.re.test(t.replace(/\b(?:you|u)\b/g, "him").replace(/\b(?:your|ur)\b/g, "his"));
+  }
   // The newest trigger in the last 9 messages fades one level per 3 messages.
   var activeTrigger = "";
   var activeStress = 0;
   var triggerAge = -1;
   if (ENABLE.triggers) {
-    var lastNine = recent(9);   // newest first
-    for (i = 0; i < lastNine.length && !activeTrigger; i++) {
+    for (j = log.length - 1, i = 0; j >= 0 && i < 9 && !activeTrigger; j--) {   // newest first
+      if (log[j].meta) { continue; }
       for (k = 0; k < TRIGGERS.length; k++) {
-        if (TRIGGERS[k].re.test(narration(lastNine[i]))) {
+        if (setsOff(log[j], TRIGGERS[k])) {
           activeTrigger = TRIGGERS[k].id; activeStress = 3 - Math.floor(i / 3); triggerAge = i;
           break;
         }
       }
+      i++;
     }
   }
 

@@ -26,7 +26,7 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 - Message Depth: script 10, lorebook 3. Below 10 the script forgets the day, the commands and who's in the scene. The old script read the messages oldest first, but Janitor gives the newest first, so the day fell back or stood still and the hysteria might never start.
 - Every reply starts with a hidden line, `[ ](# "Day 2, Tuesday night. Others besides Zach: none. TJ and Zach: friends. Commands: none.")`, then a blank line. Janitor doesn't show it. The opening has one too: to start on another day or hour, change the scenario and that line together.
 - The script is built on Syd's. What `bots/syd/NOTES.md` says about the line, the commands, plain phrases such as "skip to thursday" and the last four lorebook entries (`LENGTH` twice, `COMMANDS`, `REPLY`) holds here too.
-- New since Syd's script:
+- Syd's script reads people the same way since December 25, 2026:
   - It reads the short forms the user types: "n", "w", "w/o", "r", "sittin".
   - It knows more ways to come and go: "jenna drags carl home", "we sneak out w/o tellin jenna", "the 2 of us go outside", "we're at carls place, him n jenna r arguin".
   - When a message goes somewhere ("i drive us back to the motel"), the reply opens there instead of on the way.
@@ -34,5 +34,7 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 - Later in the chat (another day, more than ten messages, or a move to another place) the script labels the scenario "HOW THE STORY OPENED". Without that TJ was back on the shore in the middle of another scene.
 - `REPLY` says the line already counts who came along and who stayed. An earlier wording about people being "left behind" made the model empty the line when the scene moved.
 - `[friends]`, `[dating]` and `[together]` set how close they are. Without a command it takes both of them: a real kiss that TJ returns makes it dating (a peck on the cheek doesn't), and "i love you" from both sides makes it together.
+- `Sam Ayers` and `Sam Ayers, the truth` are two entries on purpose, as in Syd's lorebook. The truth loads only when the name comes up along with a real discovery (a police report, a gravestone, a spirit). In one entry Syd's bot leaked it.
+- What sets TJ off (`TRIGGERS`: deep water, aggression, mocking his faith, being treated like a child, the lake) matches "him" everywhere, and "you"/"u" and "your"/"ur" in the user's messages only, since in his replies "you" is the user. Questions, "i would never yell at u", a playful shove and taking his hand don't count. "what did u see at the lake" does, also in quotes.
 - The lorebook file is in Janitor's own entry format. On saving, Janitor numbers `priority` 1, 2, 3 and `insertion_order` 100, 200, 300, and so does the file, so the two can be compared.
 - The edit page keeps unsaved changes as a draft ("This form was restored from auto-save"), so check a save in a new chat. With the current page the opening says "something only he and {{user}} ever knew about".
