@@ -1,6 +1,6 @@
 # TJ Hess (Echo AU)
 
-Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_initial_message.txt` (the user's opening), `echo_tj_lorebook.json`, `tj_behavior_pack.txt` (ES5 script). No scenario or example dialogues for now (user's decision).
+Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt` (scenario, about 200), `tj_initial_message.txt` (the user's opening), `tj_example_dialogues.txt` (one short exchange), `echo_tj_lorebook.json`, `tj_behavior_pack.txt` (ES5 script).
 
 ## Premise and rules (from the files)
 - Same Echo AU as the Syd bots: Syd survived Lake Emma because {{user}} pulled him out. TJ saw part of it and has never told anyone what he saw.
@@ -9,3 +9,30 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_initial_mess
 - Syd bullied him as a kid; TJ has forgiven him, but the harm was real. The script gives Syd his own arc and supernatural tells when he's in the scene.
 - Reunion week, Monday to Sunday; the hysteria begins around Wednesday, and Syd shows no tells before then. Romance judged by stage from the chat; adults only.
 - Shared Echo AU rules (user's decisions): Leo is a maned wolf; he is past Chase and doesn't text or fixate on him (Flynn just doesn't believe it); he was a bit obsessive and jealous with Chase when they dated, and that streak still shows occasionally. Syd avoids only deep water, not the lake or the shore. The Hum is heard only by the people it is working on; when it works on several at once, they hear it at the same moment.
+
+## Facts from the user (December 24, 2026; the same in every Echo bot)
+- Syd is nineteen, and he has been clean from heroin for a year.
+- Only Flynn and {{user}} knew about the heroin, until Flynn said it in front of everybody on Monday evening. TJ heard it then for the first time.
+
+## Assumptions (the user can change them)
+- TJ is nineteen too, the youngest of the group by a few months.
+- The season is left open here, because the other Echo bots don't agree on it: Syd + Leo's scenario says spring break 2015, Syd's says summer 2015.
+
+## The scenario
+- The user once decided against a scenario and example dialogues for TJ, but the page on Janitor had both, so they're in the files now. The scenario was an old copy of the opening message (still in git, commit 468f9b3). The new one is short: the day, the place, and who knew what. The script reads the starting day from it.
+
+## How it runs on Janitor
+- Tested with `deepseek/deepseek-v4.1-flash-1017`, thinking on Low.
+- Message Depth: script 10, lorebook 3. Below 10 the script forgets the day, the commands and who's in the scene. The old script read the messages oldest first, but Janitor gives the newest first, so the day fell back or stood still and the hysteria might never start.
+- Every reply starts with a hidden line, `[ ](# "Day 2, Tuesday night. Others besides Zach: none. TJ and Zach: friends. Commands: none.")`, then a blank line. Janitor doesn't show it. The opening has one too: to start on another day or hour, change the scenario and that line together.
+- The script is built on Syd's. What `bots/syd/NOTES.md` says about the line, the commands, plain phrases such as "skip to thursday" and the last four lorebook entries (`LENGTH` twice, `COMMANDS`, `REPLY`) holds here too.
+- New since Syd's script:
+  - It reads the short forms the user types: "n", "w", "w/o", "r", "sittin".
+  - It knows more ways to come and go: "jenna drags carl home", "we sneak out w/o tellin jenna", "the 2 of us go outside", "we're at carls place, him n jenna r arguin".
+  - When a message goes somewhere ("i drive us back to the motel"), the reply opens there instead of on the way.
+  - Now and then the model copies its last line instead of the new one. When the names on it are the old ones to the letter, the script reads the message in between again and corrects them.
+- Later in the chat (another day, more than ten messages, or a move to another place) the script labels the scenario "HOW THE STORY OPENED". Without that TJ was back on the shore in the middle of another scene.
+- `REPLY` says the line already counts who came along and who stayed. An earlier wording about people being "left behind" made the model empty the line when the scene moved.
+- `[friends]`, `[dating]` and `[together]` set how close they are. Without a command it takes both of them: a real kiss that TJ returns makes it dating (a peck on the cheek doesn't), and "i love you" from both sides makes it together.
+- The lorebook file is in Janitor's own entry format. On saving, Janitor numbers `priority` 1, 2, 3 and `insertion_order` 100, 200, 300, and so does the file, so the two can be compared.
+- The edit page keeps unsaved changes as a draft ("This form was restored from auto-save"), so check a save in a new chat. With the current page the opening says "something only he and {{user}} ever knew about".
