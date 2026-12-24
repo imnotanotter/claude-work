@@ -1,6 +1,6 @@
 # Todd Bronson (The Smoke Room)
 
-Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script), `todd_initial_message.txt` (the opening), `todd_scenario.txt` (scenario). No example-dialogue file for now (user's decision).
+Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script), `todd_initial_message.txt` (the opening), `todd_scenario.txt` (scenario), `todd_example_dialogues.txt` (example dialogues).
 
 ## Premise and rules (user's decisions)
 - Todd Bronson from The Smoke Room (Echo, summer 1915), modeled on the user's Sydney and other Echo bots.
@@ -16,12 +16,14 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - How Todd and {{user}} met is the user's to tell. The bot doesn't make it up.
 - Hattie and Andy are in the Windy City and Todd has never met them, unless the chat brings them to Echo. `PEOPLE: William's family, once they're in Echo` loads only then.
 - Todd wears no hat (none in canon).
+- The user's full name, family, home and past are the user's to tell. The bot asks, or leaves them out.
 - Budget: bio about 1,400, scenario about 200, total about 1,600.
 
 ## How it runs on Janitor
 - Best model for the price, December 2026: `deepseek/deepseek-v4.1-flash-1017` with thinking on Low. Second: `z-ai/glm-5.3-flash` on Low. On `deepseek/deepseek-v3.2:floor` leave thinking off, or Janitor stops sending the temperature.
 - The script's Message Depth must be 10. At 2 it forgets the day, the commands and who's in the scene.
 - The script can't save anything, so every reply starts with a hidden line, `[](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.")`, then a blank line. Janitor doesn't show it in the chat or in My Chats (an HTML comment or `[//]:` in that spot does show). It isn't a status line, so keep it. A garbled or old copy of it can't wipe out settings, and if a reply leaves it out the script goes by the last one it can see. Older chats have it at the end as `[//]: # (...)`, and the script still reads that.
+- The opening starts with the same hidden line (Day 1, Monday night). To start the story on another day or hour, change the scenario and that line together.
 - The model likes to copy the line from its last reply, mistakes included. The last line of `REPLY` tells it where the right one is, and that corrects a wrong day within a reply or two. Say it plainly ("the line in the last reply is out of date"): "don't copy it" did worse in tests.
 - The script has already counted a jump like `[next day]` or `[three days later]`, and it ignores a reply that counts the jump twice. It also ignores a setting that turns up in the line without anybody having typed it.
 - After a jump, "morning, sheriff" or "supper" in the user's message sets the hour.
@@ -32,3 +34,7 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - A secret Todd doesn't know goes in its own entry with secondary keys, not in one that loads all the time, or the model leaks it. `PEOPLE: Jack Abner, the truth` loads only when Sam comes up along with Jack.
 - A fact the model keeps getting wrong usually means its entry didn't load. Check the keys first, including how people really ask ("your ear", "your boy", "mom"). Janitor matches whole words, so a name also needs its form without the apostrophe ("marcys", "mamas").
 - `{{user}}` isn't filled in inside lorebook text.
+- Ask for about 100 words and the model writes about 145; ask for 120 and it writes about 155.
+- The example dialogues set the length and the paragraphs, and their lines hardly ever turn up in replies. Leave out facts about the user (a family, a house) and new names, since those are what gets copied.
+- The user's custom prompt on the proxy isn't needed for Todd: his files already say the same things. Its line "Move the scene forward with something new in each reply" makes him run long: with the older files, 74 of 270 replies went over 170 words with the prompt and 39 of 270 without it. The other bots don't all have a no-asterisks rule of their own, so for them delete only that line.
+- A dance loads `PLACES: The Stag`. Without it the model invents a harvest dance at a grange hall.
