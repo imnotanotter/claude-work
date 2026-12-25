@@ -32,6 +32,8 @@
      when you edit a message. If the day or the people are wrong, fix them
      there in his last reply; to change a setting, type its command.
      To do without the line, set "marker" to false below.
+     If your persona's name has a label in brackets, like "Zach (1915)", the
+     line and the story use the name without it.
 
    Everything above "ENGINE" is plain text you can edit.
    ===================================================================== */
@@ -519,6 +521,15 @@
     return found;
   }
 
+  /* ---- your persona's name ----
+     "Zach (1915)" is Zach in the story. Janitor also cuts the hidden line off at the first ")", so no brackets there. */
+  var persona = trim(str(chat.persona_name)), LABEL = /\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\}/;
+  function tidy(s) { return trim(s.replace(/[()\[\]{}:"]/g, " ").replace(/\s+/g, " ")); }
+  var nick = /[()\[\]{}]/.test(persona) ? tidy(persona.replace(new RegExp(LABEL.source, "g"), " ")) || tidy(persona) : "";
+  function named(s) { return nick ? s.split("{{user}}").join(nick) : s; }
+  ctx.character.personality = named(ctx.character.personality);
+  ctx.character.scenario = named(ctx.character.scenario);
+
   /* ---- the hidden line: [ ](# "Day 2, Tuesday night. Others besides Zach: none. Commands: none.") ----
      Older chats have it at the end of a reply instead, as [//]: # (...) */
   function noMark(s) { return s.replace(/\[\/\/\]:[^\n]*|\[ *(?:\/\/)? *\]\(\s*#?\s*(?:"[^"\n]*"?|[^"()\n]*)\s*\)?/g, " "); }
@@ -533,7 +544,7 @@
     if (num) { out.n = parseInt(num[1], 10) - 1; }
     hitO = /\bothers?(?: here| present)?(?: besides ([^:]{1,40}))?\s*:\s*([^.()\[\]"]*)/i.exec(line);
     if (hitO) {
-      var names = hitO[2].split(/,|;|&|\band\b/), skip = ["", "none", "nobody", "no one", "n/a", "-", "todd", "todd bronson", trim(clean(hitO[1] || ""))], kept = [], x;
+      var names = hitO[2].split(/,|;|&|\band\b/), skip = ["", "none", "nobody", "no one", "n/a", "-", "todd", "todd bronson", trim(clean(hitO[1] || "")), trim(clean(persona)), trim(clean(nick))], kept = [], x;
       for (x = 0; x < names.length; x++) { if (!has(skip, trim(clean(names[x])))) { kept.push(trim(names[x])); } }
       out.others = kept.join(", ").slice(0, 60);
     }
@@ -544,6 +555,8 @@
   }
 
   /* ---- read the chat ---- */
+  /* now and then the model writes itself a note above the hidden line; that isn't story */
+  function noNote(s) { return s.replace(/^\s*[^\n"\u201C\u201D]{1,300}\n\s*(?=\[ ?\]\(# ?")/, ""); }
   var log = [], raw = chat.last_messages || chat.lastMessages || [], i, j, k, m, t, who;
   function entry(text, who) { return { low: plain(clean(noMark(text))), raw: noMark(text), text: text, who: who, mark: null, meta: false }; }
   for (i = 0; i < raw.length; i++) {
@@ -554,7 +567,7 @@
       if (m.is_bot === true || m.role === "assistant" || m.role === "bot") { who = "bot"; }
       else if (m.is_bot === false || m.role === "user") { who = "user"; }
     }
-    if (t) { log.push(entry(t, who)); }
+    if (t) { log.push(entry(noNote(t), who)); }
   }
   var lastText = str(chat.last_message) || str(chat.lastMessage);
   if (lastText) {
@@ -593,8 +606,8 @@
   }
   function told(list) { var out = [], k; for (k = 0; k < list.length; k++) { out.push(narration(list[k])); } return out.join("\n"); }
 
-  function addP(line) { ctx.character.personality += "\n" + line; }
-  function addS(line) { ctx.character.scenario += "\n" + line; }
+  function addP(line) { ctx.character.personality += "\n" + named(line); }
+  function addS(line) { ctx.character.scenario += "\n" + named(line); }
 
   /* ---- [commands]: nothing in the prompt but the list, or he plays on ---- */
   if (isList(last)) {
@@ -1135,6 +1148,7 @@
 
   /* ---- the things that matter for this one reply go last, where they're read best ---- */
   var ask = [LENGTH[size], "Present tense.", "Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins."];
+  if (nick && LABEL.test(persona)) { ask.push("The name in the story is " + nick + "; \"" + LABEL.exec(persona)[0] + "\" is only a label and never appears there."); }
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (held.stage === 4) { ask.push(ROMANCE.settled); }
   if (has(lastCmds, "pov todd") || has(lastCmds, "pov")) { ask.push(NOTES.pov); }
