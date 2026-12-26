@@ -250,7 +250,7 @@
   /* now and then the model writes itself a note above the hidden line; that isn't story */
   function noNote(s) { return s.replace(/^\s*[^\n"\u201C\u201D]{1,300}\n\s*(?=(?:>?[ \t]*~{3,}[ \t]*)?\[ ?\]\(# ?")/, ""); }
   var log = [], raw = chat.last_messages || chat.lastMessages || [], i, j, k, m, t, who;
-  function entry(text, who) { return { low: plain(clean(noMark(text))), raw: noMark(text), text: text, who: who, mark: null, meta: false }; }
+  function entry(text, who) { return { low: plain(clean(noMark(text))), text: text, who: who, mark: null, meta: false }; }
   for (i = 0; i < raw.length; i++) {
     m = raw[i]; t = ""; who = "";
     if (typeof m === "string") { t = m; }
@@ -311,7 +311,7 @@
   var bedRe = /\b(?:undress(?:es|ed|ing)?|naked|nude|make love|made love|making love|moan(?:s|ed|ing)?|unbutton(?:s|ed|ing)?|unbuckl(?:e|es|ed|ing)|take me to bed|sleep with (?:me|him|you)|want you (?:now|tonight|inside)|straddl(?:e|es|ed|ing)|between (?:his|my|your|her) (?:legs|thighs)|aroused|have sex|having sex)\b/;
 
   /* ---- your commands ---- */
-  var lastCmds = bracketed(last), known = false;
+  var known = false;
   var held = { stage: 0, size: "", hum: "" };
   var couple = 0;   /* a couple already, if your scenario says so */
   if (/\b(?:boyfriends?|girlfriends?|partners?|lovers?|married to|his (?:husband|wife))\b/.test(scenario)) { couple = 4; } else if (/\bdating\b/.test(scenario)) { couple = 3; }
@@ -627,6 +627,7 @@
   function goesOff(name, low) {
     var t = said(low || newest.low), n = name.toLowerCase(), START = "(?:^|[.!?,;\"\\n]\\s*|\\b(?:and|then|when|while|as|until|after|once|but|so) )";
     var ALSO = "(?:(?:,? and|,) (?:" + NAMES + "))*", US = "(?![^.!?,\"]{0,20} (?:with|behind|beside) (?:me|us|you|u|tj)\\b)", c;
+    if (/^[a-z ']+$/.test(n) && t.indexOf(n) < 0) { return false; }   /* not named at all: skip the slow patterns */
     var ways = [
       START + n + "\\b" + ALSO + "(?:[^.!?\"]{0,60}(?:,| and| then))? (?:just |finally |already |both )?" + GOES + US,   /* carl says he's tired and heads home */
       START + n + GOING + US,   /* carl's heading home */
@@ -657,6 +658,7 @@
       function (all, n, mid, one) { return MEN.test(n) === /^h(?:im|e)$/.test(one) ? n + mid + n : all; });   /* "carls place, him and jenna are arguing": him is carl */
     var seen = s.replace(/\b(?:says?|said|hears?|heard|thinks?|thought|tells|told|texts?|texted|dreams?|dreamt|dreamed|remember|imagine|that|if|whether|about|like)\b[^.!?,\n]*/g, " ");   /* "jenna says flynn and leo are fighting" doesn't put those two here */
     for (c = 0; c < CAST.length; c++) {
+      if (s.indexOf(CAST[c].toLowerCase()) < 0) { continue; }   /* not named at all: skip the slow patterns */
       w = "\\b" + CAST[c].toLowerCase();
       if (new RegExp(w + "(?:(?:,? (?:and|n|&)|,) \\w+)*(?: ?(?:" + ACTS + ")| " + SPEAKS + "(?: (?:to )?(?:nobody|me|you|u|us|him|tj|everybody))?,? \"\"| (?:asks|says) if\\b|(?:'?s| is| are)? (?:right |already |still )?(?:across from|next to|beside|behind|between|opposite) (?:us|me|you|u|him|them)\\b" + (fresh ? "| (?:at|in|on|by|outside) (?:the|my|your|ur|a|his|her)\\b| (?:has|is|are|r|keeps?)\\b(?! (?:gone|out|home|away|not|missing|coming|at (?:home|work)))" : "") + ")").test(s) ||
           new RegExp("\"\",? " + CAST[c].toLowerCase() + " " + SPEAKS + "\\b").test(s) ||
@@ -676,7 +678,7 @@
       if (/\b(?:phone|text(?:s|ing|ed)?|call(?:s|ing|ed)?|facetim\w*|used to|wann?a|yesterday|remember|if)\b/.test(p)) { continue; }
       for (c = 0; c < CAST.length; c++) {
         n = CAST[c].toLowerCase();
-        if (has(got, CAST[c])) { continue; }
+        if (has(got, CAST[c]) || p.indexOf(n) < 0) { continue; }
         hit = new RegExp("\\b(?:" + NAMES + ") (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) " + n + " (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
               new RegExp("\\b" + n + " (?:drags?|pulls?|pushes|shoves?|brings?|carries|leads?|hauls?) (?:" + NAMES + ") (?:in|into|inside|over|along|up|through|by|off|against|onto|toward|towards|down)\\b").test(p) ||
               new RegExp("\\b(?:i|we)(?:'?m|'?re| am| are| r)? (?:just |finally |then |both )?(?:walk|come|show up|roll up|pull up|turn up|sit|slide|stand|wait|step|climb|hop|barge|burst|stumble|stop by|swing by|ride)(?:s|ing|ting)?\\b[^,\"]{0,30} (?:with|w\\/?) " + LIST + n + "\\b(?!'s)").test(p) ||
