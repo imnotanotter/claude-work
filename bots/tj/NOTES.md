@@ -1,6 +1,6 @@
 # TJ Hess (Echo AU)
 
-Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt` (scenario, about 200), `tj_initial_message.txt` (the user's opening), `tj_example_dialogues.txt` (one short exchange), `echo_tj_lorebook.json`, `tj_behavior_pack.txt` (ES5 script).
+Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt` (scenario, about 200), `tj_initial_message.txt` (the user's opening), `tj_example_dialogues.txt` (one short exchange), `echo_tj_lorebook.json`, `tj_behavior_pack.txt` (ES5 script), `tj_public_description.txt` (the public bio on the page on Janitor; readers see it, the model doesn't).
 
 ## Premise and rules (from the files)
 - Same Echo AU as the Syd bots: Syd survived Lake Emma because {{user}} pulled him out. TJ saw part of it and has never told anyone what he saw.
@@ -39,3 +39,4 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 - What sets TJ off (`TRIGGERS`: deep water, aggression, mocking his faith, being treated like a child, the lake) matches "him" everywhere, and "you"/"u" and "your"/"ur" in the user's messages only, since in his replies "you" is the user. Questions, "i would never yell at u", a playful shove and taking his hand don't count. "what did u see at the lake" does, also in quotes.
 - The lorebook file is in Janitor's own entry format. On saving, Janitor numbers `priority` 1, 2, 3 and `insertion_order` 100, 200, 300, and so does the file, so the two can be compared.
 - The edit page keeps unsaved changes as a draft ("This form was restored from auto-save"), so check a save in a new chat. With the current page the opening says "something only he and {{user}} ever knew about".
+- The public bio sums up the opening, names a few commands and the tested model, and lists the content warnings that Janitor requires with the Dead Dove tag. Change it together with any of those. It says "you", since `{{user}}` shows up there as typed, and it gives away no secrets.

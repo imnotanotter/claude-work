@@ -1,6 +1,6 @@
 # Syd + Leo (Echo AU, duo bot)
 
-Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_scenario.txt` (scenario, about 200), `syd_leo_initial_message.txt` (the opening), `syd_leo_example_dialogues.txt` (one short exchange), `echo_syd_leo_lorebook.json`, `syd_leo_behavior_pack.txt` (ES5 script).
+Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_scenario.txt` (scenario, about 200), `syd_leo_initial_message.txt` (the opening), `syd_leo_example_dialogues.txt` (one short exchange), `echo_syd_leo_lorebook.json`, `syd_leo_behavior_pack.txt` (ES5 script), `syd_leo_public_description.txt` (the public bio on the page on Janitor; readers see it, the model doesn't).
 
 ## Premise and rules (user's decisions)
 - Echo AU where Syd is alive; same AU as the Syd, TJ and Flynn bots.
@@ -37,3 +37,4 @@ Files: `syd_leo_main_personality_bio.txt` (bio, about 1,400 tokens), `syd_leo_sc
 - `Sam Ayers` and `Sam Ayers, the truth` are two entries on purpose, as in Syd's lorebook. The truth loads only when the name comes up along with a real discovery (a police report, a gravestone, a spirit). In one entry Syd's bot leaked it.
 - The lorebook file is in Janitor's own entry format. On saving, Janitor numbers `priority` 1, 2, 3 and `insertion_order` 100, 200, 300, and so does the file, so the two can be compared.
 - The edit page keeps unsaved changes as a draft ("This form was restored from auto-save"), so check a save in a new chat. With the current page the opening says "Nobody knew about that. Just him and you."
+- The public bio sums up the opening, names a few commands and the tested model, and lists the content warnings that Janitor requires with the Dead Dove tag. Change it together with any of those. It says "you", since `{{user}}` shows up there as typed, and it gives away no secrets.

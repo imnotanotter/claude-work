@@ -1,6 +1,6 @@
 # Sydney "Syd" Bronson (Echo AU, solo bot)
 
-Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_scenario.txt` (scenario, about 200), `syd_initial_message.txt` (the user's opening), `syd_example_dialogues.txt` (example dialogues), `echo_syd_lorebook_optimized_800_word_bio.json`, `syd_behavior_pack_optimized_800_word_bio.txt` (ES5 script).
+Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_scenario.txt` (scenario, about 200), `syd_initial_message.txt` (the user's opening), `syd_example_dialogues.txt` (example dialogues), `echo_syd_lorebook_optimized_800_word_bio.json`, `syd_behavior_pack_optimized_800_word_bio.txt` (ES5 script), `syd_public_description.txt` (the public bio on the page on Janitor; readers see it, the model doesn't).
 
 ## Premise and rules (from the files)
 - Echo AU where Syd survived: as kids, an unexplained force dragged him under at Lake Emma and {{user}} pulled him out. Never kill him to force the original plot.
@@ -39,3 +39,4 @@ Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_
 - `{{user}}` isn't filled in inside lorebook text.
 - Whatever is stated as a fact in the always-on notes gets recited ("thirty miles" turned up all the time), so keep numbers and colorful details out of them.
 - The example dialogues set the length and the paragraphs. Leave out facts about the user and new names, since those are what gets copied.
+- The public bio sums up the opening, names a few commands and the tested model, and lists the content warnings that Janitor requires with the Dead Dove tag. Change it together with any of those. It says "you", since `{{user}}` shows up there as typed, and it gives away no secrets.

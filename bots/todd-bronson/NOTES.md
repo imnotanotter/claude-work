@@ -1,6 +1,6 @@
 # Todd Bronson (The Smoke Room)
 
-Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script), `todd_initial_message.txt` (the opening), `todd_scenario.txt` (scenario), `todd_example_dialogues.txt` (example dialogues).
+Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_todd_lorebook.json`, `todd_behavior_pack.txt` (ES5 script), `todd_initial_message.txt` (the opening), `todd_scenario.txt` (scenario), `todd_example_dialogues.txt` (example dialogues), `todd_public_description.txt` (the public bio on the page on Janitor; readers see it, the model doesn't).
 
 ## Premise and rules (user's decisions)
 - Todd Bronson from The Smoke Room (Echo, summer 1915), modeled on the user's Sydney and other Echo bots.
@@ -43,3 +43,4 @@ Files: `todd_main_personality_bio.txt` (bio, about 1,400 tokens), `smoke_room_to
 - The example dialogues set the length and the paragraphs, and their lines hardly ever turn up in replies. Leave out facts about the user (a family, a house) and new names, since those are what gets copied.
 - The user's custom prompt on the proxy isn't needed for Todd: his files already say the same things. Its line "Move the scene forward with something new in each reply" makes him run long: with the older files, 74 of 270 replies went over 170 words with the prompt and 39 of 270 without it. The other bots don't all have a no-asterisks rule of their own, so for them delete only that line.
 - A dance loads `PLACES: The Stag`. Without it the model invents a harvest dance at a grange hall.
+- The public bio sums up the opening, names a few commands and the tested model, and lists the content warnings that Janitor requires with the Dead Dove tag. Change it together with any of those. It says "you", since `{{user}}` shows up there as typed, and it gives away no secrets.
