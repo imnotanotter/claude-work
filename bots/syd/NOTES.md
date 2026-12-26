@@ -29,7 +29,7 @@ Files: `syd_main_personality_bio_800_words.txt` (bio, about 1,200 tokens), `syd_
 - How close they are (`friends`, `dating`, `together`) is always in the line. Among the commands the model kept writing "none" over it. Without a command it moves up by itself: a real kiss that the other one doesn't pull away from makes it "dating", and "i love you" from both after that "together". A peck on the cheek, a wish or a kiss he backs out of doesn't count, and `[friends]` keeps it at friends.
 - Commands in the line start with "Commands in force:". Only the script writes "in force", so a command the model makes up by itself ("Commands: short") doesn't count.
 - A label in the persona's name ("Zach (1915)") stays out of the line and the story.
-- The opening has no hidden line. To start the story on another day or hour, change the scenario.
+- The opening has no hidden line, and no {{user}} either, because Janitor fills that in itself, label included. To start the story on another day or hour, change the scenario.
 - Without brackets, the script also understands "skip to thursday", "timeskip, friday night", "the next morning", "a few hours later", "its 9 pm", "just us two" and "jenna walks in w tj". A weekday that's only mentioned ("what r u doing friday night", "monday was rough") doesn't move the clock.
 - Commands can be written loosely: `[shorter]`, `[long replies]`, `[hysteria 4]`, `[no hum]`, `[we're dating]`, `[short, hum 2]`.
 - When they text or call, the script notes that they aren't in the same place, until somebody turns up. "later that night i text u" or "im home, i call u" also sends the others away.
