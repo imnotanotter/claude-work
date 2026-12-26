@@ -23,7 +23,7 @@ Files: `tj_main_personality_bio.txt` (bio, about 1,000 tokens), `tj_scenario.txt
 
 ## How it runs on Janitor
 - Tested with `deepseek/deepseek-v4.1-flash-1017`, thinking on Low.
-- Message Depth: script 10, lorebook 3. Below 10 the script forgets the day, the commands and who's in the scene. The old script read the messages oldest first, but Janitor gives the newest first, so the day fell back or stood still and the hysteria might never start.
+- Message Depth: script 10, lorebook 3. Below 10 the script forgets the day, the commands and who's in the scene. The old script read the messages oldest first, but Janitor gives the newest first, so the day fell back or stood still and the hysteria might never start. The entry `COMMANDS: the list` has its own Depth, 1, so only the newest message can call for it. At 3 it stayed in the prompt for one more reply, and some models sent the list twice.
 - Every reply starts with a hidden line, `>~~~ [ ](# "Day 2, Tuesday night. Others besides Zach: none. TJ and Zach: friends. Commands: none.")`, then a blank line. Janitor's chat doesn't show it. How the hiding works, what the line can't have in it and how to go back to the older form are in `bots/todd-bronson/NOTES.md`. A label in the persona's name ("Zach (1915)") stays out of the line and the story. The opening has no hidden line, and no {{user}} either, because Janitor fills that in itself, label included. To start on another day or hour, change the scenario.
 - The script is built on Syd's. What `bots/syd/NOTES.md` says about the line, the commands, plain phrases such as "skip to thursday" and the last four lorebook entries (`LENGTH` twice, `COMMANDS`, `REPLY`) holds here too.
 - Syd's script reads people the same way since December 25, 2026:

@@ -1265,6 +1265,7 @@
   "keysecondary": [],
   "keysecondaryRaw": "",
   "selectiveLogic": 0,
+  "depth": 1,
   "content": "OUT OF CHARACTER: [commands] asks to see what can be typed. The next reply is only the list below, copied line by line exactly as written, with no story, no characters, no comment and no bookkeeping line. This beats any LENGTH note.\n\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[three days later] jumps that far ahead\n[friends], [dating] or [together] sets how close the two are\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how bad the hysteria is\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer",
   "enabled": true,
   "constant": false,

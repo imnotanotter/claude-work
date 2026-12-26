@@ -1404,6 +1404,7 @@
     "keysecondary": [],
     "keysecondaryRaw": "",
     "selectiveLogic": 0,
+    "depth": 1,
     "content": "OUT OF CHARACTER: [commands] asks to see what can be typed. The next reply is only the list below, copied line by line exactly as written, with no story, no characters, no comment and no bookkeeping line. This beats any LENGTH note.\n\n[syd], [leo] or [both] picks who answers this one message\n[syd first] or [leo first] has both answer, in that order\n[syd away] or [leo away] takes him out of the scene until he's brought back\n[syd here], [leo here] or [both here] brings them back\n[friends], [dating] or [together] sets how close you are; add a name for one of them: [dating leo]\n[pov syd], [pov leo] or [pov off] sets whose side the narration stays on\n[tags on] or [tags off] puts bold name tags in front of their lines\n[tuesday night] sets the day, the time of day, or both\n[next day] jumps to the next morning\n[three days later] jumps that far ahead\n[hum 0] to [hum 5], [hum auto] or [hum off] sets how bad the hysteria is\n[short], [long] or [normal] sets reply length\n(ooc: ...) talks to the writer",
     "enabled": true,
     "constant": false,
