@@ -61,6 +61,7 @@
     "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
+  var USUAL = "Four to six paragraphs, about 340 words in all, however short or long the earlier replies ran. That's a guide, not a limit: a big moment may run longer, and a short line from {{user}} gets a little less.";   /* no length command typed */
   var NOTES = {
     bracket: "The words in [brackets] are a stage direction from the writer. Act on them and never mention them.",
     redo: "OUT OF CHARACTER: {{user}} wants something in the story undone or changed. Say in one short line, as the writer, that it's done. Then a blank line, and play the scene on from the last moment that still counts, as if the rest never happened and nobody remembers it.",
@@ -415,6 +416,7 @@
   function remember(name) {
     var value, shown = [], have = 0, lack = 0, before = 0, k, one;
     if (typed[name]) { return; }
+    if (name === "size" && count <= log.length) { return; }   /* the whole chat is in view and nobody typed it: the model made it up */
     for (k = 0; k < lines.length; k++) {
       one = lines[k][name];
       if (one !== undefined) {
@@ -1441,17 +1443,17 @@
     if (desireCue || sydStressed || leoStressed || jealousCue || openingWindow || hasAny(text, SLOW)) {
       addP("Significant moment: slow down with longer, richer narration; linger on body language (Syd's hands, tail and eyes; Leo's ears, mane and hands) and the silences; let the emotion land before anyone speaks.");
     } else {
-      addP("Ordinary moment: one or two brief narration sentences, only necessary actions, keep the exchange moving.");
+      addP("Ordinary moment: fill the reply with what they say and do, not with description, and keep the exchange moving.");
     }
   }
 
   /* ================= THE LAST WORD: the hidden line and what matters for this one reply ================= */
-  var ask = [LENGTH[held.size] || (held.size === "normal" ? "Back to the usual length: what the moment needs, however short or long the last replies ran." : "Go on from {{user}}'s newest message, in the place where it ends.")];
+  var ask = [LENGTH[held.size] || (held.size === "normal" ? "Back to the usual length. " : "Go on from {{user}}'s newest message, in the place where it ends. ") + USUAL];
   if (nick && LABEL.test(persona)) { ask.push("The name in the story is " + nick + "; \"" + LABEL.exec(persona)[0] + "\" is only a label: leave it out of the story" + (SETTINGS.marker ? " and out of the bookkeeping line" : "") + "."); }
   if (nameTags) { ask.push("Name tags are on: each paragraph of theirs opens with **Syd:** or **Leo:**."); }
   if (newest && !jumped && travels(newest.low)) { ask.push("The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
   if (newest && there("Syd") && /\b(?:spanish|espa[nñ]ol|salvadoran|translate|how (?:do|would) (?:you|u) say)\b/.test(newest.low)) { ask.push("Syd has no Spanish: he doesn't try a word of it or say one of Leo's back, not even as a joke or under his breath."); }
-  ask.push("Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
+  ask.push("Present tense. Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
   else { addS("THIS REPLY: " + ask.join(" ")); }

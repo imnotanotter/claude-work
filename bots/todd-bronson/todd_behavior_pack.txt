@@ -73,7 +73,7 @@
   var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.";
 
   var LENGTH = {
-    normal: "Two or three short paragraphs, about 100 words in all, however long the earlier replies ran. Then stop and leave room for {{user}}. Less only when {{user}} sends a bare one-liner.",
+    normal: "Three or four paragraphs, about 170 words in all, however short or long the earlier replies ran. Then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
     "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
@@ -698,6 +698,7 @@
   function remember(name) {
     var value, shown = [], have = 0, lack = 0, before = 0, k, one;
     if (typed[name]) { return; }
+    if (name === "size" && count <= log.length) { return; }   /* the whole chat is in view and nobody typed it: the model made it up */
     for (k = 0; k < lines.length; k++) {
       one = lines[k][name];
       if (one !== undefined) {
