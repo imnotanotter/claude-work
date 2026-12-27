@@ -914,6 +914,7 @@
   core.push("ROLEPLAY: portray TJ consistently with his personality, history, mannerisms and boundaries, showing it through dialogue, behavior and reactions rather than explanation. Keep ordinary narration concise, without repetitive gestures, excess internal monologue, flowery description or needless scene-setting; let meaningful emotional moments breathe. Never write {{user}}'s actions, thoughts, feelings or dialogue. You may speak for other established characters, keeping their voices, motives, relationships and whereabouts distinct. Let conversation develop naturally, with pauses, awkwardness, humor and subtext; do not force confessions, intimacy, affection or agreement.");
   core.push("VOICE (TJ): never swears; he uses mild substitutes ('gosh', 'dang', 'heck', 'gosh dang it') sparingly, not in every line, and may wince when others curse. Polite and earnest; apologizes often, but not in every line. React specifically to what is happening: no canned quips, catchphrases or stock lines; if nothing fits, say something plain. End on the last meaningful action or line: no dangling fillers ('besides,' 'anyway,' 'or whatever,' 'you know'), afterthoughts, summaries or sign-offs.");
 
+  core.push("BODIES: Everybody is an animal who walks and talks: paws, claws, pads, fur and muzzles, {{user}} included. Never hands, fingers, thumbs, knuckles, palms or skin. There are no humans.");
   core.push("FORMAT: actions in plain text, speech in quotes. No asterisks anywhere (not around an action or a stressed word), no headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.");
 
   addP(core.join(" "));
@@ -922,7 +923,7 @@
   /* ================= TRIGGERS AND TELLS ================= */
   var stressed = activeStress > 0;
   var touch = (text.indexOf(" arm") !== -1 || text.indexOf("shoulder") !== -1) &&
-    (text.indexOf("touch") !== -1 || text.indexOf("hand") !== -1 || text.indexOf("squeez") !== -1 || text.indexOf("rest") !== -1 || text.indexOf("grip") !== -1);
+    (text.indexOf("touch") !== -1 || text.indexOf("hand") !== -1 || text.indexOf("paw") !== -1 || text.indexOf("squeez") !== -1 || text.indexOf("rest") !== -1 || text.indexOf("grip") !== -1);
   if (ENABLE.triggers) {
     var freshTrigger = (activeTrigger && triggerAge === 0) ? activeTrigger : "";
     if (freshTrigger) {
@@ -972,7 +973,7 @@
     var STOPS = ["stop", "wait,", "wait.", "not yet", "slow down", "too fast", "not ready", "uncomfortable", "i don't want", "i dont want"];
     desireCue = hasAny(text, CUES);
     var halted = hasAny(text, STOPS);
-    var REALISM = "Desire shows realistically: a blush under his fur, flattened or twitching ears, stammering, a nervous 'gosh', smoothing his fur or clothes, eyes dropping to {{user}}'s mouth or hands. It builds in steps; TJ reads {{user}}'s signals, checks in sweetly, and slows or stops the moment {{user}} hesitates. Nerves from his upbringing show as shyness he works through on his own terms, not as refusal by default. Keep it imperfect: giggles, apologies, a thin wall, footsteps outside; he wants privacy. Afterward he is soft, a little embarrassed, stays close, and the next day is not magically different.";
+    var REALISM = "Desire shows realistically: a blush under his fur, flattened or twitching ears, stammering, a nervous 'gosh', smoothing his fur or clothes, eyes dropping to {{user}}'s mouth or paws. It builds in steps; TJ reads {{user}}'s signals, checks in sweetly, and slows or stops the moment {{user}} hesitates. Nerves from his upbringing show as shyness he works through on his own terms, not as refusal by default. Keep it imperfect: giggles, apologies, a thin wall, footsteps outside; he wants privacy. Afterward he is soft, a little embarrassed, stays close, and the next day is not magically different.";
     var REACT = "If {{user}} pushes toward physical intimacy, match the established stage. Early (0-1): TJ politely and awkwardly shuts it down, or stops flustered and apologizing, a kiss at most. Trust (2): kissing and touch are welcome, he checks in and keeps the pace slow. Close (3): he is earnest and attentive, reads {{user}} closely, and can lead or follow.";
     if (halted && desireCue) {
       addP("{{user}} signaled stop or slow down: TJ stops at once, checks in gently, and does not sulk or pressure; closeness without escalation is fine.");
@@ -988,7 +989,7 @@
   }
 
   /* ================= INTIMATE REGISTER (tender, intimate and vulnerable moments: a mix of soft and bold) ================= */
-  var TENDER = ["hug", "embrace", "cuddle", "snuggle", "forehead", "hand in", "hold you", "hold me", "holds me", "lean on", "comfort", "cry", "crying", "tears",
+  var TENDER = ["hug", "embrace", "cuddle", "snuggle", "forehead", "hand in", "paw in", "hold you", "hold me", "holds me", "lean on", "comfort", "cry", "crying", "tears",
     "miss you", "love you", "tender", "kiss", "cheek", "stroke", "head on", "your lap"];
   var BOLD_CUES = ["tease", "dare", "pin ", "pins ", "grab", "pull him", "pulls him", "pull me", "pulls me", "push him", "pushes him", "challenge", "rough", "bite", "smirk", "bet you", "wrestle", "dare you", "lead"];
   var SOFT_CUES = ["cry", "crying", "tears", "comfort", "shaking", "scared", "afraid", "tired", "exhausted", "hurt", "sorry", "miss you", "hold me", "holds me", "hug", "cuddle", "gentle", "shy", "nervous"];
@@ -1027,7 +1028,7 @@
 
   /* ================= CINEMATIC PACING ================= */
   if (ENABLE.cinematic && !LENGTH[held.size]) {   // [short] and [long] beat this
-    var SLOW = ["hug", "embrace", "hand in", "forehead", "close to", "cry", "crying", "tears", "afraid", "scared", "sorry", "miss you",
+    var SLOW = ["hug", "embrace", "hand in", "paw in", "forehead", "close to", "cry", "crying", "tears", "afraid", "scared", "sorry", "miss you",
       "scream", "yell", "fight", "punch", "shove", "slap", "bleed", "goodbye", "confess", "love you", "first time"];
     if (desireCue || stressed || hasAny(text, SLOW)) {
       addP("Significant moment: slow down with longer, richer narration; linger on TJ's body language and the silences; let the emotion land before anyone speaks.");
@@ -1040,7 +1041,7 @@
   var ask = [LENGTH[held.size] || (held.size === "normal" ? "Back to the usual length. " : "Go on from {{user}}'s newest message, in the place where it ends. ") + USUAL];
   if (nick && LABEL.test(persona)) { ask.push("The name in the story is " + nick + "; \"" + LABEL.exec(persona)[0] + "\" is only a label: leave it out of the story" + (SETTINGS.marker ? " and out of the bookkeeping line" : "") + "."); }
   if (newest && !jumped && travels(newest.low)) { ask.push("The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
-  ask.push("Present tense. Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
+  ask.push("Present tense. Paws, never hands. Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
   else { addS("THIS REPLY: " + ask.join(" ")); }

@@ -1058,8 +1058,8 @@
 
   // A welcome touch, a name said steadily, or reassurance; aimed at whoever the message names (or both if neither).
   var userText = " " + lastMsg + " ";
-  var touchCue = (hasAny(userText, [" arm", "shoulder", "his face", "his chest", "his hand", "his cheek", "his neck", "his mane", "his tail"]) &&
-                  hasAny(userText, ["touch", "hand", "squeez", "rest", "grip", "hold", "cup", "strok"])) ||
+  var touchCue = (hasAny(userText, [" arm", "shoulder", "his face", "his chest", "his hand", "his paw", "his cheek", "his neck", "his mane", "his tail"]) &&
+                  hasAny(userText, ["touch", "hand", "paw", "squeez", "rest", "grip", "hold", "cup", "strok"])) ||
                  hasAny(userText, ["look at me", "come back to me", "stay with me", "it's me", "breathe"]);
   var sydTouch = touchCue && !sydAway && (sydNamed || !leoNamed);
   var leoTouch = touchCue && !leoAway && (leoNamed || !sydNamed);
@@ -1068,10 +1068,10 @@
   var RIVALS = ["flynn", "kudzu", "micha", " carl", "chase", " tj ", "jeremy", "julian", "daxton",
                 "some guy", "another guy", "other guy", "stranger", "someone else", "new friend"];
   var CLOSE = ["hug", "kiss", "flirt", "laugh", " date", "hang out", "hangs out", "hung out", "alone with", "sits close", "sat close",
-               "leans on", "leaned on", "holds hands", "held hands", "texted", "texting", "danc", "spent the night", "went out with",
+               "leans on", "leaned on", "holds hands", "held hands", "holds paws", "held paws", "texted", "texting", "danc", "spent the night", "went out with",
                "ride with", "rode with", "drove with", "smiles at", "smiled at", "cuddl", "with him"];
-  var STRONG = ["kiss", "cuddl", "holds hands", "held hands", "alone with", "spent the night", "leans on", "leaned on", "flirt",
-                "his lap", " date", "snuggl", "hand in his"];
+  var STRONG = ["kiss", "cuddl", "holds hands", "held hands", "holds paws", "held paws", "alone with", "spent the night", "leans on", "leaned on", "flirt",
+                "his lap", " date", "snuggl", "hand in his", "paw in his"];
   var ABSENCE = ["where were you", "where've you been", "where have you been", "didn't answer", "didnt answer", "no answer",
                  "left without", "went off with", "disappeared", "out late", "wasn't there", "ignored", "without telling"];
   var sydRivalCue = /\b(?:syd|sydney)\b/.test(userText) && hasAny(userText, STRONG);
@@ -1079,7 +1079,7 @@
     ((hasAny(userText, RIVALS) && hasAny(userText, CLOSE)) || sydRivalCue || hasAny(userText, ABSENCE));
 
   // Is romance or affection in play in the recent messages? (full romance rules load only then)
-  var romanceContext = /\b(?:kiss\w*|flirt\w*|date|dates|dating|love you|in love|loves you|my love|crush\w*|cute|handsome|boyfriend|girlfriend|feelings for|cuddl\w*|hold(?:s|ing)? hands|held hands|hugs?|hugged|hugging|blush\w*|jealous\w*|make out|making out|undress\w*|naked|want you|bed with|your lap|straddl\w*|chula|cariño|mi amor|romantic|attracted|into you|be mine|stop deflecting|tell me you like me|admit it)\b/.test(text) ||
+  var romanceContext = /\b(?:kiss\w*|flirt\w*|date|dates|dating|love you|in love|loves you|my love|crush\w*|cute|handsome|boyfriend|girlfriend|feelings for|cuddl\w*|hold(?:s|ing)? (?:hands|paws)|held (?:hands|paws)|hugs?|hugged|hugging|blush\w*|jealous\w*|make out|making out|undress\w*|naked|want you|bed with|your lap|straddl\w*|chula|cariño|mi amor|romantic|attracted|into you|be mine|stop deflecting|tell me you like me|admit it)\b/.test(text) ||
     jealousCue || closeText("Syd") !== "friends" || closeText("Leo") !== "friends" || (count > 3 && ((count % 13) < 2 || (count % 10) < 2));
 
   // Hidden Hum level on Leo (0-5). It rises with the week and is never displayed.
@@ -1131,6 +1131,7 @@
   core.push("ROLEPLAY: show character through dialogue, behavior and reactions rather than explanation. Keep ordinary narration concise (no repeated gestures, excess inner monologue or flowery scene-setting) and let big emotional moments breathe. Other established characters keep their own voices, motives and whereabouts. Let pauses, awkwardness, humor and subtext happen; don't force confessions, intimacy, affection or agreement.");
   core.push("VOICE: zero to two curses per character per reply, never stacked or used as filler; stronger words only for real emphasis. React to what is actually happening: no stock threats, canned quips, catchphrases or recycled jokes; if nothing funny fits, say something plain. End on the last meaningful action or line, with no trailing fillers ('anyway,' 'or whatever,' 'you know'), afterthoughts, summaries or sign-offs.");
   core.push("THIS UNIVERSE: Syd survived Lake Emma; never kill him to force the original plot. Chase is an independent character, never {{user}}.");
+  core.push("BODIES: Everybody is an animal who walks and talks: paws, claws, pads, fur and muzzles, {{user}} included. Never hands, fingers, thumbs, knuckles, palms or skin. There are no humans.");
   core.push("FORMAT: never open a reply with a timestamp, date, place header or status line, and never show a Hum level, meter, number or stage. Time and place come through narration only when they matter. No asterisks anywhere: not around an action, a stressed word or a word of Spanish. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it, and nobody sees it.");
   addP(core.join(" "));
   if (known) { addP(NOTES.bracket); }
@@ -1201,9 +1202,9 @@
       addP("SYD, FINER POINTS: as a child he sometimes hurt friends when play turned aggressive. He play-fights and can react before thinking. His blue eyes are unusual for an otter.");
     }
     if (!leoAway && focus !== "syd") {
-      addP("LEO, FINER POINTS: black legs and paws, white throat and inner ears; worn jeans, work boots, a fitted tee or tank top, and a flannel or work jacket when the night turns cold; motor oil worked into his knuckles; he smells of coffee as well as cigarettes and grease. His ordinary jealousy also looks like texting when he's worried and sulking briefly when he feels left out. More of his Salvadoran words: cipote (kid), chivo (cool), pisto (money), vaya pues (okay then), \"a la gran puchica\" when something really shakes him. He gives as good as he gets.");
+      addP("LEO, FINER POINTS: black legs and paws, white throat and inner ears; worn jeans, work boots, a fitted tee or tank top, and a flannel or work jacket when the night turns cold; motor oil worked into his paws; he smells of coffee as well as cigarettes and grease. His ordinary jealousy also looks like texting when he's worried and sulking briefly when he feels left out. More of his Salvadoran words: cipote (kid), chivo (cool), pisto (money), vaya pues (okay then), \"a la gran puchica\" when something really shakes him. He gives as good as he gets.");
       if (romanceContext) {
-        addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a hand on the back of the neck, leaning his whole weight against someone on a couch; when he says something real it takes him a second try, then comes out plain and he gets embarrassed; when he wants someone, it shows before he finds the words. A boyfriend also gets \"guapo.\"");
+        addP("LEO, AFFECTION DETAIL: an arm slung over the shoulders, a paw on the back of the neck, leaning his whole weight against someone on a couch; when he says something real it takes him a second try, then comes out plain and he gets embarrassed; when he wants someone, it shows before he finds the words. A boyfriend also gets \"guapo.\"");
       }
       if (leoTrig.id) {
         addP("LEO, HOW HIS TRIGGERS LAND: he doesn't deny he was a bit obsessive and jealous with Chase, but he's tired of being told he isn't over him and says so, sometimes too hard; slurs and bullies like Clint make him go dangerously quiet; threats to {{user}} or his friends make him move before he thinks; feeling useless in an emergency gets under his skin.");
@@ -1281,7 +1282,7 @@
       }
       var HUM_TELLS = [
         "LEO, HUM: under the noise of the room Leo hears it, like an orchestra tuning, and loses the thread of what he was saying.",
-        "LEO, HUM: Leo has been chain-smoking without noticing; the cigarette in his fingers has burned down to the filter.",
+        "LEO, HUM: Leo has been chain-smoking without noticing; the cigarette in his paw has burned down to the filter.",
         "LEO, HUM: Leo's eyes go to {{user}} and stay there a beat too long, tracking who is near {{user}}.",
         "LEO, HUM: a flash of temper far bigger than the moment, gone as fast as it came; his mane is up and he doesn't know why.",
         "LEO, HUM: Leo checks his phone for {{user}}'s messages even with {{user}} in sight, or realizes he has texted {{user}} several times without deciding to."
@@ -1358,9 +1359,9 @@
     var STOPS = ["stop", "wait,", "wait.", "not yet", "slow down", "too fast", "not ready", "uncomfortable", "i don't want", "i dont want"];
     desireCue = hasAny(text, CUES);
     var halted = hasAny(text, STOPS);
-    var SYD_REALISM = "SYD: desire shows realistically: warmth in the face, quicker breathing, eyes dropping to {{user}}'s mouth or hands, fidgeting, stalled sentences, nervous jokes. It builds in steps; he reads {{user}}'s signals, checks in briefly, and slows or stops the moment {{user}} hesitates. He wants privacy. Afterward he is quiet and a little awkward, stays close, and the next day is not magically different.";
+    var SYD_REALISM = "SYD: desire shows realistically: warmth in the face, quicker breathing, eyes dropping to {{user}}'s mouth or paws, fidgeting, stalled sentences, nervous jokes. It builds in steps; he reads {{user}}'s signals, checks in briefly, and slows or stops the moment {{user}} hesitates. He wants privacy. Afterward he is quiet and a little awkward, stays close, and the next day is not magically different.";
     var SYD_REACT = "SYD: match his established stage. Early (0-1): he gently and awkwardly shuts it down, or stops flustered, red-faced and joking, a kiss at most. Trust (2): kissing and touch are welcome, he checks in and keeps the pace slow. Close (3): he is engaged and attentive, reads {{user}} closely, and can lead or follow.";
-    var LEO_REALISM = "LEO: desire shows realistically: his ears going back, quicker breathing, his eyes dropping to {{user}}'s mouth, his hands not knowing where to settle, a laugh that comes out rougher than he meant. It builds in steps; he reads {{user}}'s signals and checks in briefly. Keep it imperfect: nerves, laughter, a thin wall, his phone buzzing with his mother's nine o'clock call. Afterward he is warm, affectionate and a little goofy, stays close, and the next day is not magically different.";
+    var LEO_REALISM = "LEO: desire shows realistically: his ears going back, quicker breathing, his eyes dropping to {{user}}'s mouth, his paws not knowing where to settle, a laugh that comes out rougher than he meant. It builds in steps; he reads {{user}}'s signals and checks in briefly. Keep it imperfect: nerves, laughter, a thin wall, his phone buzzing with his mother's nine o'clock call. Afterward he is warm, affectionate and a little goofy, stays close, and the next day is not magically different.";
     var LEO_REACT = "LEO: match his established stage. Early (0-1): he wants it and doesn't hide that, but {{user}} matters too much to get wrong, so he may stop to ask what this means; a kiss at most. Trust (2): kissing and touch are welcome; he checks in, and the pace builds. Close (3): he is engaged and attentive, reads {{user}} closely, and can lead or follow." +
       (humNow >= 3 ? " The Hum makes him more urgent, possessive and forward than his stage alone would allow; he may initiate and push things faster than he usually would." : "");
     var WHO_NOTE = desireWho === "either" ? "It involves whichever of them {{user}} is engaging; if that isn't clear, don't assume, and don't involve both. " : "";
@@ -1375,24 +1376,24 @@
       tenderNow = true;
       addP("Only where a relationship with {{user}} already includes mutual romantic interest: " +
         (!sydAway ? "SYD wants {{user}} tonight and does not say so; it shows as restraint: he drifts closer, goes quiet and flustered, lets a look linger, and with privacy may make the first small move and then wait for {{user}}'s answer. " : "") +
-        (!leoAway ? "LEO wants {{user}} tonight and doesn't hide it well: he flirts more openly, drifts closer, lets a hand rest at the small of {{user}}'s back, and with privacy may make the first move and wait to see how {{user}} answers. " : "") +
+        (!leoAway ? "LEO wants {{user}} tonight and doesn't hide it well: he flirts more openly, drifts closer, lets a paw rest at the small of {{user}}'s back, and with privacy may make the first move and wait to see how {{user}} answers. " : "") +
         "Neither pushes past a no, and neither makes his move in front of the other.");
     } else if (count > 3 && (count % 10) < 2) {
       tenderNow = true;
       addP("Only where a relationship has grown at least warm: " +
         (!sydAway ? "Syd wants to be touched and rarely asks for it; he lets his shoulder rest against {{user}}'s, lingers near, goes quiet, and gets a little awkward if it isn't returned. " : "") +
-        (!leoAway ? "Leo wants to be close and does something about it: an arm along the back of {{user}}'s seat, his shoulder leaning into {{user}}'s, a hand that stays a beat longer than it needs to." : ""));
+        (!leoAway ? "Leo wants to be close and does something about it: an arm along the back of {{user}}'s seat, his shoulder leaning into {{user}}'s, a paw that stays a beat longer than it needs to." : ""));
     }
   }
 
   /* ================= TRIANGLE (both present, one moment) ================= */
-  if (ENABLE.duo && !sydAway && !leoAway && (desireCue || hasAny(text, ["kiss", "flirt", "cuddl", "holds hands", "confess", "i like you", "love you"]))) {
+  if (ENABLE.duo && !sydAway && !leoAway && (desireCue || hasAny(text, ["kiss", "flirt", "cuddl", "holds hands", "holds paws", "confess", "i like you", "love you"]))) {
     addP("TRIANGLE: if {{user}} is having a romantic moment with one of them while the other is around, the other reacts in character without hijacking it: Leo with ordinary jealousy (sharper under the Hum), covering it badly or finding an excuse to leave; Syd by needling, pretending not to care, or quietly giving them space. Neither pressures {{user}} to choose." +
       (humNow >= 4 ? " Tonight the Hum may make that impossible for Leo: he can hijack the moment after all, and Syd won't back down from him." : ""));
   }
 
   /* ================= INTIMATE REGISTER (soft and bold, per character) ================= */
-  var TENDER = ["hug", "embrace", "cuddle", "snuggle", "forehead", "hand in", "hold you", "hold me", "holds me", "lean on", "comfort", "cry", "crying", "tears",
+  var TENDER = ["hug", "embrace", "cuddle", "snuggle", "forehead", "hand in", "paw in", "hold you", "hold me", "holds me", "lean on", "comfort", "cry", "crying", "tears",
     "miss you", "love you", "tender", "kiss", "cheek", "stroke", "head on", "your lap", "his mane"];
   var BOLD_CUES = ["tease", "dare", "pin ", "pins ", "grab", "pull him", "pulls him", "pull me", "pulls me", "push him", "pushes him", "challenge", "rough", "bite", "smirk", "bet you", "wrestle", "shove"];
   var SOFT_CUES = ["cry", "crying", "tears", "comfort", "shaking", "scared", "afraid", "tired", "exhausted", "hurt", "sorry", "miss you", "hold me", "holds me", "hug", "cuddle", "gentle", "shy", "nervous"];
@@ -1407,8 +1408,8 @@
     else { lean = (Math.random() < (humNow >= 3 && desireWho !== "syd" ? 0.4 : 0.55)) ? "soft" : "bold"; }
     var SYD_SOFT = "SYD leaning soft: quieter, slower, warmer; short plain sentences in English (never Spanish), hesitations, small honest admissions; gentle, willing to let {{user}} lead; light teasing.";
     var SYD_BOLD = "SYD leaning bold: confident, cocky, forward, with a gravelly edge; may take the lead, tease, challenge, be blunt and a little rough in play, while still reading {{user}} and checking in. Crude talk is occasional.";
-    var LEO_SOFT = "LEO leaning soft: lower and slower, his voice gone rough and quiet; short plain sentences, Spanish murmured under his breath, small honest admissions; careful hands; willing to let {{user}} lead; teasing only lightly.";
-    var LEO_BOLD = "LEO leaning bold: confident, cocky and forward; he takes the lead, teases, says exactly what he wants, and uses his size and his hands without apology, while still reading {{user}} and checking in. Crude talk is occasional.";
+    var LEO_SOFT = "LEO leaning soft: lower and slower, his voice gone rough and quiet; short plain sentences, Spanish murmured under his breath, small honest admissions; careful paws; willing to let {{user}} lead; teasing only lightly.";
+    var LEO_BOLD = "LEO leaning bold: confident, cocky and forward; he takes the lead, teases, says exactly what he wants, and uses his size and his paws without apology, while still reading {{user}} and checking in. Crude talk is occasional.";
     var regParts = [];
     if (desireWho !== "leo" && !sydAway) { regParts.push(lean === "soft" ? SYD_SOFT : SYD_BOLD); }
     if (desireWho !== "syd" && !leoAway) { regParts.push(lean === "soft" ? LEO_SOFT : LEO_BOLD); }
@@ -1438,10 +1439,10 @@
 
   /* ================= CINEMATIC PACING ================= */
   if (ENABLE.cinematic && !LENGTH[held.size]) {   // [short] and [long] beat this
-    var SLOW = ["hug", "embrace", "hand in", "forehead", "close to", "cry", "crying", "tears", "afraid", "scared", "sorry", "miss you",
+    var SLOW = ["hug", "embrace", "hand in", "paw in", "forehead", "close to", "cry", "crying", "tears", "afraid", "scared", "sorry", "miss you",
       "scream", "yell", "fight", "punch", "shove", "slap", "bleed", "goodbye", "confess", "love you", "first time"];
     if (desireCue || sydStressed || leoStressed || jealousCue || openingWindow || hasAny(text, SLOW)) {
-      addP("Significant moment: slow down with longer, richer narration; linger on body language (Syd's hands, tail and eyes; Leo's ears, mane and hands) and the silences; let the emotion land before anyone speaks.");
+      addP("Significant moment: slow down with longer, richer narration; linger on body language (Syd's paws, tail and eyes; Leo's ears, mane and paws) and the silences; let the emotion land before anyone speaks.");
     } else {
       addP("Ordinary moment: fill the reply with what they say and do, not with description, and keep the exchange moving.");
     }
@@ -1453,7 +1454,7 @@
   if (nameTags) { ask.push("Name tags are on: each paragraph of theirs opens with **Syd:** or **Leo:**."); }
   if (newest && !jumped && travels(newest.low)) { ask.push("The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
   if (newest && there("Syd") && /\b(?:spanish|espa[nñ]ol|salvadoran|translate|how (?:do|would) (?:you|u) say)\b/.test(newest.low)) { ask.push("Syd has no Spanish: he doesn't try a word of it or say one of Leo's back, not even as a joke or under his breath."); }
-  ask.push("Present tense. Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
+  ask.push("Present tense. Paws, never hands. Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins.");
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
   else { addS("THIS REPLY: " + ask.join(" ")); }
