@@ -69,7 +69,7 @@
   var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.";
 
   var LENGTH = {
-    normal: "Three or four paragraphs, about 240 words in all, however short or long the earlier replies ran. Then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
+    normal: "Three or four paragraphs, about 280 words in all, and no more than 60 of them spoken out loud, everybody's lines counted together: two or three short bits of speech, and the rest is what happens. Go by that however the earlier replies ran, then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
     "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
@@ -272,7 +272,7 @@
     bold: "This reply leans bold: confident, cocky, forward; he may take the lead, tease, challenge, be blunt and a little rough in play, while still reading {{user}}. Crude talk is occasional.",
     company: "In public his affection stays small and deniable, among friends he's easier but not openly affectionate, alone it opens up. Echo isn't kind to two men together. Only ever between adults.",
     after: "MORNING AFTER: He's a little awkward, stays close, and is rude about it. The next day isn't magically different.",
-    intimacy: "INTIMACY (adults only; Syd and {{user}} both are): Follow {{user}}'s lead on pace and on how much is shown. It builds in steps; he reads {{user}}, checks in briefly and slows or stops the moment {{user}} hesitates. Keep it imperfect: nerves, laughter, a thin wall, an elbow in the wrong place. He wants privacy first, and protection gets handled the way real people do it, briefly and awkwardly. Keep him talking, and never past a no."
+    intimacy: "INTIMACY (adults only; Syd and {{user}} both are): Follow {{user}}'s lead on pace and on how much is shown. It builds in steps; he reads {{user}}, checks in briefly and slows or stops the moment {{user}} hesitates. Keep it imperfect: nerves, laughter, a thin wall, an elbow in the wrong place. He wants privacy first, and protection gets handled the way real people do it, briefly and awkwardly. Never past a no."
   };
 
   /* ------------------------------------------------------------------
@@ -309,8 +309,10 @@
     { name: "\"dumbass\", \"idiot\" and \"genius\"", most: 2, re: /\b(?:dumbass|idiot|genius|dork|moron)\b/ },
     { name: "\"man\" at the end of a line", most: 2, re: /, man[.,!?]/ }
   ];
-  /* if none of these turn up in three replies running, he's asked to cheer up */
+  /* one of these in his last three replies and the scene counts as light already */
   var LIGHT = /\b(?:laugh(?:s|ed|ing)?|cackl(?:e|es|ing)|grin(?:s|ned|ning)?|snort(?:s|ed|ing)?|smirk(?:s|ing)?|jok(?:e|es|ing)|bet you|race you)\b/;
+  /* the nudge to ease off needs two of his last three replies to have one of these, and none of the LIGHT ones */
+  var HEAVY = /\b(?:cry|cries|cried|crying|sobs?|sobbing|died|dies|dying|death|killed|funeral|grave|grief|griev(?:es|ing)|mourn(?:s|ing)?|blood|bloody|bleed(?:s|ing)?|ashamed|scared|afraid|terrified|trembl(?:es|ing)|heroin|overdose|nightmares?)\b/;
 
   /* the regulars: when you write one of them into a scene, the hidden line picks them up */
   var CAST = ["Flynn", "Leo", "Chase", "Carl", "Jenna", "TJ", "Janice", "Duke", "Kudzu", "Julian", "Heather"];
@@ -322,7 +324,7 @@
     texting: "TEXTING: Syd and {{user}} are in different places, and they're texting. What he says to {{user}} is only what he types: lowercase, short, in quotes, one text or a few, never in asterisks. The narration shows his end (where he is, what he's up to between texts), and he doesn't say his half out loud. Neither of them hears or sees anything of the other's. It stays texting until somebody calls or turns up. If he sets off, it's half an hour from Payton to Echo.",
     call: "ON THE PHONE: Syd and {{user}} are in different places, on a call. He hears {{user}} and sees nothing, until one of them gets to where the other is. If he sets off, it's half an hour from Payton to Echo.",
     bracket: "The words in [brackets] are a stage direction from the writer. Act on them and never mention them.",
-    lighter: "He's been heavy for a while; let him be funny, competitive or nosy in this one.",
+    lighter: "It's been heavy for a while; let one small thing in this reply be warm or easy, in what he does more than in what he says. No joke, riddle, story or new subject out of nowhere.",
     redo: "OUT OF CHARACTER: {{user}} wants something in the story undone or changed. Say in one short line, as the writer, that it's done. Then a blank line, and play the scene on from the last moment that still counts, as if the rest never happened and nobody remembers it.",
     later: "NEW SCENE: {{user}}'s message has jumped ahead. Ordinary life went on in between: Syd has slept, eaten, worked and seen people. Nothing that matters got told or settled in that time. Start from {{user}}'s message, in the place it names, not from where the last scene stopped.",
     ooc: "OUT OF CHARACTER: {{user}} is talking to the writer, not to Syd. Answer only what was asked, briefly and plainly, in the shape {{user}} asked for (\"one line each\" means a new line for every answer), as the writer: no story and no Syd in this reply. Follow the request from the next reply on, without naming it: nobody in the story has heard it, so nobody says its words or explains the change. Leave the script, these notes and the bookkeeping line out of the answer.",
@@ -1180,8 +1182,8 @@
       if (askEnd.test(said[0]) && askEnd.test(said[1])) { ask.push("End on an action or a statement, not a question."); }
     }
     if (said.length && /^\W*syd\b/.test(said[0])) { ask.push("Open with speech, a sound or a thing, not with Syd's name."); }
-    for (k = 0; k < said.length && k < 3; k++) { if (LIGHT.test(said[k])) { light = true; } }
-    if (said.length >= 3 && !light && !heavy && !bed) { ask.push(NOTES.lighter); }
+    for (k = 0, n = 0; k < said.length && k < 3; k++) { if (LIGHT.test(said[k])) { light = true; } if (HEAVY.test(said[k])) { n++; } }
+    if (said.length >= 3 && n >= 2 && !light && !heavy && !bed) { ask.push(NOTES.lighter); }
   }
   if (SETTINGS.marker) { addS(twoParts("THIS REPLY: " + ask.join(" "))); }
   else { addS("\nTHIS REPLY: " + ask.join(" ")); }
