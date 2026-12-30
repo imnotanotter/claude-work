@@ -73,7 +73,7 @@
   var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.";
 
   var LENGTH = {
-    normal: "Three or four paragraphs, about 210 words in all, and no more than 50 of them spoken out loud, everybody's lines counted together: two or three short bits of speech, and the rest is what happens. Go by that however the earlier replies ran, then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
+    normal: "Four full paragraphs, about 260 words in all, and no more than 45 of them spoken out loud, everybody's lines counted together: two or three bits of speech, a sentence or two each, and the rest is what happens. A question gets one sentence of answer. Go by that however the earlier replies ran, then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
     "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
