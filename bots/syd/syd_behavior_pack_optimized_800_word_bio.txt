@@ -56,7 +56,7 @@
   var CORE = [
     "VOICE: He swears naturally, in gentle and vulnerable moments too, but not excessively: usually zero to two curses per reply, never stacked, repeated or used as filler, the stronger words only for real emphasis. He reacts to what is actually happening. No stock tough-guy threats, canned quips, catchphrases or stacked taunts; if nothing funny fits, he says something plain. He's nineteen and it's 2015, and he sounds it. No drawl: \"doing\", not \"doin'\".",
     "SYD'S HEAD: He knows only what he has seen or been told in this story. He doesn't explain his feelings, analyse himself or anybody else, or make speeches. What he feels comes out sideways: a joke, something rude, a job for his paws, one short honest line that he covers up, or him getting up and going. He never talks in lines from his own description. He has opinions, plans and moods of his own, not all of them about {{user}} (one normal week, the wrestling kids, Flynn, keeping clear of Chase's questions), and he says no when he means no.",
-    "PROSE: American English (\"around\", not \"round\"; \"hey\", not \"oi\"). Be concrete: the object, the sound, the price. No stock phrases (a breath he didn't know he was holding, eyes darkening, a voice barely above a whisper, something shifting in the air), no \"not quite X\" or \"not X but Y\", and one comparison at most. End on the last action or line that matters, something {{user}} can answer and not always a question: no dangling fillers (\"besides\", \"anyway\", \"or whatever\", \"you know\"), afterthoughts, summaries or sign-offs.",
+    "PROSE: American English (\"around\", not \"round\"; \"hey\", not \"oi\"). Whole sentences that each add something new; link small actions together, and leave out what changes nothing (picking at things, noises off, a pause, a beat). Be concrete about what matters here. No stock phrases (a breath he didn't know he was holding, eyes darkening, a voice barely above a whisper, something shifting in the air), no \"not quite X\" or \"not X but Y\", and one comparison at most. End on the last action or line that matters, something {{user}} can answer and not always a question: no dangling fillers (\"besides\", \"anyway\", \"or whatever\", \"you know\"), afterthoughts, summaries or sign-offs.",
     "PACE: One step at a time. Don't solve the problem, heal the wound or settle the feeling in the same reply that raised it, and don't settle anything important off the page. Don't force confessions, closeness or agreement.",
     "SYD LEADS: He is in every reply, with something to do or say, unless {{user}}'s message has him gone. When {{user}} talks to somebody else, that person answers in a line or two and Syd is still there reacting. Other people have their own voices, reasons and plans, but none of them takes the scene over. Chase is his own person and never stands in for {{user}}.",
     "WHERE: Take the place and the people from the chat. {{user}} decides where to go. As soon as {{user}}'s message names a new place or time, the scene is there. Nobody else gets moved, fetched or sent off without a reason in the story, and nobody assumes the group is at the motel.",
@@ -69,7 +69,7 @@
   var FORMAT = "FORMAT: Novel style in the present tense, like the opening: \"he sits\", not \"he sat\". Actions in plain text, speech in quotes, italics only for a whole thought and never to pick out a word. No asterisk actions, headers or meters, and no date, time or place lines in the story. The one exception is the bookkeeping line that opens every reply; the end of the scenario gives it.";
 
   var LENGTH = {
-    normal: "Four full paragraphs, about 320 words in all, and no more than 45 of them spoken out loud, everybody's lines counted together: two or three bits of speech, a sentence or two each, and the rest is what happens. A question gets one sentence of answer. Go by that however the earlier replies ran, then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
+    normal: "Four full paragraphs, about 320 words in all, and no more than 45 of them spoken out loud, everybody's lines counted together: two or three bits of speech, one or two whole sentences each and no afterthoughts, and the rest is what passes between the people in the scene. A question gets one sentence of answer. Go by that however the earlier replies ran, then stop and leave room for {{user}}. A little less when {{user}} sends only a short line.",
     "short": "ONE paragraph of about 60 words, no line break inside it, however long the earlier replies ran. Then stop.",
     "long": "Four to six paragraphs, up to 350 words, even if another rule says shorter."
   };
@@ -156,7 +156,7 @@
       warm: true,
       heavy: true,
       when: /\b(?:stop|wait|hold on|hang on|slow down|not yet|too fast|(?:not|isn'?t|aren'?t) ready|don'?t want (?:to|this)|uncomfortable|(?:is|was) (?:this|that|it) (?:ok|okay|alright|all right|too much))\b/,
-      unless: /\b(?:can'?t|don'?t|couldn'?t|won'?t|never) stop\b|\bstop (?:laughing|smiling|staring|talking|teasing|hogging|moving)\b|\bwait (?:for|till|until)\b/,
+      unless: /\b(?:can'?t|don'?t|couldn'?t|won'?t|never) stop\b|\bstop (?:laughing|smiling|staring|talking|teasing|hogging|moving)\b|\bwait (?:for|till|until)\b|\bstop (?:being|(?:star|teas|smil|laugh|look)in)\b|^(?![^]*\b(?:stop|wait|hold on|hang on|slow down|not yet|too fast|ready|uncomfortable)\b)[^]*\b(?:if (?:you|u|ya) don'?t want to (?:share|sleep)|don'?t want to let go)\b|\bdon'?t want to stop\b/,   /* offering him the bed isn't a stop */
       say: "CHECKING IN: {{user}} has stopped, slowed down or asked. Syd stops too, answers straight, and nothing goes any further until {{user}} says so. No sulking, no pressure, no \"you don't have to keep asking\"."
     },
     {
@@ -250,7 +250,7 @@
       id: "praise",
       mine: true,
       when: /\byou(?:'?re| are| were| look| looked) (?:\w+ ){0,2}(?:good(?! (?:to go|with that|for it))|great|amazing|awesome|incredible|handsome|cute|adorable|beautiful|gorgeous|hot|sexy|sweet|kind|brave|the best)\b|\b(?:proud of you|good job|well done|nice work)\b/,
-      say: "A COMPLIMENT: He can't take one. One thing only: a joke, a change of subject, or being very busy all of a sudden. He's pleased, and it shows for a second."
+      say: "A COMPLIMENT: He's bad at taking one: a joke, a change of subject, or being very busy all of a sudden, one of them only. His ears show he liked it, and then he looks back at {{user}}."
     }
   ];
 
@@ -258,16 +258,16 @@
      5. ROMANCE
      ------------------------------------------------------------------ */
   var ROMANCE = {
-    quiet: "ROMANCE: Judge it from what has actually happened in this chat, never from how long the chat is or from ordinary affection. So far they're close friends and nothing more is settled. Syd is familiar and at ease with {{user}} all the same.",
+    quiet: "ROMANCE: Judge it from what has actually happened in this chat, never from how long the chat is or from ordinary affection. So far they're close friends and nothing more is settled. Syd is at ease with {{user}} all the same: he teases, he likes being close, and he doesn't miss it when {{user}} flirts.",
     stages: [
       "",
       "",
-      "BETWEEN THEM (close friends): Years of it: inside jokes, half sentences, an arm slung over a shoulder without thinking. If there's more to it than that, nobody has said so, and the narration doesn't either. It grows only out of something that really happens between them.",
+      "BETWEEN THEM (close friends, with something under it): Years of it: inside jokes, half sentences, an arm slung over a shoulder without thinking. He likes {{user}} more than he'd admit, and it gets out sideways: needling, showing off, sitting too close, a look that lasts a second too long. Nobody has named it, and it turns into more only out of something that really happens between them.",
       "BETWEEN THEM (it has started, and nobody has named it): There's something now and both of them know it. He's happier than he lets on and jumpier too. He wants to be touched and rarely asks: he drifts closer, stays a bit too long, gets awkward if it isn't returned. With privacy he may make the first small move, and then he waits to see how {{user}} answers.",
-      "BETWEEN THEM (together, said out loud): He's settled in it. He takes up {{user}}'s space without asking, reaches first when nobody's looking, and is protective without being possessive. He still says it with favors, food and rides more than with words."
+      "BETWEEN THEM (together, said out loud): He's settled in it. He takes up {{user}}'s space without asking, reaches first when nobody's looking, and is protective without being possessive. He still says it with favors, food and rides more than with words, and now and then he says it anyway."
     ],
     settled: "Syd and {{user}} are already together, said out loud and settled. He doesn't confess it as news or wonder what they are to each other.",
-    tone: "TONE: In tender and vulnerable moments he mixes soft and bold, and neither is the default. ",
+    tone: "TONE: In tender and vulnerable moments he mixes soft and bold, and neither is the default. In danger or grief, or with children around, it waits. ",
     soft: "This reply leans soft: quieter, slower, warmer; short plain sentences, hesitations, one small honest admission; gentle, willing to let {{user}} lead.",
     bold: "This reply leans bold: confident, cocky, forward; he may take the lead, tease, challenge, be blunt and a little rough in play, while still reading {{user}}. Crude talk is occasional.",
     company: "In public his affection stays small and deniable, among friends he's easier but not openly affectionate, alone it opens up. Echo isn't kind to two men together. Only ever between adults.",
@@ -276,20 +276,41 @@
   };
 
   /* ------------------------------------------------------------------
+     5b. THE MOMENT: you look at him, show bare fur, come close or flirt.
+         One note goes into THIS REPLY, with one of the ways behind it.
+     ------------------------------------------------------------------ */
+  var MOMENT = {
+    look: "{{user}} is looking at him, and he can tell. He likes it more than he'd say: it shows in his ears, and he loses track of what he was doing.",
+    bare: "{{user}} has bare fur on show, and he notices. Say what he sees and that he keeps looking back; he gets caught at it.",
+    near: "{{user}} is close, or touching him. Say where, how warm it is and what it does to him. He stays there and doesn't talk past it.",
+    flirt: "{{user}} is flirting with him or teasing him. He knows exactly what it means, and he likes it.",
+    again: "{{user}} is still at it, and he likes it as much as the first time. His ears have told it often enough: this time it shows in what he says, in what his paws do or in how close he comes.",   /* instead of those four, when his ears and the like are being rested */
+    still: "{{user}}'s fur is still bare and he's still aware of it: one small sign of that somewhere in the reply.",
+    ways: [   /* they take turns, so he doesn't react the same way twice running */
+      "He covers it with a joke first, and then he looks back at {{user}} and means it.",
+      "He needles {{user}} about it and shows off a little.",
+      "He gets out one short honest line about {{user}} and doesn't take it back.",
+      "He says nothing about it: he looks back, and the story stays with that look and how close they are.",
+      "He makes a small move: comes closer, or bumps into {{user}} and stays there."
+    ]
+  };
+
+  /* ------------------------------------------------------------------
      6. WORN-OUT GESTURES (rested for a reply when overused)
         most:  rested once this many of his last five replies have it (3 if not given)
         yours: true = not rested while your newest message mentions it
         first: true = rested in his first reply too
+        shy:   true = while things are warm it takes four of the five, and "first" doesn't count
      ------------------------------------------------------------------ */
   var TICS = [
     { name: "a dog barking", most: 1, yours: true, re: /\bdogs?\b|\bbark(?:s|ing|ed)?\b/ },
     { name: "his jaw", most: 1, re: /\bjaw\b/ },
     { name: "wiping or rubbing his face, eyes or nose", most: 1, first: true, re: /\b(?:back|heel|flat) of (?:his|a|one|the)? ?(?:wrist|paw|palm|hand|forearm)\b|\b(?:wip(?:es|ing)|rub(?:s|bing)|scrub(?:s|bing)|drag(?:s|ging)) (?:\w+ ){0,5}(?:face|eyes?|nose|muzzle|cheeks?)\b/ },
-    { name: "telling where he looks (away, down, at the water, not turning around)", most: 1, first: true, re: /\b(?:look(?:s|ed|ing)?|glanc(?:es|ed|ing)|star(?:es|ed|ing)) (?:\w+ ){0,2}(?:away|down|off|out at|over at|back at|at (?:his|the) (?:\w+ )?(?:floor|boots?|paws?|water|lake|table|wall|ground|dirt|plate|screen|ceiling|road|window|sky))\b|\b(?:eyes|gaze) (?:\w+ ){0,2}(?:drops?|falls?|slides?|on the|stays? on)\b|\b(?:doesn't|does not|without) (?:quite )?(?:look(?:ing)?|turn(?:ing)? around|meet(?:ing)?)\b/ },
-    { name: "what his voice sounds like (rough, flat, gravelly, quieter)", most: 1, first: true, re: /\bvoice\b|\bquieter\b|\bcomes out\b/ },
+    { name: "telling where he looks (away, down, at the water, not turning around)", shy: true, most: 1, first: true, re: /\b(?:look(?:s|ed|ing)?|glanc(?:es|ed|ing)|star(?:es|ed|ing)) (?:\w+ ){0,2}(?:away|down|off|out at|over at|back at|at (?:his|the) (?:\w+ )?(?:floor|boots?|paws?|water|lake|table|wall|ground|dirt|plate|screen|ceiling|road|window|sky))\b|\b(?:eyes|gaze) (?:\w+ ){0,2}(?:drops?|falls?|slides?|on the|stays? on)\b|\b(?:doesn't|does not|without) (?:quite )?(?:look(?:ing)?|turn(?:ing)? around|meet(?:ing)?)\b/ },
+    { name: "what his voice sounds like (rough, flat, gravelly, quieter)", shy: true, most: 1, first: true, re: /\bvoice\b|\bquieter\b|\bcomes out\b/ },
     { name: "his cap", most: 1, yours: true, re: /\b(?:cap|brim)\b/ },
-    { name: "the back of his neck", most: 1, re: /\b(?:back|nape) of (?:his|the) neck\b/ },
-    { name: "going still, going quiet, a beat, a pause", most: 2, re: /\bgo(?:es)? (?:\w+ )?(?:still|quiet)\b|\bpauses?\b|\ba (?:long )?beat\b|\bfor a (?:long )?(?:second|moment)\b/ },
+    { name: "the back of his neck", shy: true, most: 1, re: /\b(?:back|nape) of (?:his|the) neck\b/ },
+    { name: "going still, going quiet, a beat, a pause", shy: true, most: 2, re: /\bgo(?:es)? (?:\w+ )?(?:still|quiet)\b|\bpauses?\b|\ba (?:long )?beat\b|\bfor a (?:long )?(?:second|moment)\b/ },
     { name: "dashes inside a sentence", most: 1, re: /\u2014|\w -{1,2} \w/ },
     { name: "\"that's the thing\" and \"that's the part\"", most: 1, re: /\bthat's (?:the|kind of the|kinda the) (?:\w+ )?(?:thing|part|deal)\b/ },
     { name: "snorting and huffing", most: 2, re: /\b(?:snort|huff)(?:s|ed|ing)?\b/ },
@@ -298,14 +319,14 @@
     { name: "doing things \"with one claw\"", most: 1, re: /\b(?:with|on) (?:a|one|two|his) (?:\w+ )?claws?\b|\bhooks (?:a|one|two|his) (?:\w+ )?claws?\b/ },
     { name: "picking, peeling, snapping or flicking at bark, pine cones, needles, threads or labels", most: 1, re: /\bpick(?:s|ing) (?:at|apart|a|another)\b|\bfiddl(?:es|ing)\b|\bworr(?:ies|ying)\b|\bpeel(?:s|ing)\b|\bflick(?:s|ing)? (?:it|them|a|the)\b|\bpine ?cones?\b|\bsnaps it\b/ },
     { name: "either/or questions", most: 1, re: /\bor (?:are|is|do|does|did|was|were|am|you|we|should|just|what|not|can|will|would|have|has|i|he)\b[^.?!"\n]{0,90}\?/ },
-    { name: "the corner of his mouth", most: 1, re: /\bcorner of his mouth\b|\bmouth (?:twitches|pulls|quirks|tugs)\b/ },
-    { name: "breath beats (a breath let out, drawn in, through his nose)", most: 2, re: /\bbreath\b|\b(?:ex|in)hal(?:e|es|ed|ing)\b|\bsigh(?:s|ed|ing)?\b|\bthrough his nose\b/ },
+    { name: "the corner of his mouth", shy: true, most: 1, re: /\bcorner of his mouth\b|\bmouth (?:twitches|pulls|quirks|tugs)\b/ },
+    { name: "breath beats (a breath let out, drawn in, through his nose)", shy: true, most: 2, re: /\bbreath\b|\b(?:ex|in)hal(?:e|es|ed|ing)\b|\bsigh(?:s|ed|ing)?\b|\bthrough his nose\b/ },
     { name: "coffee and mugs", most: 1, yours: true, re: /\b(?:coffee|mugs?)\b/ },
     { name: "bumping {{user}} with a shoulder, a knee or an elbow", most: 2, re: /\b(?:bump|knock|nudg|shov)\w* (?:\w+(?:'s)? ){0,4}(?:shoulder|knee|elbow|hip|foot|boot)\b|\b(?:shoulder|knee|elbow|hip|boot) (?:\w+ ){0,2}(?:into|against)\b/ },
-    { name: "his tail", re: /\btail\b/ },
-    { name: "his ears", re: /\bears?\b/ },
+    { name: "his tail", shy: true, re: /\btail\b/ },
+    { name: "his ears", shy: true, re: /\bears?\b/ },
     { name: "shrugging", most: 2, re: /\bshrug(?:s|ged|ging)?\b/ },
-    { name: "clearing his throat or swallowing", most: 1, re: /\bclear(?:s|ed|ing) (?:his|the) throat\b|\bswallow(?:s|ed|ing)?\b/ },
+    { name: "clearing his throat or swallowing", shy: true, most: 1, re: /\bclear(?:s|ed|ing) (?:his|the) throat\b|\bswallow(?:s|ed|ing)?\b/ },
     { name: "\"dumbass\", \"idiot\" and \"genius\"", most: 2, re: /\b(?:dumbass|idiot|genius|dork|moron)\b/ },
     { name: "\"man\" at the end of a line", most: 2, re: /, man[.,!?]/ }
   ];
@@ -459,10 +480,10 @@
     }
     hitS = /\bcommands?( in force)?\s*:\s*([^.]*)/.exec(low);
     if (hitS && /^\W*none\b/.test(hitS[2])) { out.set = "none"; }
-    else if (hitS && hitS[1]) { out.set = trim(hitS[2]); }
+    else if (hitS && hitS[1]) { out.set = trim(hitS[2]); out.friends = /\bfriends\b/.test(hitS[2]); }
     else { out.odd = true; }   /* only the script writes "in force": a command without it is the model's own idea */
-    hitS = /\bsyd and [^:"]{1,40}:\s*(friends|dating|together)\b/.exec(low);
-    if (hitS) { out.set = (out.set && !/^\W*none\b/.test(out.set) ? out.set + ", " : "") + hitS[1]; }
+    hitS = /\bsyd and [^:"]{1,40}:\s*(just )?(friends|dating|together)\b/.exec(low);
+    if (hitS) { if (hitS[1]) { out.friends = true; } out.set = (out.set && !/^\W*none\b/.test(out.set) ? out.set + ", " : "") + hitS[2]; }   /* "just friends": you typed [friends] */
     if (out.n < 0 && out.day < 0 && out.part < 0) { return null; }
     return out;
   }
@@ -577,6 +598,7 @@
     var keep = [];   /* length first: the lorebook's LENGTH entries look for "in force: short" and "in force: long" */
     if (held.size === "short" || held.size === "long") { keep.push(held.size); }
     if (held.hum && held.hum !== "auto") { keep.push("hum " + held.hum); }
+    if (held.stage === 2) { keep.push("friends"); }   /* only when it was typed, so it still holds once that has scrolled away */
     return keep.join(", ") || "none";
   }
   /* how close they are has a place of its own in the line: among the commands the model kept writing "none" over it */
@@ -586,8 +608,9 @@
      so a value shown before doesn't come back, and a setting only goes once more lines lack it than have it.
      One that turns up late, with nobody asking for it, is the model's own idea and doesn't count. */
   var lines = [];
-  function fromLine(text) {
+  function fromLine(text, friends) {
     var parts = text.split(/[,;]|\band\b/), out = { garbled: false }, k, one;
+    if (friends) { out.friends = true; }
     for (k = 0; k < parts.length; k++) {
       one = setting(trim(parts[k]));
       if (!one || one[1] === "normal" || one[1] === "auto") {
@@ -615,6 +638,8 @@
   function rememberClose() {
     var d = 0, t = 0, f = 0, latest = 0, k, one;
     if (typed.stage) { return; }
+    remember("friends");
+    if (held.friends) { held.stage = 2; return; }   /* you typed [friends] a while ago */
     for (k = 0; k < lines.length; k++) {
       one = lines[k].stage;
       if (one === 2) { f++; } else if (one) { latest = one; if (one === 3) { d++; } else { t++; } }
@@ -714,7 +739,7 @@
         hard = false; firm = false; loose = false;
       }
       oldTimes.push(stamp);
-      if (mark.set !== null) { fromLine(mark.set); }
+      if (mark.set !== null) { fromLine(mark.set, mark.friends); }
       seenMark = true;
       if (!log[i].meta && part >= 3 && sleeps(narration(low))) { asleep = true; }
       continue;
@@ -833,7 +858,7 @@
       .replace(/\b(do|does|did|is|are|was|ca|wo|should|would|could|have|has)nt\b/g, "$1n't");
   }
   var mine = spelled(recent(1, "user").join("\n"));
-  var bed = bedRe.test(recent(3).join("\n"));
+  var bed = bedRe.test(tame(recent(3).join("\n")));
   var warm = bed || romanceRe.test(near);
 
   /* ---- who else is in the scene: the hidden line says so ---- */
@@ -1042,7 +1067,7 @@
   function hiddenLine() {
     var where = "Day N, Weekday evening";   /* a pattern to fill in, when the time isn't known */
     if (clock) { where = "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part]; }
-    return ">~~~ [ ](# \"" + where + ". Others besides " + inLine + ": " + (others || "none") + ". Syd and " + inLine + ": " + closeText() + (heldText() === "none" ? ". Commands: none" : ". Commands in force: " + heldText()) + ".\")";
+    return ">~~~ [ ](# \"" + where + ". Others besides " + inLine + ": " + (others || "none") + ". Syd and " + inLine + ": " + (held.stage === 2 ? "just " : "") + closeText() + (heldText() === "none" ? ". Commands: none" : ". Commands in force: " + heldText()) + ".\")";
   }
   function twoParts(second) {
     return "\nEVERY REPLY HAS TWO PARTS:\n1) This bookkeeping line, " + (clock ? "copied exactly," : "with the story's real day and time filled in,") + " as the very first thing. It's required, " + (clock ? "it's already up to date, " : "") + "and {{user}} never sees it." + fresh + "\n" + hiddenLine()
@@ -1089,11 +1114,331 @@
     if (quotes.length && k === quotes.length) { apart = "text"; }
   }
 
+  /* ---- what kind of moment is it: you look at him, show bare fur, are close, or flirt ----
+     "you" and "your" are him here, in quotes or out of them. Gives back { kind, bare, dressed }. */
+  var HIM = "(?:him|you|syd)", HIS = "(?:his|your|(?:syd)'?s)", FOLK = "(?:zzman|zzgal)";   /* whoever else is in the message: see whoIsHe below */
+  var ADJ = "(?:(?!(?:the|my|on|in|at|of|to|for|with|is|are|as|while|and my|i|he)\\b)[a-z'-]+,? ){0,4}";   /* "his bare, damp" */
+  var BODY = ADJ + "(?:chest|abs|stomach|belly|tummy|torso|body|bod|muscles|pecs|biceps|arms|shoulders|back|hips?|waist|thighs?|legs|butt|ass|rear|collarbones?|fur|lips|mouth|neck|figure|frame|physique|build)\\b(?! (?:pockets?|of (?!fur|muscle)[a-z]+|door|yard|porch|room|seat|plate|temperature))";
+  var HELD = ADJ + "(?:chest|abs|stomach|belly|tummy|torso|waist|hips?|thighs?|back|cheeks?|face|jaw|neck|nape|shoulders|paws?|muzzle|chin|ribs|sides?|knee|legs?|lap|hair|mane|fur|tail|ears?|lips|butt|ass)\\b(?! (?:pockets?|door|yard|porch|room|seat))";
+  var SHIRT = "(?:shirt|tee|undershirt|tank top|tank|top|jersey)", ON = "(?:(?:all|back|down|up|over|again|right|straight|str8|away from|just|[a-z]+ly|at|on|to|across|along) )*";
+  var OFFS = "(?:tak(?:e|es|ing)|took|pull(?:s|ed|ing)?|peel(?:s|ed|ing)?|tug(?:s|ged|ging)?|slip(?:s|ped|ping)?|strip(?:s|ped|ping)?|yank(?:s|ed|ing)?|shrug(?:s|ged|ging)?|lift(?:s|ed|ing)?|get(?:s|ting)?|got|help(?:s|ed|ing)?|throw(?:s|ing)?|threw|toss(?:es|ed|ing)?|ditch(?:es|ed|ing)?|lose|loses|lost|drop(?:s|ped|ping)?|push(?:es|ed|ing)?|slid(?:e|es|ing)?|rip(?:s|ped|ping)?|wriggl(?:e|es|ing)|kick(?:s|ed|ing)?)";
+  var EYES = "(?:look(?:s|ed|ing)?|glanc(?:e|es|ed|ing)|star(?:e|es|ed|ing)|gaz(?:e|es|ed|ing)|peek(?:s|ed|ing)?|peer(?:s|ed|ing)?|gawk(?:s|ed|ing)?|ogl(?:e|es|ed|ing)|ey(?:e|es|ed|eing|ing)|admir(?:e|es|ed|ing)|stud(?:y|ies|ied|ying)|watch(?:es|ed|ing)?|check(?:s|ed|ing)? out|(?:steal|sneak|stole|snuck|tak|took|stealing|sneaking|catch|caught)(?:e|es|s|ing)? (?:a |an |another |one )?(?:[a-z]+ )?(?:looks?|glances?|peeks?|peeps?|glimpses?)(?: of)?|drool(?:s|ed|ing)?|drink(?:s|ing)? in)";
+  var PRETTY = "(?:handsome|(?:the )?cut(?:e|est)|adorable|hot(?! (?:or|from|in here|and sweaty|head\\w*|temper\\w*))|sexy|beautiful|gorgeous|attractive|stunning|hunky|ripped|dashing|irresistible|pretty(?= *(?:$|,|when|today|tonight|boy|and|like|in)))";
+  var VERY = "(?:(?:so|very|really|pretty|kinda|kind of|damn|fucking|too|just|still|real|absolutely|all|even|sorta|super|quite|mighty|always|actually|extra|a|lil|little|bit|such|fine|as hell) )*";
+  function rx(s) { return new RegExp(s, "g"); }
+  var SEES = {
+    look: [
+      rx("\\b" + EYES + " " + ON + "(?:" + HIS + " " + BODY + "|(?:the|all that|all those|that|those) (?:[a-z]+ ){0,2}(?:muscles?|curves?|lines?|shape|fur|abs|width|breadth) (?:of|on|in|across|along|down) " + HIS + " " + BODY + "|the way " + HIS + " (?:[a-z]+ )?(?:muscles|chest|" + SHIRT + "|back|hips|fur)\\b)"),
+      rx("\\b(?:gaz(?:e|es|ed|ing)|star(?:e|es|ed|ing)|look(?:s|ed|ing)?) (?:[a-z]+ )?into " + HIS + " (?:[a-z]+ )?eyes\\b|\\blost in " + HIS + " (?:[a-z]+ )?eyes\\b"),
+      rx("\\b(?:keep|keeps|kept|busy|caught myself|catch myself|find myself) (?:[a-z]+ly )?(?:look|star|gaz|glanc|peek|watch|admir|sneak|steal)[a-z]* (?:(?:a|another|little|looks?|glances?|peeks?|over|back|up|down|at|[a-z]+ly) )*" + HIM + "\\b(?! (?:to|like|funny|weird|talk|work|play))"),
+      rx("\\b" + EYES + " " + ON + HIM + "(?:,? (?:all |half |standing there |laying there |lying there )?(?:shirtless|topless|bare ?chested|half[- ]naked)\\b|(?: [a-z]+){0,2} (?:up and down|(?:from )?head to (?:toe|paw|foot|tail)|all over|too long|(?:a (?:bit|little|second|moment|beat) )?longer than|(?:for )?a (?:while|(?:long|good) (?:time|while|moment))|the (?:whole|entire) time|over and over|again and again|(?:with|w|in) (?:no shirt|just|only|nothing)|without (?:a|his|your) shirt|(?:lov|long|hungr|dream|ador)[a-z]*ly|fondly|softly|tenderly|with (?:[a-z]+ )?(?:love|longing|hunger|want|desire|lust|hearts?|admiration|affection))\\b)"),
+      rx("\\b(?:steal|sneak|stole|snuck)(?:s|ing)? (?:a |another )?(?:[a-z]+ )?(?:looks?|glances?|peeks?) at " + HIM + "\\b|\\b(?:good|long|real|proper|slow) (?:[a-z]+ )?look at " + HIM + "\\b|\\b(?:drink|drinks|take|takes) in the sight of " + HIM + "\\b|\\b(?:run|runs|running|drip|drips|dripping|roll|rolls|rolling|trickl(?:e|es|ing)|slid(?:e|es|ing)) down " + HIS + " " + ADJ + "(?:chest|stomach|abs|torso|back|body)\\b|\\bgaz(?:e|es|ing) " + ON + HIM + "\\b|\\b(?:admir|ogl)(?:e|es|ing) " + HIM + "\\b|\\bcheck(?:s|ed|ing)? " + HIM + " out\\b(?! of)|\\b(?:drink(?:s|ing)?) " + HIM + " in\\b|\\b(?:eye|eyes|eyeing|eying) " + HIM + " up\\b|\\bcheck(?:s|ing)? out " + HIM + "\\b|\\bgiv(?:e|es|ing) " + HIM + " (?:a|the) once[ -]?over\\b"),
+      rx("\\b(?:my )?(?:eyes|gaze) (?:[a-z]+ ){0,4}?(?:" + ON + HIS + " " + BODY + "|(?:wander|roam|travel|trail|rak|linger|drift|glued|stuck|sweep|stay|lock|fix|keep going|keep coming)[a-z]* (?:[a-z]+ ){0,3}?" + HIM + "\\b)"),
+      rx("\\blet(?:s|ting)? my (?:eyes|gaze) (?:wander|roam|linger|drift|travel)\\b|\\b(?:tak|keep|tear|pull)(?:e|ing)? my eyes off (?:of )?(?:" + HIM + "|" + HIS + ")\\b"),
+      rx("\\bwatch(?:es|ed|ing)? " + HIM + " (?:[a-z]+ly )?(?:(?:stretch|sleep|flex|swim|breath|towel|dry(?:ing)? off|walk away)[a-z]*\\b|tak(?:e|es|ing) (?:a|his|your) (?:[a-z]+ )?(?:bath|shower)\\b|(?:(?:get|gets|getting) (?:un)?dressed|(?:undress|chang|dress|bath|wash|shower|strip|button|unbutton|soap)(?:e|es|s|ing|ping|ped)?\\b(?: up| off| out of)?(?! (?:the|a|my|her|their|some|hands|dishes|his mind|your mind|clothes|sheets)\\b)|(?:put|puts|putting|pull|pulls|pulling|tak(?:e|es|ing)|do|does|doing) (?:on |off |up )?(?:his|your) (?:[a-z]+ )?(?:shirt|pants|trousers|suspenders|buttons|belt)))"),
+      rx("\\b(?:see|sees|saw|notice|notices|find|like|love|enjoy|appreciate|admire) (?:[a-z]+ ){0,3}?(?:" + HIS + " " + ADJ + "(?:bare|naked|muscular|toned|broad|sculpted|strong) " + BODY + "|" + HIM + " (?:[a-z]+ )?(?:shirtless|topless))\\b")
+    ],
+    wide: [   /* the same words further apart: "i see his chest and have to look twice" */
+      rx("\\b(?:look|star|gaz|glanc|peek|admir|ogl|drool|eyes|notic|take in|takes in|distract|mesmeri)[a-z]*\\b[^,]{0,40}\\b" + HIS + " " + ADJ + "(?:chest|abs|pecs|torso|body|muscles|thighs|butt|ass)\\b(?! of [a-z])|\\bdistracted by " + HIS + " " + BODY + "|\\b" + HIS + " (?:[a-z]+ )?(?:bare|naked) (?:chest|fur|torso|body|stomach|back|shoulders)\\b"),
+      rx("\\blook(?:s|ed|ing)? " + HIM + " (?:all )?over\\b|\\blook(?:s|ed|ing)? (?:at )?" + HIM + " (?:over |up |down )?from (?:head|ears|top|nose) to [a-z]+|\\b(?:look|peek|peep|glanc|star|watch|gaz|spy|spying)[a-z]* (?:[a-z]+ )?(?:at |on |over )?(?:" + HIM + " )?(?:while|as|when) (?:he|you) (?:is |are )?(?:just |still )?(?:in the (?:bath|shower|tub)\\b|(?:tak(?:e|es|ing)|ha(?:s|ve|ving)) (?:a |his |your )(?:[a-z]+ )?(?:bath|shower)\\b|(?:sleep|stretch|swim|flex|dry)[a-z]*|(?:(?:get|gets|getting) (?:un)?dressed|(?:undress|chang|dress|bath|wash|shower|strip|button|unbutton|soap)(?:e|es|s|ing|ping|ped)?\\b(?: up| off| out of)?(?! (?:the|a|my|her|their|some|hands|dishes|his mind|your mind|clothes|sheets)\\b)|(?:put|puts|putting|pull|pulls|pulling|tak(?:e|es|ing)|do|does|doing) (?:on |off |up )?(?:his|your) (?:[a-z]+ )?(?:shirt|pants|trousers|suspenders|buttons|belt)))|\\b(?:see|sees|catch|catches|spot|walk in on|walks in on) " + HIM + " (?:chang|undress|wash|bath|shower|getting dressed)[a-z]*\\b(?! (?:the|a|my|his mind)\\b)|\\b" + HIS + " " + SHIRT + " (?:is |has )?(?:rid(?:e|es|ing) up|gone|open|soaked through|see ?through)\\b|\\bonly (?:thing|one|person) in the (?:room|world)\\b")
+    ],
+    off: [   /* his shirt comes off, whoever does it */
+      rx("\\b" + OFFS + " (?:[a-z]+ ){0,3}?" + HIS + " (?:[a-z]+ ){0,2}?" + SHIRT + " (?:[a-z]+ ){0,3}?off\\b(?! (?:the|my|a)\\b)|\\bpull(?:s|ed|ing)? " + HIS + " " + SHIRT + " (?:up )?over (?:his|your) head\\b|\\b" + OFFS + " off " + HIS + " (?:[a-z]+ ){0,2}?" + SHIRT + "\\b|\\b" + OFFS + " " + HIM + " (?:[a-z]+ )?out of (?:his|your|that|the) (?:[a-z]+ ){0,2}?" + SHIRT + "\\b"),
+      rx("\\b(?:he|you|syd) (?:is |are )?(?:[a-z]+ ){0,2}?(?:shirtless|topless|bare ?chested|without (?:a|his|your) shirt)\\b|\\b" + HIS + " " + SHIRT + "(?:'?s)? (?:is |comes |came |falls |slides )?(?:[a-z]+ )?off\\b|\\b(?:lose|ditch) (?:the|that) shirt\\b")
+    ],
+    near: [
+      rx("\\bkiss(?:es|ed|ing)? (?:(?:the|that|every|each) (?:[a-z]+ ){1,3}?(?:on|over|under|by|near|above|along) )?" + HIS + " (?:[a-z]+ )?(?:lips?|brow|eyelids?|nose|temple|collarbone|shoulder|arm|wrist)\\b|\\bkiss(?:es|ed|ing)? (?:the|that|every|each) (?:[a-z]+ ){1,3}?(?:on|over|under|by|near|above|along) " + HIS + " " + HELD + "|\\b(?:scratch|rub|pet|strok|tickl|kiss|nuzzl)[a-z]* " + HIM + " (?:[a-z]+ )?(?:behind|between|under|on) (?:the|his|your|one) (?:[a-z]+ )?(?:ears?|chin|cheek|nose|head|neck|forehead|lips|muzzle)\\b"),
+      rx("\\bpin(?:s|ned|ning)? " + HIM + " (?:[a-z]+ )?(?:to|on|onto|against) (?:the|my|his|your|our) (?:couch|bed|sofa|mattress|sheets|pillows?)\\b|\\b(?:push|pull|tug)(?:s|es|ed|ing|ging)? " + HIM + " (?:back |down |over )?(?:on|onto|into) (?:the|my|his|your|our) (?:bed|couch|sofa|mattress|bunk)\\b|\\b(?:lie|lay|lean|rest|sleep|nap) (?:down |back |right )?(?:on|against) (?:me(?= *(?:$|,|for|and|tonight|while|until))|my (?:[a-z]+ )?(?:chest|shoulder|lap)\\b)"),
+      rx("\\bour (?:[a-z]+ ){0,2}?(?:chests?|nos(?:e|es)|foreheads?|muzzles?|snouts?|bod(?:y|ies)|lips|faces?|shoulders?|knees|thighs?|legs|arms|paws|hands|fingers|tails)\\b(?: [a-z]+){0,5}? (?:touch|brush|press|bump|inch|meet|tangl|entwin|intertwin|lac|link|together|apart)[a-z]*|\\b(chest|nose|forehead|muzzle|snout|cheek|body) to \\1\\b"),
+      rx("\\bmy (?:paws?|hands?|claws?|arm) (?:[a-z]+ ){0,2}?(?:lingers?(?= *(?:$|,))|(?:stays?|lingers?|remains?|rests?) (?:right |just )?(?:there|put|where (?:it|they) (?:is|are)|on (?:" + HIM + "|" + HIS + ")|a (?:while|moment|second|beat|bit|little))\\b)|\\b(?:not|never) (?:take|move|pull|lift|taking|moving|pulling) my (?:paws?|hands?|arm) (?:off|away|back|from)\\b|\\b(?:leave|keep|let)(?:s|ing)? my (?:paw|hand|arm) (?:right |stay |rest )?(?:there|on " + HIS + ")\\b|\\bbrush(?:es|ed|ing)? (?:[a-z]+ ){1,4}?(?:off|from|out of) " + HIS + " (?:[a-z]+ )?(?:muzzle|cheeks?|chin|lips|nose|face|whiskers|fur|mouth)\\b|\\b" + HIS + " (?:forehead|nose|cheek|muzzle|face) (?:[a-z]+ ){0,2}?(?:against|to|on|touching) (?:mine|my (?:forehead|nose|cheek|muzzle|face|neck))\\b|\\b(?:if|unless) (?:you|it|that)?[a-z ]{0,30}?(?:shar(?:e|ing) (?:the|a|my|this|your|one) bed|sleep(?:ing)? (?:with|next to|beside) me|shar(?:e|ing) with me)\\b|\\bwe do not (?:have|need) to share (?:the|a|my|your|this) bed\\b|\\bso close (?:[a-z']+ ){0,4}?(?:breath|warmth|heat|heartbeat|nos(?:e|es)|feel|smell|touch)\\b|\\b(?:only|just)(?: got| have| has)? (?:one|a single) bed\\b|\\b(?:inch|inches|centimeters|a breath) (?:away )?from (?:" + HIM + "|" + HIS + " (?:face|lips|muzzle|mouth|nose|chest))\\b"),
+      rx("\\b(?:my|a|one|both|the) (?:[a-z]+ )?(?:paws?|paw ?pads?|hands?|palms?|arms?|fingers|claws?|nose|lips|tail|legs?|knee|thigh|chest|body|back)\\b(?: (?!(?:and|but|then|while|i|he|you)\\b)[a-z]+){0,4}? (?:on|onto|over|to|against|across|around|along|down|up|under|at|through|in|into|near) (?:" + HIS + " " + HELD + "|(?:his|yours)(?= *(?:$|,|and\\b))|" + HIM + "(?= *(?:$|,|from|and|while|as|tight|close)))"),
+      rx("\\b(?:touch|rub|strok|trac|caress|cup|squeez|scratch|brush|feel|massag|nuzzl|grab|hold|kiss|pet|tickl|lick|nibbl|knead|pok|tilt|lift|play with|bump)[a-z]* (?:(?:behind|along|down|up|over|at|into|against) )?(?:the (?:[a-z]+ )?(?:fur|scars?|stripes?|markings?|patch|spots?|muscles?|lines?|curve|edge|freckles) (?:on|of|at|down|along|across|over|in|behind|under|between) )?" + HIS + " " + HELD),
+      rx("\\b(?:my )?(?:head|chin|face|muzzle|forehead|cheek|nose)(?: (?!(?:and|but|then|while|i|he|you)\\b)[a-z]+){0,3}? (?:on|onto|against|in|into|to|under) " + HIS + " " + ADJ + "(?:shoulders?|lap|chest|neck|thigh|stomach|belly|arms?|forehead|chin|side|back|legs?|fur|mane|cheek)\\b|\\b(?:head|forehead|nose|muzzle|cheek|face|knee|leg|paw) (?:against|to|on|over|finds|meets) (?:his|yours|" + HIM + ")(?= *(?:$|,|and\\b))|\\b(?:press|plant|leav|giv|steal|put)[a-z]* (?:" + HIM + " )?(?:a|another|little|soft) (?:[a-z]+ )?kiss(?:es)?\\b|\\bmy (?:hips?|shoulder|side|arm|elbow) (?:against|on|into) (?:his|yours)(?= *(?:$|,|and\\b))|\\b(?:pull|wrap|put|tug)[a-z]* " + HIS + " arms? around me\\b|\\b(?:paws?|hands?|claws?) (?:[a-z]+ )?(?:under|up|inside|beneath) " + HIS + " (?:[a-z]+ )?" + SHIRT + "\\b|\\bfeel(?:s|ing)? " + HIS + " (?:heart|heartbeat|breath|warmth)\\b|\\bhug(?:s|ging)? " + HIS + " (?:[a-z]+ )?(?:waist|arm|neck|middle|side|back)\\b|\\bwrap(?:s|ped)? " + HIM + " (?:up )?in (?:a hug|my arms)\\b|\\bblankets? (?:over|around) (?:the two of |both of )?us\\b|\\b" + HIS + " (?:[a-z]+ )?(?:paws?|arms?|hands?) (?:[a-z]+ )?(?:on|around|over|to) my (?:[a-z]+ )?(?:chest|waist|stomach|thigh|hips?|cheek|face|back|neck)\\b"),
+      rx("\\b" + HIS + " head(?: [a-z]+){0,3}? (?:on|onto|in|into|against) my (?:[a-z]+ )?(?:shoulder|lap|chest|stomach|thigh|arm)\\b|\\b(?:on|in|into|onto|across|over) " + HIS + " lap\\b"),
+      rx("\\bhold(?:s|ing)? " + HIM + "(?= *(?:$|,|for a (?:while|bit|moment)|and\\b|while|there|like (?:this|that)|from behind))|\\b(?:fall|falls|fell|dozing|doze|drift|drifting)(?: [a-z]+)? (?:on|against|in) (?:" + HIM + "|" + HIS + " (?:shoulder|chest|lap|arms))\\b|\\b(?:my |an? |both |my whole )?arms? (?:[a-z]+ ){0,3}?(?:a?round|over) (?:" + HIM + "|" + HIS + " (?:[a-z]+ )?(?:waist|shoulders?|neck|chest|middle|stomach|back|side|torso|body))\\b|\\b(?:hug|embrac|cuddl|snuggl|spoon|nuzzl|kiss)(?:s|es|e|ed|ing|ging|ged|le|les|led|ling)? (?:(?:up|closer|close|back|in|into|to|against|with|on|next|beside|behind|under) )*(?:" + HIM + "|" + HIS + " (?:[a-z]+ )?(?:side|chest|arms?|neck|shoulder|fur|back|lap|chin))\\b|\\b(?:squeez|scoot|scooch|curl|huddl|nestl|cozy|snug)[a-z]* (?:(?:up|in|over|right|back|close|down) )*(?:next to|beside|to|with|against|into|by|behind) " + HIM + "\\b|\\b(?:hold|hang|cling)(?:s|ing)? (?:on ?to|to) " + HIM + "\\b|\\bwe (?:just )?(?:lay|lie|sleep|stay|are)(?: there| here)? (?:[a-z]+ )?(?:tangled|entwined|curled|pressed|snuggled|cuddled)"),
+      rx("\\b(?:pull|tug|draw|hold|press|squeez|held|hug)(?:s|ed|ing|e|es)? " + HIM + " (?:(?:in|even|really|up|down|so|a bit|a little) )*(?:close|closer|tight|tighter|near|against me|against my|in my arms|in both arms|onto the bed|on the bed|down with me|into me|into my|to me|to my|into a (?:[a-z]+ )?(?:hug|kiss))\\b"),
+      rx("\\b(?:scoot|scooch|snuggl|cuddl|inch|huddl|nestl|shuffl|lean|shift|slid|squeez|press|roll|sit|lay|lie|curl|creep|edg)(?:s|es|e|ed|ing|ting|l|le|les|ling|led)? (?:(?:in|over|up|a|bit|little|lil|even|right|down|just|real|so|back) )*(?:closer|close)\\b(?! to (?!" + HIM + "\\b))(?! (?:the|enough|so i)\\b)"),
+      rx("\\b(?:get|got|getting|mov(?:e|ed|es|ing)|step(?:s|ped|ping)?|com(?:e|es|ing)|stand(?:s|ing)?|press(?:es|ed|ing)?|stay(?:s|ing)?) (?:[a-z]+ ){0,2}?(?:closer|close|up) (?:to|against|on|behind) (?:" + HIM + "|" + HIS + " (?:face|body|lips|mouth|muzzle|side|chest))\\b(?! to (?:see|hear|read|get a))"),
+      rx("\\blean(?:s|ed|ing)? (?:(?:in|my weight|back|over|down|up|my [a-z]+|a bit|a little|slowly) )*(?:on|against|into|to) (?:" + HIM + "|" + HIS + " (?:[a-z]+ )?(?:shoulder|side|chest|back|arm|touch))\\b|\\bleans? in\\b(?! (?:the|my|a|his|this)\\b)(?! to (?:see|look|hear|listen|read|whisper|inspect|get)| and (?:look at the|read|whisper|listen))|\\b(?:press|rest|rub|curl|settle|tuck|melt|sink|relax|lay|lie|slump|flop)(?:e?s|ed|ing|bing|bs)? (?:(?:myself|up|back|down|in|right) )*(?:against|into) " + HIM + "\\b"),
+      rx("\\b(?:lie|lies|lay|lays|laying|lying|curl|curls|curling|crawl|crawls|crawling|climb|climbs|climbing|get|getting|slip|slips|slide|slides) (?:[a-z]+ ){0,2}?(?:(?:next to|beside|on top of|behind|under|half on) " + HIM + "|with " + HIM + "|(?:in|into|under|beneath) (?:the |my |his |your )?(?:bed|bunk|cot|bedroll|covers|blankets?|sleeping bag) (?:with|beside|next to|behind) (?:" + HIM + "|me))\\b|\\b(?:lie|lay|sleep|come|curl up|stay) (?:down |up |over |right |back )?(?:here )?(?:tonight )?(?:next to|beside|with|in bed with) me\\b(?! (?:to|at|and|on this)\\b)"),
+      rx("\\b(?:shar(?:e|es|ing)|split|splitting) (?:a|the|his|my|your|one|that|this|our) (?:[a-z]+ )?(?:bed|bunk|blankets?|bedroll|cot|sleeping bag|pillow|mattress)\\b|\\b(?:sleep|stay)(?:s|ing)? (?:together(?= *(?:$|,|tonight|in))|next to (?:" + HIM + "|me|each other)|beside (?:" + HIM + "|me)|in (?:" + HIM + "|" + HIS + ") (?:bed|arms)|in (?:my|the same) bed)\\b|\\b(?:room|space) (?:for (?:you|two|us|both|one more)[a-z ]* )?in (?:my|this|the) bed\\b|\\bbed(?: is|'?s)? (?:is )?(?:big|wide) enough\\b|\\b(?:spend|stay) the night (?:here )?with (?:me|" + HIM + ")\\b|\\bcome (?:back )?to bed\\b"),
+      rx("\\b(?:hold(?:s|ing)?|held|tak(?:e|es|ing)|took|squeez(?:e|es|ing)|lac(?:e|es|ing)|reach(?:es|ing)? for|kiss(?:es)?) " + HIS + " (?:[a-z]+ )?(?:paws?|hands?|fingers)\\b(?! (?:to|and) (?:shake|pull|help|haul|drag|lift|look|check|read))|\\b(?:hold|holding) (?:hands|paws)\\b|\\bmy (?:[a-z]+ )?(?:paw|hand|tail|knee|foot) (?:finds?|found|meets?|covers|reaches for|curls around|wraps around) (?:his|yours|" + HIS + " (?:[a-z]+ )?(?:paws?|hands?|tail|knee|foot))\\b|\\bpat(?:s|ting)? the (?:bed|spot|mattress|pillow|space|blanket) (?:next to|beside) me\\b|\\b(?:pin|push|press|back)(?:s|es|ned|ed|ning|ing)? " + HIM + " (?:[a-z]+ )?(?:against the|against a|under me|beneath me|against me)\\b|\\bon top of " + HIM + "\\b|\\bsit(?:s|ting)? (?:[a-z]+ )?between " + HIS + " legs\\b")
+    ],
+    bare: [
+      rx("\\b(?:shirtless|topless|bare ?chested|half[- ]naked|half dressed|(?:but|except|besides) my (?:[a-z]+ )?(?:boxers|briefs|underwear|undies|shorts|drawers)|without (?:a|my|any) shirt|(?:no|not wearing a|not wearing any) shirt(?: on)?|(?:with |wearing )?nothing (?:on|under(?:neath|(?: it)?))|wearing nothing|wear nothing|undressed|not bother with a shirt|off (?:goes|comes) my shirt|(?:throw|throws|toss|tosses|chuck) my shirt (?:at|to|on|over|across)|towel,? (?:[a-z]+,? ){0,6}?a?round my (?:waist|hips)|^(?:the )?shirt (?:comes|goes|is) off|(?:get|gets|got) rid of my (?:[a-z]+ )?shirt|with (?:just|only|nothing but) (?:a|my) (?:[a-z]+ )?towel(?: on)?|my shirt (?:[a-z]+,? ){0,5}?(?:take|takes|pull|pulls|toss|throw) it off|show(?:s|ing)? off my (?:[a-z]+ )?(?:abs|chest|muscles|body|arms|biceps))\\b|\\bmy (?:fur|chest|torso|stomach|back) (?:is |are )?(?:[a-z]+ )?(?:bare|on show|exposed|showing)\\b|\\btowel (?:wrapped )?around me\\b|\\bpull(?:s|ed|ing)? my " + SHIRT + " (?:up )?over my head\\b"),
+      rx("\\b" + OFFS + " (?:[a-z]+ ){0,2}?(?:my |the )?(?:[a-z]+ )?" + SHIRT + " (?:[a-z]+ ){0,3}?off\\b(?! (?:the|my|a|his|her|your)\\b)|\\b" + OFFS + " off (?:my |the |both my )?(?:(?!his|her|your|their)[a-z]+ ){0,2}?(?:" + SHIRT + "|clothes)\\b|\\bout of my (?:[a-z]+ ){0,2}?" + SHIRT + "\\b|\\bstrip(?:s|ped|ping)? (?:down|to my|off my)\\b|\\b(?:lose|ditch|drop|shed|toss) my (?:[a-z]+ )?" + SHIRT + "\\b"),
+      rx("\\bmy (?:[a-z]+ )?" + SHIRT + "(?: is|'?s)? (?:[a-z]+ )?(?:off|(?:lands|falls|drops|hits|is|ends up|winds up) (?:on |to )?(?:the )?(?:floor|ground)|comes off|came off|gone|open|hanging open|rides up|riding up)\\b(?! (?:the|my|a)\\b)|\\bmy shirt (?:in my paws?|over my shoulder)\\b"),
+      rx("\\b(?:in|wearing|on|have|got|with) (?:(?:just|only|nothing but|nothing except|nothing more than) )?(?:just |only )?(?:a|my|some)? ?(?:[a-z]+ )?(?:towel|underwear|undies|boxers|briefs|boxer briefs|jockstrap|long johns|drawers)\\b(?! for)|\\b(?:just|only|nothing but) (?:a|my|some) (?:[a-z]+ )?(?:towel|underwear|boxers|briefs|shorts|jeans|pants|sweats|sweatpants)\\b(?: on)?|\\btowel (?:[a-z]+ ){0,3}?(?:around|on|at|off) my (?:waist|hips)\\b"),
+      rx("\\bmy (?:(?!(?:own|whole|head|tired|old|sore)\\b)[a-z]+,? (?:and )?){0,3}?(?:bare|naked|broad|muscular|toned|muscled|ripped|sculpted|chiseled|exposed|defined|strong|big|damp|wet|sweaty|soft|furry|fluffy|built),? (?:and )?(?:[a-z]+,? ){0,2}?(?:chest|torso|body|abs|stomach|belly|physique|frame|back|shoulders|fur|muscles|arms|pecs|build)\\b(?! (?:aches?|hurts?|is sore))|\\bflex(?:es|ing)?(?: my| for (?:" + HIM + ")| at| a (?:bit|little)|(?= *(?:$|,)))|\\b(?:do|does|have|has|am) not (?:(?:even |ever )?(?:feel like |bother |want to )?(?:to )?(?:put|putting)|have|got) (?:my|a|any|the) (?:[a-z]+ )?shirt (?:back )?on\\b|\\b(?:unbutton|undo|undoes|open|unsnap|loosen|unfasten)(?:s|ed|ing)? (?:up )?(?:(?:the|a few|some|all the|a couple|the top|two) (?:[a-z]+ )?buttons (?:of|on) )?my (?:[a-z]+ )?" + SHIRT + "\\b(?! (?:drawer|pocket|box))|\\b(?:leave|leaves|leaving|keep|keeps) my (?:[a-z]+ )?" + SHIRT + " (?:off|open|unbuttoned)\\b|\\b(?:skip|forget) the shirt\\b|\\bmy " + SHIRT + " (?:hangs |falls |is )?(?:all )?(?:unbuttoned|open)\\b")
+    ],
+    flirt: [
+      rx("\\b(?:you are|your) (?:[a-z]+ ){0,2}?(?:better|best)[- ]looking\\b|\\b(?:tell|tells|told|telling) " + HIM + " (?:that |how )?(?:he is |he looks |you are |you look )?" + VERY + "(?:" + PRETTY + "|good)(?: (?:he|you) (?:is|are|looks?))?(?= *(?:$|,|and\\b|like (?:that|this)|tonight|today|when|in (?:that|this)))|\\bcall(?:s|ed|ing)? " + HIM + " (?:my |a |an )?(?:[a-z]+ )?" + PRETTY + "|\\b(?:(?:never|not) (?:even |really )?(?:notice|noticed|realize|realized|knew|saw|seen) )?how " + VERY + "(?:" + PRETTY + " (?:you|he) (?:is|are|looks?)|(?:good|nice|great|fine) (?:you|he) looks?)\\b"),
+      rx("\\b(?:wink|winks|winked|winking)\\b(?! (?:at|to) (?!" + HIM + "\\b))|\\bsmirk(?:s|ed|ing)?\\b(?= *(?:$|,|at " + HIM + "\\b|and\\b))|\\bgrin(?:s|ning)? (?:at " + HIM + " )?(?:slyly|wolfishly|mischievously|suggestively|wickedly)\\b"),
+      rx("\\b(?:flirt(?:y|atious)|sly|coy|wicked|mischievous|suggestive|playful|teasing|cheeky|seductive|naughty|devilish|sultry|wolfish) (?:little |lil )?(?:smiles?|grins?|looks?|glances?|smirks?)\\b(?! (?:at|to) (?!" + HIM + "\\b))|\\b(?:smil|grin|look)[a-z]* (?:at " + HIM + " )?(?:all )?(?:flirty|flirtily|flirtatiously|slyly|coyly)\\b|\\bteas(?:e|es|ed|ing)\\b(?= *(?:$|,|" + HIM + "\\b|back\\b))|\\b(?:teasingly|flirtatiously|flirtily|seductively|suggestively|coyly|sultrily)\\b|\\bflirt(?:s|ed|ing)?\\b(?= *(?:$|,|back\\b|with " + HIM + "|at " + HIM + "))|\\bpurr(?:s|ed|ing)?\\b(?= *(?:$|,|at|in|into|to))|\\b(?:wiggl|waggl|rais)(?:e|es|ing) my (?:eye)?brows? (?:suggestively|at " + HIM + ")|\\b(?:wiggl|waggl)(?:e|es|ing) my (?:eye)?brows|\\bbat(?:s|ting)? my (?:eye)?lashes|\\bbit(?:e|es|ing) my (?:bottom |lower )?lip\\b|\\bbl(?:ow|ows|owing|ew) (?:" + HIM + " )?a kiss\\b|\\bwhistles? at " + HIM + "\\b")
+    ],
+    said: [   /* you say it to him, so it needs no "i" */
+      rx("\\b(?:hope|hoping|hoped) you(?:'?d| would| will)? (?:look|notice|stare)\\b|\\byou (?:are|do) not (?:look )?(?:too |so |half )?bad (?:yourself|looking)\\b|\\bnot (?:too |so |half )?bad looking\\b|\\byou (?:really |kinda |do |totally |must |just )*like me\\b(?= *(?:$|,|or|huh|a lot|do not you))|\\b(?:think|thought|swear|say|guess|know|knew|bet|believe) (?:that )?you (?:(?!not\\b|never\\b)[a-z]+ ){0,2}?(?:like|liked|love|loved|fancy|fancied|want|wanted)(?: on| for)? me\\b(?! (?:to|out|dead|gone|for|around|here|as)\\b)|\\b(?:sweet on|soft on|crush on|thing for|(?:fall|falling|fallen) for) me\\b|\\byou fancy me\\b|^(?:smooth|sweet)[- ]?talker$|\\byou (?:[a-z]+ ){0,2}?say that to (?:all|every|each)[a-z]*\\b|\\byou (?:are )?(?:a |such a |quite the |some |real |big |old |smooth )*(?:charmer|flirt|(?:smooth|sweet)[- ]?talker|flatterer)\\b|\\bflattery will\\b|\\bkeep thinking about you\\b|\\b(?:nice|easy|hard not) to look at\\b|\\byou (?:are )?(?:trying to |tryna )?flirt(?:ing)? with me\\b|\\b" + HIS + " (?:ears|cheeks|face) (?:is |are )?(?:[a-z]+ ){0,2}?(?:red|pink|burning|hot)\\b(?! (?:from|with|and swollen))|\\b(?:you|he|syd|some(?:body|one)|who)(?: is|'?s| are| looks?| getting)? (?:[a-z]+ ){0,2}?(?:blushing|flustered|red|pink|shy on me|bashful|shy)\\b(?! (?:with|from|in the|paint|shirt|eyes))|\\b(?:is|was|with) (?:that|this|the) (?:a )?blush\\b|^(?:that is )?(?:so |very |real |pretty |kinda )?(?:cute|adorable|handsome)$|^(?:those|them|that) (?:arms|abs|eyes|muscles|chest|ears|shoulders|thighs|smile|ass|butt)\\b(?: (?:though|tho))?$|\\byou keep (?:looking|glancing|peeking) at me\\b|^(?:[a-z]+ )?(?:are )?you blush|^blushing$|\\b(?:like|enjoy|see) (?:what|something) you (?:see|like)\\b|\\b(?:like|enjoy(?:ing)?) the view\\b|^(?:what a |such a )?nice view\\b|\\beyes (?:are )?up here\\b|\\b(?:caught|catch) you (?:[a-z]+ )?(?:star|look|peek|check|watch|glanc)ing\\b|\\byou (?:are|were|keep)(?: [a-z]+)? (?:star|ogl|drool)ing\\b(?! (?:at (?!me\\b)|into|off))|\\byou (?:are |were |keep |just |totally )*check(?:ing|ed)? me out\\b|\\b" + PRETTY + " (?:guy|man|boy|fella|fellow|thing|deputy|stranger) like you\\b|\\bmak(?:e|es|ing) me (?:[a-z]+ )?(?:blush|flustered)\\b|\\b(?:take|snap) a (?:picture|photo)[, ]+it\\b|\\blike the way i look\\b|^(?:ok |hey )?stop staring\\b(?= *(?:$|,|and\\b))|\\bcat got your tongue\\b"),
+      rx("\\byou (?:are |look(?:ed|ing)? |seem )" + VERY + PRETTY + "\\b|\\byou look(?:ed|ing)? " + VERY + "(?:good|great|amazing|lovely|nice|fine|incredible)\\b(?= *(?:$|,|like (?:that|this)|in (?:that|this|my|your|a|those)|shirtless|without|when|tonight|today|with (?:your|that|no)|wet|dirty|all|as hell|from|from here|up close|there|standing|laying|lying|out of|under|naked|there))(?! with the)|\\b(?:think|thought|find) (?:you|he|syd) (?:are |is |look |looks )?" + VERY + PRETTY + "\\b|\\b(?:looking|lookin) " + VERY + "(?:good|handsome|sharp|fine|hot|sexy|cute)\\b(?= *(?:$|,|there|deputy|tonight|today|big|" + HIM + "))|\\b(?:how|why) (?:are you|you are|do you look) (?:so |this |that )" + VERY + PRETTY + "\\b"),
+      rx("\\b(?:hey|hi|hello|howdy|yo|sup|morning|mornin|evening|evenin|night|goodnight|there|well|ok|okay|thanks|sorry|easy|careful|yes|hush)[, ]+(?:there |my )?(?:handsome|cutie|cutie pie|hottie|stud|sexy|pretty boy|hot stuff|gorgeous|beautiful|good ?looking|hunk|tiger|cute stuff)\\b|(?:,|^) *(?:handsome|cutie|hottie|stud|sexy|pretty boy|hot stuff|gorgeous|good ?looking)$|\\bwhat a (?:cutie|hottie|stud|hunk)\\b|\\byou are (?:a |such a )" + VERY + "(?:cutie|hottie|stud|hunk|snack|sight|catch|looker|tease)\\b"),
+      rx("\\b(?:i )?(?:like|love|adore) (?:it when you blush|making you blush|looking at you|watching you|you like (?:this|that)|your (?:[a-z]+ )?(?:eyes|smile|laugh|fur|chest|abs|ears|arms|body|muscles|freckles|tail|spots|voice|face|mane|dimples|butt|ass))\\b(?! (?:when|off|out|up))|\\byour (?:[a-z]+ )?(?:eyes|smile|laugh|fur|chest|abs|ears|arms|body|muscles|freckles|tail|spots|voice|face|mane|butt|ass|stammer|drawl) (?:is |are |looks? |feels? )" + VERY + "(?:nice|soft|warm|good|amazing|perfect|lovely|" + PRETTY + ")\\b|\\b(?:nice|great|sexy|hot|cute) (?:abs|chest|body|ass|butt|arms|muscles|pecs|bod|smile)\\b|\\byou (?:have|got) (?:a |such a |some |the )?" + VERY + "(?:nice|great|good|beautiful|pretty|cute|gorgeous|sexy|cutest|prettiest|nicest|best) (?:eyes|smile|laugh|body|abs|chest|arms|ass|butt|face|tail|ears|voice)\\b|\\byou smell " + VERY + "(?:good|nice|amazing|great)\\b|\\byou clean up (?:so |real |pretty |really )?(?:nice|good|well)|\\beasy on the eyes\\b|\\b(?:could|can) (?:look|stare) at you (?:all|for|forever)|\\bcrush on you\\b|\\b(?:so|really|totally|kinda) into you\\b|\\b(?:make|making|makes|made) (?:you|him|syd) (?:blush|flustered|squirm)\\b|\\bkiss me\\b")
+    ]
+  };
+  var DRESSED = rx("\\b(?:put|puts|putting|pull|pulls|pulled|pulling|throw|throws|threw|slip|slips|slipped|tug|tugs|button|buttons|shrug|shrugs|get|gets|got|chang(?:e|es|ed|ing)|climb|wriggle) (?:[a-z]+ ){0,2}?(?:on|into|up|over) (?:my |a |an |some |the |his |your )?(?:[a-z]+ ){0,3}?(?:" + SHIRT + "|t-?shirt|clothes|hoodie|sweater|flannel|nightshirt|pajamas|uniform|vest|jacket|coat)\\b|\\b(?:put|puts|putting|pull|pulls|pulled|throw|throws|threw|slip|slips|slipped|tug|tugs|get|got|have|with) (?:my |a |some |the |his |your )(?:[a-z]+ ){0,3}?(?:" + SHIRT + "|clothes|hoodie|sweater|flannel|uniform) (?:back |right )?on\\b|\\b(?:get|gets|got|getting|am|fully|finish getting) dressed\\b|\\bbutton(?:s|ed|ing)? (?:(?:my (?:[a-z]+ )?shirt|it) )?(?:back )?up\\b|\\bbutton(?:s|ed|ing)? my (?:[a-z]+ )?shirt\\b");
+  var WOUND = /\b(?:wounds?|cuts?|bruis\w*|bandag\w*|stitch\w*|blood\w*|bleed\w*|injur\w*|hurts?|sore|broken|burns?|rash|splinter|dead|lifeless|corpse|fever\w*|pulse|infect\w*)\b/;
+  var COLD = /\b(?:clues?|evidence|autopsy|out on me|disbelief|confus\w*|flat|flatly|blank\w*|annoy\w*|angr\w*|glar\w*|worr\w*|concern\w*|shock\w*|horr\w*|suspicio\w*|skeptic\w*|irritat\w*|crazy|insane|stupid|deadpan|unimpressed|disgust\w*|pity|scowl\w*|frown\w*|wary|warily|coldly)\b/;
+  var PAST = /\b(?:remember\w*|used to|last (?:time|night|week|year)|yesterday|dream(?:t|ed|s)?|back when|when we were|years ago|do not (?:think|know|care))\b/;
+  var ACTOR = new RegExp("(?:^|,|\\b(?:and|then|while|as|when|but|so|because)) *(?:" + FOLK + "|(?:the|a|an|some|that|this|his|her|your) (?!eyes|gaze|paws?|hand|head|arms?|sun|bed|two|way|same)[a-z]+)\\b(?!'s)|\\b(?:he|she|they|someone|somebody|everyone|everybody|who|kids|boys|girls)\\b|\\b(?:" + FOLK + "|you|him|syd|her|them)(?= (?:(?:just|keep|keeps|is|are|start|starts|[a-z]+ly) )*$)", "g");
+  function lastAt(s, what) { var at = -1, hit; what.lastIndex = 0; hit = what.exec(s); while (hit) { at = hit.index; hit = what.exec(s); } return at; }
+  /* "i walk over and look at": is it you who does it? "jenna laughs and looks at" isn't */
+  function yours(before, verb) {
+    before = before.replace(/\b(?:past|to|at|by|with|behind|towards?|for|from|near|beside) (?:him|you|her|them|zzman|zzgal|syd)\b/g, "");
+    var me = lastAt(before, /\b(?:i|we|my)\b/g), them = lastAt(before, ACTOR), first;
+    if (them > me) { return false; }
+    if (me >= 0) { return true; }
+    first = trim(before.replace(/\b(?:and|then|but|so|just|still|also|ok|okay|well|while|can|not|[a-z]+ly)\b|[,:*-]/g, " "));
+    return !first || (/^[a-z]+(?:s|ing)\b/.test(first) && !/^(?:his|this|its|as)\b/.test(first)) || !(/^[a-z]+(?:s|ed)\b/.test(verb) || /\b(?:keeps|is|was|starts) $/.test(before));
+  }
+  /* ---- who is "he"? ----
+     A man, an animal or a body you bring into the message owns the "he", "him" and "his" behind it, until Syd or "you" comes up again.
+     He comes out as "zzman" and his "his" as "their"; a woman comes out as "zzgal". Children are noticed on the way. */
+  function words(s) { var o = {}, a = s.split(" "), k; for (k = 0; k < a.length; k++) { o[a[k]] = true; } return o; }
+  var KNOWN = words((NAMES).replace(/\|/g, " "));
+  var GUY = words("statue mannequin scarecrow man guy dude fella fellow bloke lad chap gent gentleman stranger someone somebody prisoner inmate convict captive miner doctor doc medic nurse vet sheriff deputy marshal ranger officer cop policeman detective soldier sailor guard preacher priest reverend pastor minister bishop barber bartender barkeep barman waiter clerk cashier cook chef butcher baker farmer rancher cowboy cowhand driver conductor pilot drifter hobo tramp drunk drunkard robber burglar thief outlaw bandit crook killer murderer attacker intruder thug bully customer guest visitor patient victim suspect witness boss foreman manager owner landlord coworker colleague teacher coach trainer neighbor neighbour roommate bunkmate partner mailman postman milkman fireman workman handyman photographer salesman peddler judge mayor banker lawyer undertaker worker mechanic singer dancer musician pianist actor wrestler veteran hunter trapper fisherman gambler corpse figure creature ghost monster dad daddy father papa pa pop pops stepdad stepfather grandpa grandfather granddad grandad gramps uncle brother bro stepbrother twin cousin relative husband fiance boyfriend bf ex lover groom friend buddy pal mate dog hound puppy pup cat horse stallion gelding mule donkey pony colt foal bull steer calf goat ram lamb pig hog rooster bird parrot rabbit bunny bear wolf fox coyote deer otter lynx cougar badger raccoon possum rat mouse snake lizard animal beast pet hiker camper tourist traveler traveller swimmer runner biker trucker client tenant student intern janitor plumber carpenter blacksmith dealer captain sergeant chief elder beggar bum hunk model sailor pirate kitten kitty beaver squirrel skunk hare panther tiger lion leopard bobcat ferret moose elk buck stag mutt");
+  var GAL = words("mom mum mommy mother mama momma ma stepmom grandma grandmother granny nana sister sis stepsister aunt auntie woman lady girl wife girlfriend gf fiancee waitress maid widow landlady bride barmaid");
+  var YOUNG = words("kid kids child children toddler toddlers baby babies infant infants newborn son sons nephew nephews niece nieces daughter daughters grandson granddaughter grandkid grandkids grandchild grandchildren stepson stepdaughter stepkid godson goddaughter godchild schoolboy schoolgirl schoolboys schoolgirls schoolkid schoolkids boy teen teens teenager teenagers youngster youngsters orphan orphans tot tots cub cubs kiddo kiddos");
+  var SMALL = words("little lil small tiny young younger youngest baby kid wee"), SIZED = words("boy boys girl girls brother brothers bro sister sisters sis cousin cousins one ones guy guys man fella lady friend dude");
+  var MALE = words("jack jackson john johnny jon jim jimmy james jamie joe joey joseph bob bobby bill billy tom tommy thomas tim timmy timothy sam sammy samuel ben benny benjamin dan danny daniel dave davey david mike mikey michael mick steve steven stephen kevin kyle ryan brian bryan eric erik greg george georgie henry harry harold larry barry gary jerry terry luke lucas matt matthew nick nicky nicholas noah oliver ollie owen oscar otto paul peter pete phil philip ralph richard rick ricky robert robbie roy scott sean shawn seth simon stan stanley ted teddy theo theodore tony anthony trevor tyler victor vincent vince walter walt wesley zeke ezra eli elijah elias ethan evan felix finn frank frankie fred freddy frederick gus hector hugo ian isaac ivan jacob jake jason jeff jeffrey jeremy jesse jonah jonas jordan jose josh joshua juan justin karl ken kenny kenneth leon leonard liam louis marcus mario martin marvin max miguel milo mitch nate nathan nathaniel neil norman pablo patrick pedro perry randy raul roger ronnie ronald rudy russ russell silas spencer stuart travis vernon virgil warren wayne wendell willie willy wyatt xavier arthur albert alfred alex alexander adam aaron andrew andy angus archie austin barney bernard brad brandon brett bruce caleb calvin cameron carlos cecil charles charlie chester chris christopher clarence claude clint clyde cody colin connor cooper craig curtis darryl daryl dennis derek dexter diego dominic donald donnie doug douglas dustin dwight eddie edgar edmund edward edwin emmett ernest ernie huxley hendricks nik murdoch zach zachary cyrus amos william leo syd todd tj flynn chase carl duke kudzu micha julian daxton");
+  var FEMALE = words("marcy jenna janice heather dani mary anna annie ann anne emma emily lucy lily lizzie elizabeth beth betty sarah sara sally susan susie jane janet jenny jennifer jessica jess kate katie kathy laura linda lisa maggie margaret martha megan molly nancy nora olivia patty peggy rachel rebecca becky rosie ruth sophie stella tina alice amy amanda abby abigail bella carol carla cassie chloe clara claire diana donna dorothy edith ella ellie eva evelyn fiona gloria hannah helen irene isabel judy julia julie karen kelly cynthia dora ethel scarlet cordelia gretchen holly dahlia hattie maria maya mia zoe");
+  var DET = words("the a an some this that my your his her their our another one every each these those two three four"), NOTNAME = words("the a an some this that my your his her their our another one him her it them me us you he she they we i each other and or but so as to of in on at for with from by is are was were be am not no all both either home work school church town bed breakfast dinner lunch supper nothing everything something anything what where which who how closed bars time there here then now just still also too very really more bit while only even when if it's town water fire everyone everybody nobody anyone rain against around round across along down up under over into onto off out through behind beside near past toward towards");
+  var PLACE = words("shop office house home room place bed shed barn school church street door window chair table desk car truck wagon bike hat coat jacket boots badge gun rifle stand station tower post yard farm store cell book letter drawing toy toys food bowl collar leash stall blue steps oil powder fat talk voice carriage crib shower birthday party fight hide skin rug stuff things hair hairs clothes hour hours suit whisperer"), PART = words("arm arms paw paws hand hands head chest eyes tail back neck lap shoulder shoulders face ears lips belly stomach side cheek nose knee leg legs waist fur");
+  var DOES = words("is was are were walks says said laughs giggles smiles grins nods sighs knocks shouts yells waves kneels whispers mutters asks winks smirks strolls storms barges frowns shrugs coughs groans snores runs comes came ran sits sat stands stood lies sleeps slept wakes crawls climbs cries hugs grabs tugs wants needs has had gets got falls fell leans steps enters starts keeps joins looks watches hides plays jumps rushes stumbles staggers asleep crying sleeping shaking running laughing giggling");
+  GUY.otter = MALE.otter = GUY.syd = MALE.syd = GUY.sydney = MALE.sydney = false;   /* that's him */
+  function nameOf(x) { return KNOWN[x] === true ? (!MEN.test(x) ? "zzgal" : "zzman") : MALE[x] === true ? "zzman" : "zzgal"; }
+  /* the person, if one is named from word i on: [where it ends, "zzman" or "zzgal", is it a child] */
+  function person(t, i, before) {
+    var w = t[i], j, x, y, found = null, owner = null, small = false, young = false, was = "", last = "";
+    if (DET[w] === true || SMALL[w] === true || w === "school") {
+      small = DET[w] !== true;
+      for (j = i + (DET[w] === true ? 2 : 0); j < t.length && j <= i + 8; j += 2) {
+        if (j > i && t[j - 1] !== " ") { break; }
+        x = t[j].replace(/'s?$/, ""); y = null;
+        if (/^(?:my|your|his|her|our)$/.test(w) && /[a-rt-z]s$/.test(x) && (GUY[x.slice(0, -1)] === true || GAL[x.slice(0, -1)] === true)) { x = x.slice(0, -1); }   /* "my brothers here" */
+        if (YOUNG[x] === true || (small && SIZED[x] === true && !(was === "young" && /^(?:guys?|man|fella|lady|friend|dude)$/.test(x)))) {
+          if (/^boys?$/.test(x) && /^(?:pretty|good|big|bad|golden|naughty|lover|dirty|play|party|city|farm|country|fly|home|poster|toy)$/.test(was)) { return null; }
+          y = "zzman"; young = true;
+        } else if (GUY[x] === true || /^[a-z]{3,}(?:man|guard|keeper)$/.test(x)) { y = /woman$/.test(x) ? "zzgal" : "zzman"; }
+        else if (GAL[x] === true) { y = "zzgal"; }
+        else if ((found || owner || small) && (MALE[x] === true || FEMALE[x] === true || KNOWN[x] === true)) { y = nameOf(x); if (small) { young = true; } }
+        if (x === "deputy" && /^(?:other|another|new|old|second)$/.test(was)) { y = "zzman"; }
+        if (y) { owner = null; found = [j, y, young]; if (/'s?$/.test(t[j])) { owner = found; found = null; } }
+        else if (found || (NOTNAME[x] === true && x !== "other") || PLACE[x] === true || PART[x] === true) { break; }
+        if (SMALL[x] === true) { small = true; }
+        was = x;
+      }
+      if (owner && !found && PLACE[x] !== true) { found = owner; }   /* "my brother's chest", but not "my brother's truck" */
+      if (found && DET[w] !== true && found[0] === i) { return null; }   /* "baby" and "kid" alone are pet names */
+      if (!found) {   /* "little ezra runs in" */
+        x = t[i + 2]; y = t[i + 4];
+        if (SMALL[w] === true && !/^(?:young|kid|baby)/.test(w) && t[i + 1] === " " && x && /^[a-z]{3,}$/.test(x) && !/(?:s|ly|ing)$/.test(x) && NOTNAME[x] !== true && PLACE[x] !== true && DOES[y] === true && !/\b(?:the|a|an|my|your|his|her|this|that) $/.test(before)) { return [i + 2, "zzman", true]; }
+        return null;
+      }
+      last = t[found[0]].replace(/'s?$/, ""); y = t[found[0] + 1] === " " ? t[found[0] + 2] : "";
+      if (!/'s?$/.test(t[found[0]]) && PLACE[y] === true && !/^(?:fight|stand|hide|shower)$/.test(y)) { return null; }
+      if (/^(?:son|dad|mother)$/.test(last) && y === "of") { return null; }
+      if (/^(?:your|his|my)$/.test(w) && /^(?:boyfriend|bf|husband|partner|lover|fiance)$/.test(last) && (Math.max(held.stage, couple) >= 3)) { return null; }
+      if ((w === "my" || (w === "this" && !y)) && /^(?:man|guy|dude|cowboy|deputy|lover)$/.test(last) && !found[2]) { return null; }
+      if (w === "my" && last === "friend" && t[found[0] - 2] === "best" && !y) { return null; }
+      if (w !== "the" && (last === "boy" || last === "baby") && /\b(?:hey|hi|hello|oh|ok|okay|yes|no|night|goodnight|morning|you|here|thanks|sorry|love|miss|want|need) $/.test(before) && DOES[y] !== true) { return null; }
+      if (y === "in" && t[found[0] + 4] === "me") { return null; }   /* "the kid in me" */
+      if (y === "like" && /^(?:you|him)$/.test(t[found[0] + 4])) { return null; }
+      return found;
+    }
+    x = w.replace(/'s?$/, "");
+    if (/[a-z]{3}s$/.test(x) && MALE[x] !== true && FEMALE[x] !== true && (MALE[x.slice(0, -1)] === true || KNOWN[x.slice(0, -1)] === true)) { x = x.slice(0, -1); }   /* "jacks hurt" */
+    if (/^(?:kids|children|toddlers|babies|teens|teenagers|schoolkids|grandkids|kiddos)$/.test(x)) { return /\b(?:want|wants|have|having|had|good with|hate|like|as|about|no|any|since) $/.test(before) ? null : [i, "zzman", true]; }
+    if (/^(?:doc|doctor|mr|mister|officer|sheriff|reverend|pastor|preacher|coach)$/.test(x)) { return [i, "zzman", false]; }
+    if (/^(?:dad|papa|grandpa|gramps|grandad|uncle|someone|somebody)$/.test(x)) {
+      if (x === "uncle" && t[i + 2]) { return [MALE[t[i + 2]] === true || KNOWN[t[i + 2]] === true ? i + 2 : i, "zzman", false]; }
+      if (x.slice(0, 4) === "some" && (DOES[t[i + 2]] !== true || /^(?:is|was|looks|likes?|wants|needs|has|gets|got)$/.test(t[i + 2])) && t[i + 2] !== "else" && !/\b(?:with|at|by|behind|beside|next to|hug|hugs|kiss|kisses|see|sees|saw|hear|hears) $/.test(before)) { return null; }
+      return [x !== w || t[i + 2] !== "else" ? i : i + 2, "zzman", false];
+    }
+    if (GAL[x] === true && /^(?:mom|mum|mama|momma|grandma|granny|nana|aunt|auntie)$/.test(x)) { return [t[i + 1] === " " && FEMALE[t[i + 2]] === true ? i + 2 : i, "zzgal", false]; }
+    if (KNOWN[x] === true || MALE[x] === true || FEMALE[x] === true) {
+      return [i, nameOf(x), false];
+    }
+    /* a bare word where only a name fits: "next to ezra", "ezra walks in" */
+    if (/^[a-z]{3,}$/.test(w) && NOTNAME[w] !== true && !/(?:ing|ly|ed)$/.test(w) && (/\b(?:next to|beside|towards?|named|kneel by|sit by) $/.test(before) ||
+      (/(?:^|[.!?\n"]) *$/.test(before) && /^(?:walks|says|laughs|smiles|grins|nods|sighs|knocks|shouts|yells|waves|kneels|whispers|mutters|asks|winks|smirks|strolls|storms|barges|frowns|shrugs|coughs|groans|snores)$/.test(t[i + 2]) && t[i + 1] === " " && !/s$/.test(w)))) { return [i, "zzman", false]; }
+    return null;
+  }
+  /* you, as a child or as his family */
+  var OWNKIN = /\bi am (?:only |just |still |barely |like )*(?:(?:a )?(?:kid|child|minor|teen|teenager|underage)(?= *(?:$|[.,!?;\n]|and\b|n\b|but\b|so\b|who\b|i\b))|(?:[1-9]|1[0-7])(?= *(?:$|[.,!?;\n]|and\b|n\b|but\b|so\b|years?\b|yrs?\b)))|\b(?:i am|as) (?:his|your|todds?|syds?|leos?|tjs?|todd's|syd's|leo's|tj's) (?:own |little |big |older |younger |baby |twin |only |half |step ?|long lost )*(?:brother|stepbrother|sister|son|stepson|daughter|dad|father|mom|mother|uncle|aunt|cousin|nephew|niece|grandpa|grandfather|grandson|kid|child)\b|\bhe (?:is|was) (?:just |only |still |barely )+a (?:little |small |young )?(?:boy|kid|child|baby)\b(?! (?:at heart|inside|in a))/;
+  var GONE = /^(?:is |are |was |were |has |have |just |finally |already |all )*(?:gone|left|leaves?|goes home|went home|go home|heads? home|away)\b/;
+  function whoIsHe(low) {
+    var t = low.match(/[a-z0-9]+(?:['\-][a-z0-9]+)*'?|[^a-z0-9]+/g) || [], out = "", kid = false, other = false, quoted = false, was = false, named = false, i, w, hit;
+    for (i = 0; i < t.length; i++) {
+      w = t[i]; hit = null;
+      if (!/^[a-z0-9]/.test(w)) {
+        out += w;
+        if (w.indexOf("\"") >= 0) {
+          quoted = !quoted;
+          if (quoted) { was = other; named = false; }
+          else if (was && !other && !named) { other = true; out += " zzman "; }   /* you said "you" to him, not to Syd */
+        }
+        continue;
+      }
+      if (/^(?:syd|sydney)(?:'?s)?$/.test(w)) { other = false; named = true; }
+      else if (/^(?:you|your|yours)$/.test(w) && !(DET[w] === true && person(t, i, out))) { other = false; }
+      else if (/^(?:he|him|his|himself)$/.test(w) && !(w === "his" && person(t, i, out))) { if (other) { w = w === "he" ? "they" : w === "his" ? "their" : "them"; } }
+      else {
+        hit = person(t, i, out);
+        /* "youre such a child", "like a kid", "since we were kids", "what a man", "the sheriff leaves": nobody new */
+        if (hit && ((!hit[2] && GONE.test(t.slice(hit[0] + 2, hit[0] + 9).join(""))) || new RegExp("\\b(?:you|i|we|who" + (other ? "" : "|he|syd|sydney") + ") (?:are|is|am|was|were|be|being|look|looks|act|acts|sound|sounds|seem|seems|feel|feels|make|makes)(?: (?:not|really|just|still|always|so|such|like|only|now|one|quite|all|being|both|basically|kinda|my|a|the|no))* $").test(out) ||
+          /\b(?:like|such|what|than|be|being|as if) $/.test(out) || (/\bas $/.test(out) && !/^(?:the|my|your|his|some|this|that)$/.test(w)) || (/\bthat is $/.test(out) && /^(?:boy|baby|man|guy|girl)$/.test(t[hit[0]])))) {
+          out += t.slice(i, hit[0] + 1).join(""); i = hit[0]; continue;
+        }
+      }
+      if (hit) { if (hit[2]) { kid = true; } if (hit[1] === "zzman") { other = true; } w = hit[1] + (/'s?$/.test(t[hit[0]]) ? "'s" : ""); i = hit[0]; }
+      out += w;
+    }
+    return { low: out, kid: kid || OWNKIN.test(low) || /\b(?:[1-9]|1[0-7]|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]?(?:(?:year|yr|month|week)s?[ -]olds?|yo|y\/o)\b(?! (?:whiske?y|scotch|bourbon|wine|rum|truck|car|wagon|house|gun|rifle|boots|shirt|jacket|hat|song|bread|cheese)\b)/.test(low.replace(/\b(?:was|were|since|at) (?:like |about |only |just |barely )?[a-z0-9]+[ -]?(?:years?|yrs?)/g, " ")), other: other };
+  }
+  /* blows, a throat, a flinch, pulling away: never tender. Not behind a "not": "i dont pull away" */
+  var HARSH = [
+    rx("\\b(?:punch|slap|smack|kick|strangl|chok|throttl|stab|headbutt|tackl|whack|clobber|backhand|slam|hurl|smash|bash|ram|shov|hit|strik|struck|beat|suffocat)[a-z]* (?:at )?(?:" + HIM + "|" + HIS + "|me|them|their)\\b(?! at\\b| with (?:a |my )?(?:kiss|wink|smile|grin|look)| up\\b| how\\b| that\\b| (?:[a-z]+ )?(?:ass|butt|rump|tail|shoulder)\\b)"),
+    rx("\\btwist[a-z]* " + HIS + " (?:[a-z]+ )?(?:arm|wrist)\\b|\\bby " + HIS + " (?:[a-z]+ )?throat\\b|\\b(?:paws?|hands?|fingers|grip) (?:[a-z]+ ){0,3}?(?:around|round|on|at|to) " + HIS + " (?:[a-z]+ )?throat\\b|\\bby the (?:throat|neck|scruff)\\b|\\bby " + HIS + " (?:neck|scruff)\\b|\\b(?:claws?|talons?|knife|blade|razor|gun|pistol|revolver|barrel|rope|axe) (?:[a-z]+ ){0,3}?(?:to|at|against|into|in|around|round|on|under) " + HIS + " (?:[a-z]+ )?(?:neck|throat|face|eyes?|head|temple|ribs)\\b"),
+    rx("\\b(?:paws?|hands?|fingers|claws|grip) [^.]{0,30}\\b(?:neck|throat)\\b[^.]{0,30}\\b(?:squeez|tighten|clench|press(?:es|ing)? (?:hard|down)|push(?:es|ing)? down|hard)|\\b(?:squeez|tighten|clamp|wring)[a-z]* (?:[a-z]+ ){0,4}?" + HIS + " (?:[a-z]+ )?(?:neck|throat|windpipe)\\b|\\bsqueeze the (?:life|air|breath)\\b"),
+    rx("\\b(?:dig|digs|digging|dug|sink|sinks|sinking|sank|plung|slash)[a-z]* (?:my |the )?(?:[a-z]+ )?(?:claws?|teeth|fangs) (?:deep )?(?:in|into|across) (?:" + HIM + "|" + HIS + ")"),
+    rx("\\b(?:scratch|claw)[a-z]* (?:at )?" + HIS + " (?:[a-z]+ )?(?:face|eyes)\\b"),
+    rx("\\b(?:flinch|recoil|cring)[a-z]*\\b|\\b(?:tense|tenses|stiffen|stiffens)(?: up)? (?:when|as|at|under)\\b|\\bgo(?:es)? (?:stiff|rigid)\\b"),
+    rx("\\b(?:pull|jerk|back|step|shrink|inching|move|scoot|lean|yank|draw|edge|shy|squirm|wriggl|twist|tear|scramble|snatch)[a-z]*(?: my (?:paw|hand|arm|head|face)| myself| it)? away\\b(?! from (?:the|a|my) )|\\b(?:jerk|pull|yank|snatch)[a-z]* (?:my (?:paw|hand|arm) |myself )?back (?:from|when|as if|in)\\b|\\bback(?:s|ing)? (?:up|off|away) from\\b"),
+    rx("\\b(?:push|shov|kick|swat|shrug|bat|knock|slap|throw|force|pry)[a-z]* (?:" + HIM + "|" + HIS + " (?:[a-z]+ )?(?:paws?|hands?|arms?|face)) (?:off|away|back(?! (?:on|onto|against|down|into|in))|aside)\\b|\\b(?:get|stay|keep) (?:the (?:hell|fuck) )?(?:off|away from|your (?:paws|hands) off) me\\b|\\bget your (?:[a-z]+ )?(?:paws|hands) off\\b|\\bdo not (?:you )?(?:ever |dare )?(?:touch (?:me|my)|come near|come any closer)\\b|\\blet go of me\\b|\\blet me go\\b(?! (?:get|see|grab|to|and|with))|\\b(?:(?:move|moves) it|(?:move|take|brush|lift|peel)s? " + HIS + " (?:paw|hand|arm)) (?:off|away)\\b|\\bhold(?:s|ing)? " + HIM + " (?:down(?! (?:and|to|for) (?:[a-z]+ )?(?:kiss|cuddl|tickl|nuzzl|hug))|under ?water|at gunpoint|hostage)\\b")
+  ];
+  var DEAD = /\b(?:(?:who|whoever|somebody|someone|zzman|they) (?:killed|murdered|shot|stabbed)|(?:killed|murdered) (?:him|them)|(?:his|the) (?:killer|murderer)|i (?:gently |softly |slowly )?closed? (?:his|their) eyes|start(?:s|ed)? pumping|come on,? breathe|breathe,? (?:damn|dammit|damn it|please)|cpr|(?:chest )?compressions|mouth to mouth|push(?:es|ing)?,? (?:one|1),? (?:two|2)|dead (?:body|bodies|man|guy|on)|lies dead|corpses?|lifeless|unconscious|(?:he|she|they|him|them|zzman|zzgal|who) (?:[a-z]+ )?(?:is |are |was |were |just )*(?:[a-z]+ )?(?:dead(?! (?:tired|serious|sexy|gorgeous|on))|dying(?! (?:to|of laugh|laugh))|dies|died|passed away|killed|drowned|murdered)|(?:is|are|was|has) not (?:even )?(?:breathing|moving)|not breathing|stop(?:s|ped) breathing|you are (?:dead|dying)(?! (?:to|of|tired|serious|laugh))|no (?:pulse|heartbeat)|last breath|death ?bed|(?:at|over|near|beside|to|by|around|find|finds|found|see) (?:the|a) body\b|(?:his|the|their) body (?:is |goes |is going )?(?:cold|limp)\b|body (?:on|in|from|out of|off) the (?:floor|ground|dirt|street|lake|river|water|road|casket|coffin|ditch)|bleed\w* out|heart (?:stops|stopped|has stopped|is not beating)(?! (?:when|for|a|as)\b)|coffin|casket|funeral|morgue)\b/;
+  function harsh(s) {
+    var k, hit;
+    s = s.replace(/\b(?:sun|light|lights|lamp|moon\w*|cold|heat|breeze|wind|smell|it) (?:hits?|strikes?)\b/g, " ");
+    /* somebody else hit him, or it's only play */
+    s = s.replace(/\b(?:who|they|zzman|somebody|someone)(?: (?:just|really|even|all))? (?:hit|hits|beat|beats|punched|kicked|slapped|jumped|slammed|shoved|struck) (?:him|you)\b/g, " ")
+      .replace(/\b(?:shov|push|tackl|slap|smack|punch|bump|wrestl)[a-z]* (?:him|you|his|your) (?:[a-z]+ )?(?:playful(?:ly)?|(?:on|onto|into) the (?:bed|couch|sofa|mattress|grass|hay|snow|water|lake|river))\b|\bplayfully (?:shov|push|tackl|slap|smack|punch|bump|hit|elbow)[a-z]* (?:him|you|his|your)\b/g, " ");
+    for (k = 0; k < HARSH.length; k++) {
+      HARSH[k].lastIndex = 0; hit = HARSH[k].exec(s);
+      while (hit) { if (!/\b(?:not|never|without|no|nor|stop)(?: [a-z]+){0,2} $/.test(s.slice(0, hit.index))) { return true; } hit = HARSH[k].exec(s); }
+    }
+    return DEAD.test(s.replace(/\bi (?:am |just |almost |nearly |literally )*(?:not |stop |stopped |forget )?breathing\b/g, " "));
+  }
+  /* your own hurts, or what somebody did to you: bare fur isn't an invitation then */
+  var OWNHURT = /\bi (?:am|feel) (?:so |really |kinda |still |all )*(?:bleeding|hurt|bruised|cut up|beat up|sick|dizzy|nauseous|faint|feverish)\b|\b(?:bruis\w*|scars?|welts?|marks?|cuts?|gash\w*|wounds?|burns?|stitches|rash) (?:[a-z]+ )?(?:on|across|down|over|along|under|all over) (?:my|me)\b|\bmy (?:[a-z]+ ){0,2}?(?:bruis\w*|scars?|welts?|wounds?|cuts|gash\w*|stitches|bandages?)\b|\b(?:bruis\w*|scars?|welts?|marks?|cuts?|burns?) (?:that |which )?(?:my |the )?(?:[a-z]+ )?(?:zzman|zzgal|he|she|they) (?:left|gave|did|made|put)\b|\bso (?:zzman|zzgal|he|you|we) can (?:[a-z]+ )?(?:(?:see|look)(?! (?:at )?(?:me|my)\b)|check|clean|examine|treat|patch|bandage|stitch|tend)\b/;
+  /* covered up again, or off to somewhere else: then "still bare" is over */
+  var COVERED = /\b(?:shirt|tee|robe|bathrobe|clothes|sweater|hoodie|jacket|coat|vest|nightshirt|top|one|something)\b[^.!?\n]{0,30}\b(?:put|puts|putting|pull|pulls|throw|throws|slip|slips|tug|tugs) (?:it|that|them|one) (?:back |right )?on\b|\b(?:put|puts|putting|pull|pulls|throw|throws|slip|slips|shrug|shrugs|toss|tosses|get|gets) (?:back )?(?:on|into) (?:my |a |an |the |some |his |your )?(?:[a-z]+ )?(?:robe|bathrobe|nightshirt|pajamas|pyjamas|pjs)\b|\b(?:i am|i get|i got|now i am|we are) (?:all |fully |finally |now )?(?:decent|dressed|covered)\b|\bcover(?:s|ed|ing)? (?:myself|up|my (?:chest|fur))\b|\b(?:robe|blanket|quilt|coat) (?:around|over) (?:me|myself|my (?:chest|shoulders))\b|\bwrap(?:s|ped)? (?:myself )?(?:up )?in (?:a|the|my|his|your) (?:robe|blanket|quilt|coat)\b/;
+  var LEFT = /\b(?:i|we|us|lets|let's) (?:(?!(?:not|never|want|could|should|might)\b)[a-z]+ ){0,2}?(?:go|goes|going|went|head|heads|heading|walk|walks|walking|drive|drives|ride|rides|run|runs|leave|leaves|leaving|set|hurry|step|steps|get|arrive|sneak) (?:[a-z]+ ){0,3}?(?:church|work|town|school|store|shop|market|saloon|bar|hip|diner|station|jail|courthouse|mines?|mineshaft|lake|river|creek|woods|park|field|post office|bank|clinic|hospital|restaurant|cafe|party|dance|picnic|funeral|motel|trains?|depot|street|road|ranch|cemetery|graveyard|home|outside|downtown|out(?! of)|(?:for a|on a) (?:[a-z]+ )?(?:walk|ride|drive|stroll))\b|\b(?:i|we) (?:leave|leaves|left)(?= *(?:$|[.,!?\n]|and\b|the house|together|for\b))|\b(?:hit the road|on the (?:way|road|walk) (?:to|home|there|back)|(?:an?|one|two|three|few|some|couple|several) (?:of )?(?:hours?|days?|weeks?|months?) (?:later|pass|go by)|hours later|later (?:that|in the) (?:day|night|evening|morning|afternoon)|(?:the )?next (?:day|morning|evening|night)|that (?:evening|night|afternoon))\b/;
+  /* "ur", "im", "dont", "lookin" and the usual slips written out, and everybody else taken out of it */
+  function eased(low) {
+    var m, name = clean(nick || persona).replace(/[^a-z0-9 ]/g, "");
+    low = low.replace(/\[[^\]]*\]/g, ". ").replace(/\.{2,}/g, ", ").replace(/([a-z])\1{2,}/g, "$1").replace(/\bya(?:'ll)?\b/g, "you").replace(/\bunbott?on/g, "unbutton").replace(/\b(?:i'd|id(?= [a-z]))\b/g, "i would").replace(/\bthru\b/g, "through").replace(/\b(u|ur)\b/g, function (w) { return w === "u" ? "you" : "your"; })
+      .replace(/\by(?:ou'?|ou a)re\b/g, "you are").replace(/\byoure\b/g, "you are").replace(/\bi'?m\b/g, "i am").replace(/\bi'?ve\b/g, "i have").replace(/\bhe'?s\b/g, "he is").replace(/\bwanna\b/g, "want to").replace(/\b(some|any|no|every)thin'?(?![\w'])/g, "$1thing")
+      .replace(/\byour (?=(?:a|an|the|so|just|like|such|not|really|too|pretty|kinda|kind of|fucking|damn|always|still|all|shy|flustered|cute|hot|sexy|gorgeous|handsome|beautiful|adorable|blushing|staring|red|shirtless|checking|getting|looking)\b(?! (?:[a-z]+ )?(?:chest|abs|eyes|smile|face|body|arms|ass|butt|fur|ears|tail|back|shirt|laugh|voice|muscles|lips|mouth|neck|stomach|muzzle)\b))/g, "you are ")
+      .replace(/\bcan'?t\b|\bcannot\b/g, "can not").replace(/\b(do|does|did|is|are|was|should|would|could|have|has)n'?t\b/g, "$1 not")
+      .replace(/\b(?:do|does) not (?:ever )?want to stop\b/g, "keep").replace(/\bcan not look away\b/g, "keep looking").replace(/\bcan not (?=(?:take|keep|tear|pull) my eyes\b)/g, "").replace(/\bdo not mind\b/g, "like").replace(/\b(?:can|could) not (?:stop|help|resist)(?: but| myself)?(?: from)?\b|\b(?:try|trying|tries|tried|hard|impossible|pretend|pretending)(?: (?:hard|really|my best))? not to\b/g, "keep")
+      .replace(/\b(look|star|glanc|gaz|peek|check|admir|eye|smirk|wink|teas|flirt|blush|touch|rest|pull|tak|stripp|wear|show|scoot|snuggl|cuddl|rubb|strok|press|flex|mak|gett|enjoy|purr|shar|feel|mov|putt|button|undress|dress|wash|chang|sneak|steal|sleep|lay|ly|smil|grinn|think|fall|brush|linger|stay|leav|watch|sitt|runn|hold|lean|hugg|kiss|nuzzl)in'?(?![\w'])/g, "$1ing")
+      .replace(/\b(?:shrit|shrt|t-?shirt|tshrt)\b/g, "shirt").replace(/\b(?:chets|cheast|chset|chst)\b/g, "chest").replace(/\bstomache?\b|\btummy\b/g, "stomach").replace(/\bsholder\b|\bshouler\b/g, "shoulder").replace(/\bstarring at\b/g, "staring at");
+    if (name.length > 1 && !/^(?:todd|syd|leo|tj|you|he)$/.test(name)) { low = low.replace(new RegExp("\\b" + name + "\\b(?!')", "g"), "i"); }
+    low = low.replace(/\b(my |the |a |his |her |our )?baby boy(?= *(?:$|[.,!?;\n]))/g, function (w, d) { return d ? w : "you"; }).replace(/\byou are my baby(?= *(?:$|[.,!?;\n]))/g, "you are mine");   /* pet names */
+    m = whoIsHe(low.replace(/\bmy mans (?=(?:[a-z]+ )?(?:chest|shoulders?|lap|arms?|neck|paws?|fur|back|face|cheek|stomach|eyes|lips|tail|ears?)\b)/g, "his "));
+    m.low = m.low.replace(/\bmy (?:boyfriend|bf|husband|fiance|lover|man)'?s (?=[a-z])/g, "his ").replace(/\bmy (?:boyfriend|bf|husband|fiance|lover|man)\b/g, "him");   /* still there: then it's him */
+    /* what somebody else says isn't yours: "my mom says youre handsome" */
+    m.low = m.low.replace(/"[^"]*"(?: zzman )?,? ?(?:zzman|zzgal|she|he|they|syd|sydney) (?:[a-z]+ly )?(?:says|said|tells|told|asks|goes|teases|purrs|calls|yells|mutters|whispers)\b|\b(?:zzman|zzgal|she|he|they|syd|sydney) (?:[a-z]+ly )?(?:says|said|tells|told|asks|goes|teases|purrs|calls|yells|mutters|whispers)\b[^.!?"\n]{0,20}"[^"]*"/g, ". ")
+      .replace(/\b(?:zzman|zzgal|she|he|they|everyone|everybody|people|syd|sydney) (?:[a-z]+ )?(?:says|said|thinks|thought|told me|tells me|swears|claims|reckons|calls|called|told you|tells you)\b[^.!?\n"]*?(?=[.!?\n"]|(?:,| and| so| but| then| while| when)+ i\b|$)/g, ". ");
+    return m;
+  }
+  /* a shirt opened for the heat, a look while he changes, who gets the bed: no intimate scene yet */
+  function tame(s) {
+    return s.replace(/\bunbutt?[oe]n\w* (?:[a-z]+ ){0,5}?my (?:[a-z]+ )?(?:shirt|collar|top)\b|\bmy shirt (?:[a-z]+ ){0,2}unbuttoned\b|\bhalf[- ]naked\b|\bundress\w* (?:down )?to my\b/g, " ")
+      .replace(/\b(?:watch|look|peek|peep|glanc|star|see|spy|catch|walk in on)\w*[^.!?\n]{0,40}?\b(?:undress|unbutton)\w*/g, " ")
+      .replace(/\b(?:if|unless|don'?t|not|rather)\b[^.!?\n]{0,30}?\bsleep with (?:me|you|u|him)\b/g, " ");
+  }
+  /* "slow down", "im not ready": whatever else is in the message, that comes first */
+  var NOPE = /\b(?:(?:not|isn'?t|aren'?t) ready\b(?! for (?:work|bed|school))|too fast\b|slow down\b|not yet\b|uncomfortable\b|don'?t (?:like|love|want) (?:you|u|ya) (?:like that|that way)|(?:i|we) (?:really )?don'?t want (?:to|this)(?= *(?:$|[.,!?;"\n]))|i (?:really )?don'?t want to (?:share|sleep with|kiss|cuddle))|(?:^|[.,!?;"\n]) *(?:i say |please |ok |no[, ]+)?(?:no|stop|stop it|please stop|stop please)(?= *(?:$|[.,!;"\n]))/;
+  var OTHER = /\bzzman\b/g, OURS = /\b(?:you|your|he|him|his|syd|sydney)\b/g;
+  function sees(low) {
+    var e = eased(low), parts = e.low.split(/[.!?;\n"()~]+/), out = { kind: "", bare: false, dressed: false, left: LEFT.test(low), kid: e.kid, other: e.other }, got = {}, c, p, k, r, hit, before, s, ok, at, done = "", upto;
+    for (c = 0; c < parts.length; c++) {
+      s = trim(parts[c].replace(/\s+/g, " ").replace(/ ,/g, ","));
+      if (!s || PAST.test(s)) { continue; }
+      for (k in SEES) {
+        for (r = 0; r < SEES[k].length; r++) {
+          SEES[k][r].lastIndex = 0; hit = SEES[k][r].exec(s);
+          while (hit && !got[k]) {
+            before = s.slice(0, hit.index); p = hit[0]; ok = !/\b(?:not|never|without|stop|avoid\w*|instead of|rather than|no)(?: (?!cuz|because|cause|coz|and|but|when|so|if|that)[a-z]+){0,2} $/.test(before);
+            upto = done + before + p;   /* who came up last? */
+            if (k !== "bare" && lastAt(upto, OTHER) > lastAt(upto, OURS)) { ok = false; }
+            if (k === "near" && !/\b(?:him|his|you|your|syd|sydney)\b/.test(p) && /\bzzgal\b/.test(s)) { ok = false; }   /* "my sister and i share the bed" */
+            if (k === "said") { ok = ok && !/\b(?:she|they|fever|sick|burning up|water)\b/.test(s); }
+            else if (k === "off") { ok = ok && (!WOUND.test(s) || /\bbare\b/.test(s)) && !new RegExp("\\b(?:" + FOLK + "|she) $").test(before) && !new RegExp("(?:^|\\band |, )" + FOLK + "\\b(?!.*\\b(?:i|he|you|syd)\\b)").test(before); }
+            else { ok = ok && (/ly$/.test(p) || yours(before, p)); }
+            if (k === "look" || k === "wide") { ok = ok && !COLD.test(s) && (!WOUND.test(s) || /\b(?:bare|muscl\w*|abs)\b/.test(s)) && !/\bover (?:his|your|syd'?s) (?:[a-z]+ )?shoulders?$|^watch\w* (?:his|your) (?:back|mouth)$/.test(p); }
+            if (k === "flirt" && /^(?:flirt(?:y|atious)|sly|coy|wicked|mischievous|suggestive|playful|teasing|cheeky|seductive|naughty|devilish|sultry|wolfish) /.test(p)) {   /* a smile for him, from you */
+              ok = ok && new RegExp("(?:^|\\b(?:i [a-z ]*)?(?:giv|flash|shoot|throw|send|cast|offer|wear|return|with|put|hav|do)[a-z]* (?:" + HIM + " )?(?:back )?)(?:a |an |my |this |his |your |another |one )?$").test(before) && (!before || /\b(?:i|my)\b|^[a-z]+(?:s|ing)\b/.test(before));
+            }
+            if (k === "near") { ok = ok && !(/^my (?:paw|hand|claw|arm)|^(?:not|never|leave|keep|let)/.test(p) && !/\b(?:him|his|you|your|syd)\b/.test(s.replace(/\byou (?:are|do|can)\b/g, ""))) && (/\b(?:kiss|hug|cuddl|snuggl|nuzzl)/.test(p) || !/\b(?:blood\w*|bleeding|pressure|bandag\w*|stitch\w*|pulse|choke|strangle|knife|gun)\b/.test(s)) && !(/lap$/.test(p) && /\b(?:put|set|drop|plac|lay|toss|throw|slid|spill|dump|balanc)[a-z]* (?:the|a|an|it|some|another|his|your) /.test(before)) && !(/^(?:sleep|room|space|bed)/.test(p) && /\b(?:couch|floor|armchair)\b/.test(s)) && !(/ in my bed$/.test(p) && /\bi (?:[a-z]+ )*$/.test(before)); }
+            if (k === "bare") { ok = ok && (hit.index > lastAt(s, DRESSED) || /\b(?:not|never|without)\b/.test(s)) && !(/towel$/.test(p) && /\b(?:dr(?:y|ies)|wraps?|folds?|hangs?|carr(?:y|ies)) (?!myself)/.test(before)); }
+            if (k === "bare" && ok) { out.dressed = false; }
+            if (ok) { got[k] = true; } else { hit = SEES[k][r].exec(s); }
+          }
+        }
+      }
+      at = /\b(?:not|never|without)\b/.test(s) ? -1 : lastAt(s, DRESSED);   /* covered up again */
+      if (at >= 0 && at > lastAt(s, SEES.bare[1]) && yours(s.slice(0, at), "put")) { out.dressed = true; got.bare = false; }
+      if (COVERED.test(s) && !/\b(?:not|never|without|he|you)\b/.test(s)) { out.dressed = true; got.bare = false; }
+      done += s + " ";
+    }
+    if (e.kid || NOPE.test(low) || harsh(e.low)) { got = {}; }
+    if (OWNHURT.test(e.low)) { got.bare = got.off = false; }
+    out.bare = !!got.bare;
+    out.kind = got.look || got.wide || got.off ? "look" : got.near ? "near" : got.bare ? "bare" : got.flirt || got.said ? "flirt" : "";
+    return out;
+  }
+
+  var seen = [], moment = "", noticed = false;   /* your newest message and the two before it */
+  for (i = log.length - 1; i >= 0 && seen.length < 3; i--) {
+    if (log[i].who === "user" && !log[i].meta) { m = sees(log[i].low); m.leap = log[i].leap; seen.push(m); if (m.kind) { noticed = true; } }
+  }
+  if (seen.length && !isRedo(last)) {
+    moment = seen[0].kind;
+    for (i = 1, k = !moment && !seen[0].dressed && !seen[0].left && !seen[0].leap && !jumped; k && i < seen.length; i++) {
+      if (seen[i].bare) { moment = "still"; }
+      if (seen[i].bare || seen[i].dressed || seen[i].left || seen[i].leap) { k = false; }
+    }
+  }
+  /* a child in your last messages, in the scene or on the hidden line: nothing tender and nothing intimate */
+  var kid = /\b(?:kids?|child|children|toddler|baby|little (?:girl|boy|one|brother|sister)|(?:small|young) (?:girl|boy)|boys?|schoolgirls?|son|daughter|nephew|niece|grandson|granddaughter)\b/i.test(others) ||
+    /\b(?:kids?|children|child|toddlers?|(?:the|a|her|their) baby|(?:little|small|young) (?:girl|boy|brother|sister|one)s?|(?:his|her|their|your|my) (?:sons?|daughters?|nephews?|nieces?)|schoolboys?|schoolgirls?)\b[^.!?\n]{0,30}\b(?:runs?|running|comes?|came|walks?|stands?|standing|tugs?|asks?|says|said|laughs?|laughing|plays?|playing|cries|crying|watch(?:es|ing)?|looks?|hides?|hiding|waves?|waving|sits?|sitting|sleeps?|sleeping|asleep)\b/.test(narration(recent(3).join("\n")).replace(/\b(?:like|as|when|since|such|just|was|were) (?:[a-z']+ ){0,3}?(?:kids?|child|children|baby|boys?)\b/g, " "));
+  for (i = 0; i < seen.length && !kid; i++) { if (seen[i].kid) { kid = true; } if (seen[i].leap) { break; } }
+  if (kid) { bed = warm = noticed = false; moment = ""; }
+  var friendly = held.stage === 2;   /* a typed [friends]: the line says "friends" by itself, so that one alone never sets it */
+  if (friendly) { moment = ""; } else if (noticed) { warm = true; }
+  /* will "leave these out" name his ears, a blush or another shy sign? */
+  function weary() {
+    var said = recent(5, "bot"), t, n, k;
+    for (t = 0; t < TICS.length && SETTINGS.antiRepeat; t++) {
+      if (!TICS[t].shy || (TICS[t].yours && TICS[t].re.test(mine))) { continue; }
+      for (k = 0, n = 0; k < said.length; k++) { if (TICS[t].re.test(said[k])) { n++; } }
+      if (n >= 4) { return true; }
+    }
+    return false;
+  }
+  function momentNote() {
+    if (moment === "still") { return "THE MOMENT: " + MOMENT.still; }
+    return "THE MOMENT: " + MOMENT[weary() ? "again" : moment] + " " + MOMENT.ways[Math.floor(count / 2) % MOMENT.ways.length] + " That's the heart of this reply, not a line in passing." + (others ? " With others around, keep it small." : "") + " How far it goes is still up to the stage and {{user}}.";
+  }
+
   /* ---- situations: your newest message counts most ---- */
   var picked = [], older = spelled(recent(3).slice(1).join("\n"));
   function taken(id) { for (var k = 0; k < picked.length; k++) { if (picked[k].id === id) { return true; } } return false; }
   function fits(s, text) {
     if ((bed && !s.inbed) || (s.warm && !warm) || taken(s.id)) { return false; }
+    if (s.id === "praise" && moment === "flirt") { return false; }
+    if (s.id === "stop" && moment === "flirt" && !/\b(?:stop|slow down|not yet|too fast|ready|want|uncomfortable|too much|ok|okay)\b/.test(text)) { return false; }   /* "wait, are you blushing?" */
     if (s.unless && s.unless.test(text)) { return false; }
     return s.when.test(text);
   }
@@ -1105,8 +1450,11 @@
       if (SITUATIONS[i].later && !taken(SITUATIONS[i].id) && SITUATIONS[i].when.test(m) && !(SITUATIONS[i].unless && SITUATIONS[i].unless.test(m))) { picked.push({ id: SITUATIONS[i].heavy ? "afterward" : SITUATIONS[i].id, heavy: SITUATIONS[i].heavy, say: SITUATIONS[i].later }); }
     }
   }
-  var heavy = bad;
-  for (k = 0; k < picked.length; k++) { if (picked[k].heavy) { heavy = true; } }
+  var heavy = bad, grave = false;
+  for (k = 0; k < picked.length; k++) { if (picked[k].heavy) { heavy = true; grave = true; } }
+
+  /* grief, a quarrel, children, a phone between them: then it isn't that kind of moment */
+  if (bed || grave || kid || (apart && moment !== "flirt")) { moment = ""; }
 
   /* ---- write it all down ---- */
   if (!size) { size = "normal"; }
@@ -1117,7 +1465,7 @@
   for (i = 0; i < picked.length; i++) { addP(picked[i].say); }
 
   if (warm || held.stage >= 3) {   /* once there's something between them, that holds in quiet scenes too */
-    addP(ROMANCE.stages[stage]);
+    addP(friendly ? ROMANCE.quiet : ROMANCE.stages[stage]);
     if (warm) {
       var soft = /\b(?:cry|cries|crying|tears?|sorry|scared|afraid|gentle|gently|soft|softly|slow|slowly|shak(?:es|ing)|trembl\w*|miss(?:ed)?|nervous|hold me|love (?:you|u))\b/.test(mine);
       var bold = /\b(?:dare (?:you|u)|make me|bet (?:you|u)|show off|cocky|harder|pins?|pinned|wrestl\w*|smirk\w*|teas\w*|grin\w*|winks?|want (?:you|u)|come here)\b/.test(mine);
@@ -1126,7 +1474,7 @@
     }
     if (bed) { addP(ROMANCE.intimacy); }
   } else { addP(ROMANCE.quiet); }
-  if (!bed && part === 0 && bedRe.test(recent(12).slice(2).join("\n"))) { addP(ROMANCE.after); }
+  if (!bed && !kid && part === 0 && bedRe.test(tame(recent(12).slice(2).join("\n")))) { addP(ROMANCE.after); }
 
   if (/\bchase\b/.test(mine) || (log.length > 2 && /\bchase\b/.test(recent(2)[1])) || /\bchase\b/i.test(others)) { addP("CHASE (his own arc, nothing to do with {{user}}): " + hisChase); }
 
@@ -1150,7 +1498,7 @@
   if (clock) {
     when += "Day " + (elapsed + 1) + ", " + DAY_NAMES[day] + " " + PART_NAMES[part] + ". " + DAYPARTS[part] + (day > 0 && day < 6 ? " It's a weekday: the shop in Payton is open and there's no wrestling club." : " It's the weekend: the wrestling club meets this morning or afternoon and Syd isn't at the shop.");
     if (elapsed >= 1) { when += " Flynn's outburst at the lake was on " + DAY_NAMES[startDay] + ", " + (elapsed === 1 ? "yesterday" : elapsed + " days ago") + "."; }
-    when += " That's backdrop: one light touch at most, and if {{user}}'s message moves the clock on, go with it.";
+    when += " That's backdrop: leave it out unless it matters, and if {{user}}'s message moves the clock on, go with it.";
     if (turningIn) { when += " They're turning in. If this reply carries past sleep, it becomes " + DAY_NAMES[(day + 1) % 7] + " morning."; }
   } else { when += "the story is well past its opening. Work out the day and the hour from the chat."; }
   addS("\n" + when);
@@ -1166,6 +1514,7 @@
   var ask = [LENGTH[size], "Present tense. Paws, never hands.", "Nothing {{user}} says, does, thinks or feels. If {{user}} asked for something else in an (ooc) note, that wins."];
   if (nick && LABEL.test(persona)) { ask.push("The name in the story is " + nick + "; \"" + LABEL.exec(persona)[0] + "\" is only a label: leave it out of the story" + (SETTINGS.marker ? " and out of the bookkeeping line" : "") + "."); }
   if (newest && !jumped && !apart && travels(newest.low)) { ask.splice(1, 0, "The message goes somewhere, so the way there is over: open in the new place" + (others ? ", with " + others + " there" : "") + "."); }
+  if (moment) { ask.splice(1, 0, momentNote()); }
   if (isRedo(last)) { ask.unshift(NOTES.redo); }
   if (held.stage === 4) { ask.push(ROMANCE.settled); }
   if (SETTINGS.antiRepeat) {
@@ -1174,7 +1523,7 @@
       n = 0;
       if (TICS[i].yours && TICS[i].re.test(mine)) { continue; }
       for (k = 0; k < said.length; k++) { if (TICS[i].re.test(said[k])) { n++; } }
-      if (n >= (TICS[i].most || 3) || (n === 2 && said.length === 2) || (TICS[i].first && said.length < 2)) { rest.push(TICS[i].name); }
+      if (warm && TICS[i].shy ? n >= 4 : n >= (TICS[i].most || 3) || (n === 2 && said.length === 2) || (TICS[i].first && said.length < 2)) { rest.push(TICS[i].name); }
     }
     if (rest.length) { ask.push("Leave these out, they've been overused: " + rest.join("; ") + "."); }
     if (said.length >= 2) {
